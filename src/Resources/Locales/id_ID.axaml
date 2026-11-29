@@ -782,7 +782,7 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Bersihkan (GC &amp; Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Jalankan perintah `git gc` untuk repositori ini.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">Bersihkan semua</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Bersihkan</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Hapus semua stash</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Konfigurasikan repositori ini</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">LANJUTKAN</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Aksi Kustom</x:String>

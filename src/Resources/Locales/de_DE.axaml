@@ -781,7 +781,7 @@ $1, $2, … Werte der Eingabe-Steuerelemente</x:String>
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Aufräumen (GC &amp; Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Führt `git gc` in diesem Repository aus.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">Filter aufheben</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Löschen</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Alle Stashes löschen</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Repository-Einstellungen</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">WEITER</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Benutzerdefinierte Aktionen</x:String>

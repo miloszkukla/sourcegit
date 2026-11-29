@@ -752,7 +752,7 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">정리 (GC &amp; Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">이 저장소에 대해 `git gc` 명령을 실행합니다.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">모두 지우기</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">지우기</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">모든 스태시 지우기</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">이 저장소 설정</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">계속</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">사용자 지정 작업</x:String>

@@ -810,7 +810,7 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Neteja (GC i poda)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Executa l'ordre `git gc` per a aquest repositori.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">Esborra-ho tot</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Esborra</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Esborra tots els «stashes»</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Configura aquest repositori</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">CONTINUA</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Accions personalitzades</x:String>

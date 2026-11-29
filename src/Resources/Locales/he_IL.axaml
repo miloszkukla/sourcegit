@@ -744,7 +744,7 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">נקה (GC ו־Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">הרץ `git gc` עבור המאגר.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">נקה הכול</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">נקה</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">נקה את כל ה-stashes</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">הגדר מאגר זה</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">המשך</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">פעולות מותאמות אישית</x:String>
