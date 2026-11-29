@@ -628,6 +628,7 @@
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">ערכת נושא</x:String>
   <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">דריסות ערכת נושא</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">שימוש בפסי גלילה המוסתרים אוטומטית</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ColorDiffLineNumbers" xml:space="preserve">צביעת מספרי שורות שנוספו או נמחקו</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">רוחב לשונית קבוע בשורת הכותרת</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">שימוש במסגרת חלון מקומית</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">כלי DIFF/MERGE</x:String>

@@ -33,7 +33,7 @@ namespace SourceGit.Views
             {
                 var presenter = this.FindAncestorOfType<ThemedTextDiffPresenter>();
                 var view = TextView;
-                if (presenter == null || view is not { VisualLinesValid: true })
+                if (presenter == null || !presenter.ColorLineNumbers || view is not { VisualLinesValid: true })
                     return;
 
                 var lines = presenter.GetLines();
@@ -518,6 +518,15 @@ namespace SourceGit.Views
             set => SetValue(BlockBorderHighlightBrushProperty, value);
         }
 
+        public static readonly StyledProperty<bool> ColorLineNumbersProperty =
+            AvaloniaProperty.Register<ThemedTextDiffPresenter, bool>(nameof(ColorLineNumbers));
+
+        public bool ColorLineNumbers
+        {
+            get => GetValue(ColorLineNumbersProperty);
+            set => SetValue(ColorLineNumbersProperty, value);
+        }
+
         public static readonly StyledProperty<bool> UseSyntaxHighlightingProperty =
             AvaloniaProperty.Register<ThemedTextDiffPresenter, bool>(nameof(UseSyntaxHighlighting));
 
@@ -724,7 +733,7 @@ namespace SourceGit.Views
             {
                 TextArea?.TextView?.Redraw();
             }
-            else if (change.Property == AddedContentBackgroundProperty || change.Property == DeletedContentBackgroundProperty)
+            else if (change.Property == ColorLineNumbersProperty || change.Property == AddedContentBackgroundProperty || change.Property == DeletedContentBackgroundProperty)
             {
                 if (TextArea != null)
                 {
