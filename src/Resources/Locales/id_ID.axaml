@@ -683,6 +683,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">Tampilkan waktu relatif pada grafik commit</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">Tampilkan tag di grafik commit</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Panjang Panduan Subjek</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">Tampilkan panduan 80 karakter pada pesan commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">Format 24 Jam</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">Gunakan nama branch ringkas pada grafik commit</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">Generate avatar default bergaya GitHub</x:String>

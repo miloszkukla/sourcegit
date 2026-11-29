@@ -708,6 +708,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">Mostra el temps relatiu al graf de comissions</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">Mostra les etiquetes al graf de comissions</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Llargada de la guia de l'assumpte</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">Mostra la guia de 80 caràcters als missatges de commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24 hores</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">Utilitza noms de branca compactes al graf de comissions</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">Genera un avatar per defecte amb l'estil de GitHub</x:String>

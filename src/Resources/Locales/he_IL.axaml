@@ -650,6 +650,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">הצג זמן יחסי בגרף ה־commits</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">הצג tags בגרף ה־commits</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">אורך מנחה ל־Subject</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">הצג קו מנחה של 80 תווים בהודעות commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24 שעות</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">צור אווטאר ברירת מחדל בסגנון GitHub</x:String>
   <x:String x:Key="Text.Preferences.Git" xml:space="preserve">GIT</x:String>

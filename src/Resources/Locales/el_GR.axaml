@@ -681,6 +681,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">Εμφάνιση σχετικού χρόνου στο γράφημα commit</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">Εμφάνιση ετικετών στο γράφημα commit</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Μήκος οδηγού θέματος</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">Εμφάνιση οδηγού 80 χαρακτήρων στα μηνύματα commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24ωρη μορφή</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">Χρήση συμπαγών ονομάτων κλάδων στο γράφημα commit</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">Δημιουργία προεπιλεγμένου avatar τύπου Github</x:String>
