@@ -27,10 +27,46 @@ namespace SourceGit.Views
 {
     public class ThemedTextDiffPresenter : TextEditor
     {
-        public class VerticalSeparatorMargin : AbstractMargin
+        public class DiffMargin : AbstractMargin
         {
             public override void Render(DrawingContext context)
             {
+                var presenter = this.FindAncestorOfType<ThemedTextDiffPresenter>();
+                var view = TextView;
+                if (presenter == null || view is not { VisualLinesValid: true })
+                    return;
+
+                var lines = presenter.GetLines();
+                foreach (var line in view.VisualLines)
+                {
+                    if (line.IsDisposed || line.FirstDocumentLine == null || line.FirstDocumentLine.IsDeleted)
+                        continue;
+
+                    var index = line.FirstDocumentLine.LineNumber;
+                    if (index > lines.Count)
+                        break;
+
+                    var brush = lines[index - 1].Type switch
+                    {
+                        Models.TextDiffLineType.Added => presenter.AddedContentBackground,
+                        Models.TextDiffLineType.Deleted => presenter.DeletedContentBackground,
+                        _ => null,
+                    };
+                    if (brush == null)
+                        continue;
+
+                    var startY = line.GetTextLineVisualYPosition(line.TextLines[0], VisualYPosition.LineTop) - view.VerticalOffset;
+                    var endY = line.GetTextLineVisualYPosition(line.TextLines[^1], VisualYPosition.LineBottom) - view.VerticalOffset;
+                    context.DrawRectangle(brush, null, new Rect(0, startY, Bounds.Width, endY - startY));
+                }
+            }
+        }
+
+        public class VerticalSeparatorMargin : DiffMargin
+        {
+            public override void Render(DrawingContext context)
+            {
+                base.Render(context);
                 var presenter = this.FindAncestorOfType<ThemedTextDiffPresenter>();
                 if (presenter != null)
                 {
@@ -45,19 +81,19 @@ namespace SourceGit.Views
             }
         }
 
-        public class LineNumberMargin : AbstractMargin
+        public class LineNumberMargin : DiffMargin
         {
             public LineNumberMargin(bool usePresenter, bool isOld)
             {
                 _usePresenter = usePresenter;
                 _isOld = isOld;
 
-                Margin = new Thickness(8, 0);
                 ClipToBounds = true;
             }
 
             public override void Render(DrawingContext context)
             {
+                base.Render(context);
                 var presenter = this.FindAncestorOfType<ThemedTextDiffPresenter>();
                 if (presenter == null)
                     return;
@@ -93,7 +129,7 @@ namespace SourceGit.Views
                             typeface,
                             presenter.FontSize,
                             presenter.Foreground);
-                        context.DrawText(txt, new Point(Bounds.Width - txt.Width, y - (txt.Height * 0.5)));
+                        context.DrawText(txt, new Point(Bounds.Width - 8 - txt.Width, y - (txt.Height * 0.5)));
                     }
                 }
             }
@@ -112,23 +148,23 @@ namespace SourceGit.Views
                     TextArea.FontSize,
                     Brushes.White);
 
-                return new Size(test.Width, 0);
+                return new Size(test.Width + 16, 0);
             }
 
             private readonly bool _usePresenter;
             private readonly bool _isOld;
         }
 
-        public class LineModifyTypeMargin : AbstractMargin
+        public class LineModifyTypeMargin : DiffMargin
         {
             public LineModifyTypeMargin()
             {
-                Margin = new Thickness(1, 0);
                 ClipToBounds = true;
             }
 
             public override void Render(DrawingContext context)
             {
+                base.Render(context);
                 var presenter = this.FindAncestorOfType<ThemedTextDiffPresenter>();
                 if (presenter == null)
                     return;
@@ -172,7 +208,7 @@ namespace SourceGit.Views
                         }
 
                         if (indicator != null)
-                            context.DrawText(indicator, new Point(0, y - (indicator.Height * 0.5)));
+                            context.DrawText(indicator, new Point(1, y - (indicator.Height * 0.5)));
                     }
                 }
             }
@@ -191,7 +227,7 @@ namespace SourceGit.Views
                     typeface,
                     presenter.FontSize,
                     Brushes.White);
-                return new Size(test.Width, 0);
+                return new Size(test.Width + 4, 0);
             }
 
             protected override void OnDataContextChanged(EventArgs e)
@@ -525,7 +561,7 @@ namespace SourceGit.Views
 
             _lineStyleTransformer = new LineStyleTransformer(this);
 
-            TextArea.TextView.Margin = new Thickness(2, 0);
+            TextArea.TextView.Margin = new Thickness(0, 0, 2, 0);
             TextArea.TextView.BackgroundRenderers.Add(new LineBackgroundRenderer(this));
             TextArea.TextView.BackgroundRenderers.Add(new LineFlashRenderer(this, () => _flashLine));
             TextArea.TextView.LineTransformers.Add(_lineStyleTransformer);
@@ -687,6 +723,14 @@ namespace SourceGit.Views
             else if (change.Property == BlockNavigationProperty)
             {
                 TextArea?.TextView?.Redraw();
+            }
+            else if (change.Property == AddedContentBackgroundProperty || change.Property == DeletedContentBackgroundProperty)
+            {
+                if (TextArea != null)
+                {
+                    foreach (var margin in TextArea.LeftMargins)
+                        margin.InvalidateVisual();
+                }
             }
         }
 
