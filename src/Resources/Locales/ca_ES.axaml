@@ -1065,6 +1065,7 @@
   <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">DESCARTA-HO TOT</x:String>
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">Mostra la barra lateral</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">Filtra els canvis...</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">EXCLOU ELS FITXERS NO SEGUITS</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLOU ELS FITXERS NO SEGUITS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NO HI HA MISSATGES D'ENTRADA RECENTS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO HI HA PLANTILLES DE COMISSIÓ</x:String>

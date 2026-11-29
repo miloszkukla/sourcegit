@@ -8,6 +8,14 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="SourceGit.Views.WorkingCopy"
              x:DataType="vm:WorkingCopy">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.untracked_filter">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.IncludeUntracked}"/>
+    </Style>
+    <Style Selector="ToggleButton.untracked_filter:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.ExcludeUntracked}"/>
+    </Style>
+  </UserControl.Styles>
   <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="300"/>
@@ -103,9 +111,8 @@
               <Path Width="14" Height="14" Data="{StaticResource Icons.File.Ignore}"/>
             </Button>
             <ToggleButton Grid.Column="5"
-                          Classes="toggle_untracked"
+                          Classes="toggle_untracked untracked_filter"
                           Width="26" Height="14"
-                          ToolTip.Tip="{DynamicResource Text.WorkingCopy.IncludeUntracked}"
                           IsChecked="{Binding IncludeUntracked, Mode=TwoWay}"/>
             <Button Grid.Column="6"
                     Classes="icon_button"
