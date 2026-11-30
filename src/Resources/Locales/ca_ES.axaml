@@ -519,6 +519,8 @@
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">Segueix tots els fitxers *{0}</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">Selecciona una comissió</x:String>
   <x:String x:Key="Text.Histories.AdvancedOptions" xml:space="preserve">Opcions avançades</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">Filtre</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">Filtra els commits carregats, limitats per la preferència de commits a l’historial.</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">AUTOR</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">DATA DE L'AUTOR</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">DATA DE LA COMISSIÓ</x:String>

@@ -532,6 +532,8 @@
   <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">{0} - {1} 行</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">コミットを選択</x:String>
   <x:String x:Key="Text.Histories.AdvancedOptions" xml:space="preserve">詳細オプション</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">フィルター</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">設定の履歴コミット数を上限として、読み込まれたコミットをフィルターします。</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">著者</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">著者の日時</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">コミット日時</x:String>

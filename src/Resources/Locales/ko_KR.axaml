@@ -473,6 +473,8 @@
   <x:String x:Key="Text.GitLFS.Track" xml:space="preserve">'{0}' 이름의 파일 추적</x:String>
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">모든 *{0} 파일 추적</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">커밋 선택</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">필터</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">환경 설정의 기록 커밋 수 제한까지 불러온 커밋을 필터링합니다.</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">작성자</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">작성 시간</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">커밋 시간</x:String>
