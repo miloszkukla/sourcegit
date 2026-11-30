@@ -457,19 +457,33 @@ namespace SourceGit
 
         private void TryLaunchAsNormal(IClassicDesktopStyleApplicationLifetime desktop)
         {
-            _ipcChannel = new Models.IpcChannel();
-            if (!_ipcChannel.IsFirstInstance)
+            try
             {
-                var arg = desktop.Args is { Length: > 0 } ? desktop.Args[0] : string.Empty;
-                if (!string.IsNullOrEmpty(arg))
+                _ipcChannel = new Models.IpcChannel();
+                if (!_ipcChannel.IsFirstInstance)
                 {
-                    arg = arg.Replace('\\', '/').TrimEnd('/').Trim('\"').Trim();
-                    if (arg.Length > 0 && !Path.IsPathFullyQualified(arg))
-                        arg = Path.GetFullPath(arg);
-                }
+                    var arg = desktop.Args is { Length: > 0 } ? desktop.Args[0] : string.Empty;
+                    if (!string.IsNullOrEmpty(arg))
+                    {
+                        arg = arg.Replace('\\', '/').TrimEnd('/').Trim('\"').Trim();
+                        if (arg.Length > 0 && !Path.IsPathFullyQualified(arg))
+                            arg = Path.GetFullPath(arg);
+                    }
 
-                _ipcChannel.SendToFirstInstance(arg);
-                Environment.Exit(0);
+                    _ipcChannel.SendToFirstInstance(arg);
+                    Environment.Exit(0);
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                _ipcChannel?.Dispose();
+                _ipcChannel = null;
+                var alert = new Views.Alert();
+                alert.SetMessage(ex.Message, true);
+                desktop.MainWindow = alert;
+                desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
+                desktop.Exit += (_, e) => e.ApplicationExitCode = 1;
                 return;
             }
 
@@ -525,6 +539,7 @@ namespace SourceGit
                         main.BringToTop();
                 });
             };
+            _ipcChannel.StartListening();
 
 #if !DISABLE_UPDATE_DETECTION
             if (pref.ShouldCheck4UpdateOnStartup())

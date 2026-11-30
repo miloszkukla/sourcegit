@@ -30,17 +30,22 @@ namespace SourceGit.Models
                     File.SetUnixFileMode(_lockFilePath, File.GetUnixFileMode(_lockFilePath) | UnixFileMode.StickyBit);
                     IsFirstInstance = true;
                 }
-                catch
+                catch (IOException) when (_singletonLock == null && File.Exists(_lockFilePath))
                 {
                     try
                     {
                         _singletonLock = new FileStream(_lockFilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
                         IsFirstInstance = true;
                     }
-                    catch
+                    catch (IOException ex)
                     {
-                        // Just ignore the exception and assume that another instance is running.
+                        _lockFailure = ex;
                     }
+                }
+                catch
+                {
+                    _singletonLock?.Dispose();
+                    throw;
                 }
             }
             else
@@ -50,60 +55,68 @@ namespace SourceGit.Models
                     _singletonLock = File.Open(_lockFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
                     IsFirstInstance = true;
                 }
-                catch
+                catch (IOException ex)
                 {
-                    // Just ignore the exception and assume that another instance is running.
+                    _lockFailure = ex;
                 }
             }
 
             if (IsFirstInstance)
             {
-                _server = new NamedPipeServerStream(
-                    GetPipeName(),
-                    PipeDirection.In,
-                    -1,
-                    PipeTransmissionMode.Byte,
-                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-                _cancellationTokenSource = new CancellationTokenSource();
-                Task.Run(StartServer);
+                try
+                {
+                    _server = new NamedPipeServerStream(
+                        GetPipeName(),
+                        PipeDirection.InOut,
+                        -1,
+                        PipeTransmissionMode.Byte,
+                        PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                    _cancellationTokenSource = new CancellationTokenSource();
+                }
+                catch
+                {
+                    _singletonLock?.Dispose();
+                    throw;
+                }
             }
+        }
+
+        public void StartListening()
+        {
+            _ = Task.Run(StartServer);
         }
 
         public void SendToFirstInstance(string cmd)
         {
             try
             {
-                using (var client = new NamedPipeClientStream(".", GetPipeName(), PipeDirection.Out, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly))
+                using (var client = new NamedPipeClientStream(".", GetPipeName(), PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly))
                 {
-                    client.Connect(1000);
-                    if (!client.IsConnected)
-                        return;
+                    client.Connect(5000);
 
-                    using (var writer = new StreamWriter(client))
+                    using (var writer = new StreamWriter(client, Encoding.UTF8, 1024, leaveOpen: true))
                     {
                         writer.WriteLine(cmd);
                         writer.Flush();
                     }
 
-                    if (OperatingSystem.IsWindows())
-                        client.WaitForPipeDrain();
-                    else
-                        Thread.Sleep(1000);
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+                    var response = new byte[1];
+                    if (client.ReadAsync(response, timeout.Token).AsTask().GetAwaiter().GetResult() != 1 || response[0] != 1)
+                        throw new IOException("The running instance did not acknowledge the request.");
                 }
             }
-            catch
+            catch (Exception ex) when (ex is IOException or TimeoutException or OperationCanceledException or UnauthorizedAccessException)
             {
-                // IGNORE
+                throw new IOException($"Could not acquire the application lock ({_lockFilePath}): {_lockFailure?.Message}\nCould not deliver the request to another instance: {ex.Message}", new AggregateException(_lockFailure, ex));
             }
         }
 
         public void Dispose()
         {
             _cancellationTokenSource?.Cancel();
+            _server?.Dispose();
             _singletonLock?.Dispose();
-
-            if (IsFirstInstance && File.Exists(_lockFilePath))
-                File.Delete(_lockFilePath);
         }
 
         private LockFile GetLockFilePath()
@@ -142,10 +155,8 @@ namespace SourceGit.Models
             return $"SG_{hash}";
         }
 
-        private async void StartServer()
+        private async Task StartServer()
         {
-            using var reader = new StreamReader(_server);
-
             while (!_cancellationTokenSource.IsCancellationRequested)
             {
                 try
@@ -154,8 +165,13 @@ namespace SourceGit.Models
 
                     if (!_cancellationTokenSource.IsCancellationRequested)
                     {
-                        var line = await reader.ReadToEndAsync(_cancellationTokenSource.Token);
-                        MessageReceived?.Invoke(line.Trim());
+                        using var reader = new StreamReader(_server, Encoding.UTF8, true, 1024, leaveOpen: true);
+                        var line = await reader.ReadLineAsync(_cancellationTokenSource.Token);
+                        if (line != null)
+                        {
+                            MessageReceived?.Invoke(line.Trim());
+                            await _server.WriteAsync(new byte[] { 1 }, _cancellationTokenSource.Token);
+                        }
                     }
 
                     _server.Disconnect();
@@ -171,6 +187,7 @@ namespace SourceGit.Models
         private record LockFile(string Path, bool NeedChangePermissions);
 
         private string _lockFilePath = null;
+        private IOException _lockFailure = null;
         private FileStream _singletonLock = null;
         private NamedPipeServerStream _server = null;
         private CancellationTokenSource _cancellationTokenSource = null;
