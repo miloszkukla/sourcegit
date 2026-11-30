@@ -486,6 +486,8 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">ה־Branch הנוכחי בלבד</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">ה־Branch הנוכחי ו־Commits שנבחרו</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Commits שנבחרו בלבד</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">הסתרת רשימת ה-commits</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">הצגת רשימת ה-commits</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">הגדלת פרטים</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">שחזור פרטים</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">נבחרו {0} COMMITS</x:String>
@@ -865,6 +867,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">מחק Stash</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">מחק:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">STASHES</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">הצג stashes ושינויים</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">הסתר stashes ושינויים</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">שינויים</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">סטטיסטיקות</x:String>
@@ -936,6 +940,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">סרוק מחדש של מאגרים בתיקיית ה־Clone ברירת מחדל</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">חיפוש מאגרים...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">שינויים מקומיים</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">הצג שינויים שהוכנו ושלא הוכנו</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">הסתר שינויים שהוכנו ושלא הוכנו</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">התעלמות מכל הקבצים *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">התעלמות מקבצי *{0} באותה תיקייה</x:String>

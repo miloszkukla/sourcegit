@@ -545,6 +545,8 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">目前分支和選取的提交</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">僅選取的提交</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">僅選取的提交 (First-parent 模式)</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">隱藏提交清單</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">顯示提交清單</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">最大化詳細資訊</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">還原詳細資訊</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">已選取 {0} 項提交</x:String>
@@ -978,6 +980,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">捨棄擱置變更確認</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">捨棄擱置變更:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">擱置變更</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">顯示擱置變更與檔案</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">隱藏擱置變更與檔案</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">檢視變更</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">擱置變更列表</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">提交統計</x:String>
@@ -1066,6 +1070,8 @@
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">篩選存放庫...</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">開啟起始頁時檢查存放庫狀態</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">本機變更</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">顯示已暫存和未暫存的變更</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">隱藏已暫存和未暫存的變更</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">加入至 .gitignore 忽略清單</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">忽略所有 *{0} 檔案</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">忽略同路徑下所有 *{0} 檔案</x:String>

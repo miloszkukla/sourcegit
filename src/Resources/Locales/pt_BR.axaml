@@ -329,6 +329,8 @@
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">HORA DO COMMIT</x:String>
   <x:String x:Key="Text.Histories.Header.GraphAndSubject" xml:space="preserve">GRÁFICO &amp; ASSUNTO</x:String>
   <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">SHA</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Ocultar lista de commits</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Mostrar lista de commits</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Maximizar detalhes</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Restaurar detalhes</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">SELECIONADO {0} COMMITS</x:String>
@@ -573,6 +575,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Descartar Stash</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Descartar:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">Stashes</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Mostrar stashes e alterações</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Ocultar stashes e alterações</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">ALTERAÇÕES</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Estatísticas</x:String>
@@ -612,6 +616,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Reescanear Repositórios no Diretório de Clone Padrão</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Buscar Repositórios...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Alterações</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Mostrar alterações em stage e fora do stage</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Ocultar alterações em stage e fora do stage</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Ignorar todos os arquivos *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Ignorar arquivos *{0} na mesma pasta</x:String>

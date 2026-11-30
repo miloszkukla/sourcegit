@@ -43,11 +43,31 @@ namespace SourceGit.ViewModels
             set;
         } = 250;
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? RepositoryWorkingCopySidebarWidth
+        {
+            get;
+            set;
+        }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? RepositoryStashesSidebarWidth
+        {
+            get;
+            set;
+        }
+
         public double RepositorySearchCommitWidth
         {
             get;
             set;
         } = 250;
+
+        public bool IsSidebarCollapsedInHistories
+        {
+            get => _isSidebarCollapsedInHistories;
+            set => SetProperty(ref _isSidebarCollapsedInHistories, value);
+        }
 
         public bool IsSidebarCollapsedInLocalChanges
         {
@@ -55,11 +75,52 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _isSidebarCollapsedInLocalChanges, value);
         }
 
+        public bool IsSidebarCollapsedInStashes
+        {
+            get => _isSidebarCollapsedInStashes;
+            set => SetProperty(ref _isSidebarCollapsedInStashes, value);
+        }
+
         public GridLength WorkingCopyLeftWidth
         {
             get => _workingCopyLeftWidth;
-            set => SetProperty(ref _workingCopyLeftWidth, value);
+            set
+            {
+                if (SetProperty(ref _workingCopyLeftWidth, value))
+                    OnPropertyChanged(nameof(VisibleWorkingCopyLeftWidth));
+            }
         }
+
+        public bool IsWorkingCopyPaneCollapsed
+        {
+            get => _isWorkingCopyPaneCollapsed;
+            set
+            {
+                if (SetProperty(ref _isWorkingCopyPaneCollapsed, value))
+                {
+                    OnPropertyChanged(nameof(VisibleWorkingCopyLeftWidth));
+                    OnPropertyChanged(nameof(WorkingCopyLeftMinWidth));
+                    OnPropertyChanged(nameof(WorkingCopyDividerWidth));
+                }
+            }
+        }
+
+        [JsonIgnore]
+        public GridLength VisibleWorkingCopyLeftWidth
+        {
+            get => IsWorkingCopyPaneCollapsed ? new GridLength(0) : WorkingCopyLeftWidth;
+            set
+            {
+                if (!IsWorkingCopyPaneCollapsed)
+                    WorkingCopyLeftWidth = value;
+            }
+        }
+
+        [JsonIgnore]
+        public double WorkingCopyLeftMinWidth => IsWorkingCopyPaneCollapsed ? 0 : 300;
+
+        [JsonIgnore]
+        public GridLength WorkingCopyDividerWidth => new GridLength(IsWorkingCopyPaneCollapsed ? 0 : 4);
 
         public GridLength WorkingCopyCommitHeight
         {
@@ -109,8 +170,43 @@ namespace SourceGit.ViewModels
         public GridLength StashesLeftWidth
         {
             get => _stashesLeftWidth;
-            set => SetProperty(ref _stashesLeftWidth, value);
+            set
+            {
+                if (SetProperty(ref _stashesLeftWidth, value))
+                    OnPropertyChanged(nameof(VisibleStashesLeftWidth));
+            }
         }
+
+        public bool IsStashesPaneCollapsed
+        {
+            get => _isStashesPaneCollapsed;
+            set
+            {
+                if (SetProperty(ref _isStashesPaneCollapsed, value))
+                {
+                    OnPropertyChanged(nameof(VisibleStashesLeftWidth));
+                    OnPropertyChanged(nameof(StashesLeftMinWidth));
+                    OnPropertyChanged(nameof(StashesDividerWidth));
+                }
+            }
+        }
+
+        [JsonIgnore]
+        public GridLength VisibleStashesLeftWidth
+        {
+            get => IsStashesPaneCollapsed ? new GridLength(0) : StashesLeftWidth;
+            set
+            {
+                if (!IsStashesPaneCollapsed)
+                    StashesLeftWidth = value;
+            }
+        }
+
+        [JsonIgnore]
+        public double StashesLeftMinWidth => IsStashesPaneCollapsed ? 0 : 300;
+
+        [JsonIgnore]
+        public GridLength StashesDividerWidth => new GridLength(IsStashesPaneCollapsed ? 0 : 4);
 
         public GridLength CommitDetailChangesLeftWidth
         {
@@ -129,7 +225,11 @@ namespace SourceGit.ViewModels
         private GridLength _stashesLeftWidth = new GridLength(300, GridUnitType.Pixel);
         private GridLength _commitDetailChangesLeftWidth = new GridLength(256, GridUnitType.Pixel);
         private GridLength _commitDetailFilesLeftWidth = new GridLength(256, GridUnitType.Pixel);
+        private bool _isSidebarCollapsedInHistories = false;
         private bool _isSidebarCollapsedInLocalChanges = false;
+        private bool _isSidebarCollapsedInStashes = false;
+        private bool _isWorkingCopyPaneCollapsed = false;
+        private bool _isStashesPaneCollapsed = false;
         private bool _isWorkingCopyCommitPaneCollapsed = false;
     }
 }

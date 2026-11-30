@@ -545,6 +545,8 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">現在のブランチ &amp; 選択したコミット</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">選択したコミットのみ</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">選択したコミットかつ最初の親コミットのみ</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">コミット一覧を非表示</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">コミット一覧を表示</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">詳細を最大化</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">詳細を元に戻す</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} コミットを選択しました</x:String>
@@ -978,6 +980,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">スタッシュを削除</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">削除:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">スタッシュ</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">スタッシュと変更を表示</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">スタッシュと変更を非表示</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">変更</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">スタッシュ</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">統計</x:String>
@@ -1066,6 +1070,8 @@
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">リポジトリを検索...</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">ようこそページを開いたときにリポジトリの状態を確認</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">ローカルの変更</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">ステージ済みと未ステージの変更を表示</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">ステージ済みと未ステージの変更を非表示</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">無視</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">*{0} ファイルをすべて無視</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">同じフォルダーの *{0} ファイルを無視</x:String>

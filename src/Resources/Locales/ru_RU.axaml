@@ -541,6 +541,8 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Текущая ветка и выбранные ревизии</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Только выбранные ревизии</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">Выбранные ревизии (Только первый родитель)</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Скрыть список коммитов</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Показать список коммитов</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Развернуть подробности</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Восстановить размер подробностей</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ВЫБРАНО РЕВИЗИЙ: {0}</x:String>
@@ -972,6 +974,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Отбросить тайник</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Отбросить:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">Отложенные</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Показать отложенные изменения и их файлы</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Скрыть отложенные изменения и их файлы</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">ИЗМЕНЕНИЯ</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">ОТЛОЖЕННЫЕ</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Статистика</x:String>
@@ -1060,6 +1064,8 @@
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Найти репозиторий...</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Проверять статус репозиториев при открытии страницы приветствия.</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Изменения</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Показать подготовленные и неподготовленные изменения</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Скрыть подготовленные и неподготовленные изменения</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Игнорировать Git</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Игнорировать все *{0} файлы</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Игнорировать *{0} файлы в том же каталоге</x:String>

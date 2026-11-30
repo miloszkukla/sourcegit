@@ -532,6 +532,8 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Branca actual i comissions seleccionades</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Només les comissions seleccionades</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">Comissions seleccionades (només el primer pare)</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Amaga la llista de commits</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Mostra la llista de commits</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Maximitza els detalls</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Restaura els detalls</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMISSIONS SELECCIONADES</x:String>
@@ -956,6 +958,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Descarta l'«stash»</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Descarta:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">Stashes</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Mostra els stashes i els canvis</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Amaga els stashes i els canvis</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">CANVIS</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Estadístiques</x:String>
@@ -1042,6 +1046,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Torna a escanejar els repositoris al directori de clonació per defecte</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Cerca repositoris...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Canvis locals</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Mostra els canvis preparats i no preparats</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Amaga els canvis preparats i no preparats</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Ignora tots els fitxers *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Ignora els fitxers *{0} a la mateixa carpeta</x:String>

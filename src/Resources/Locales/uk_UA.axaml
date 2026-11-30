@@ -318,6 +318,8 @@
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">ЧАС КОМІТУ</x:String>
   <x:String x:Key="Text.Histories.Header.GraphAndSubject" xml:space="preserve">ГРАФ ТА ТЕМА</x:String>
   <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">SHA</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Приховати список комітів</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Показати список комітів</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Розгорнути подробиці</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Відновити розмір подробиць</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ВИБРАНО {0} КОМІТІВ</x:String>
@@ -592,6 +594,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Видалити схованку</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Видалити:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">СХОВАНКИ</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Показати схованки та зміни</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Приховати схованки та зміни</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">ЗМІНИ</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">СХОВАНКИ</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Статистика</x:String>
@@ -631,6 +635,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Пересканувати сховища у теці клонування за замовчуванням</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Пошук сховищ...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">ЛОКАЛЬНІ ЗМІНИ</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Показати підготовлені та непідготовлені зміни</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Приховати підготовлені та непідготовлені зміни</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Ігнорувати всі файли *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Ігнорувати файли *{0} у цій же теці</x:String>

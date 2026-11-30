@@ -24,13 +24,14 @@
   </UserControl.Styles>
   <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="300"/>
-      <ColumnDefinition Width="4"/>
+      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.VisibleWorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftMinWidth}"/>
+      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyDividerWidth}"/>
       <ColumnDefinition Width="*" MinWidth="470"/>
     </Grid.ColumnDefinitions>
 
     <!-- Left -->
-    <Grid Grid.Column="0" x:Name="ChangesPanelGrid" Background="{DynamicResource Brush.Window}">
+    <Grid Grid.Column="0" x:Name="ChangesPanelGrid" Background="{DynamicResource Brush.Window}"
+          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyPaneCollapsed}">
       <Grid.RowDefinitions>
         <RowDefinition Height="36" MinHeight="36" MaxHeight="36"/>
         <RowDefinition Height="*" MinHeight="100"/>
@@ -41,13 +42,6 @@
       <!-- Search Filter -->
       <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-          <ToggleButton Grid.Column="0"
-                        Classes="sidebar_expander"
-                        Width="32"
-                        VerticalAlignment="Center"
-                        IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=OneWay}"
-                        IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=TwoWay}"/>
-          
           <TextBox Grid.Column="1"
                    x:Name="LocalChangesSearchBox"
                    Height="24"
@@ -254,6 +248,7 @@
                   Background="Transparent"
                   BorderThickness="1,0,0,0"
                   BorderBrush="{DynamicResource Brush.Border0}"
+                  IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyPaneCollapsed}"
                   Focusable="False"/>
 
     <!-- Right -->

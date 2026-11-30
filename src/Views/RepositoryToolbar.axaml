@@ -8,8 +8,83 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SourceGit.Views.RepositoryToolbar"
              x:DataType="vm:Repository">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.outer_sidebar_toggle">
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.WorkingCopy.CollapseSidebar}"/>
+    </Style>
+    <Style Selector="ToggleButton.outer_sidebar_toggle:checked">
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.WorkingCopy.ExpandSidebar}"/>
+    </Style>
+    <Style Selector="ToggleButton.outer_sidebar_toggle:disabled /template/ Path#ChevronPath">
+      <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+    <Style Selector="ToggleButton.inner_pane_toggle /template/ Path#ChevronPath">
+      <Setter Property="Data" Value="{StaticResource Icons.SplitSidebar.Expanded}"/>
+    </Style>
+    <Style Selector="ToggleButton.inner_pane_toggle:checked /template/ Path#ChevronPath">
+      <Setter Property="Data" Value="{StaticResource Icons.SplitSidebar.Collapsed}"/>
+    </Style>
+    <Style Selector="ToggleButton.inner_pane_toggle:disabled /template/ Path#ChevronPath">
+      <Setter Property="Opacity" Value="0.35"/>
+    </Style>
+    <Style Selector="ToggleButton.history_pane_toggle">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Histories.HideCommitList}"/>
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Histories.HideCommitList}"/>
+    </Style>
+    <Style Selector="ToggleButton.history_pane_toggle:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Histories.ShowCommitList}"/>
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Histories.ShowCommitList}"/>
+    </Style>
+    <Style Selector="ToggleButton.changes_pane_toggle">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.HideChangesPane}"/>
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.WorkingCopy.HideChangesPane}"/>
+    </Style>
+    <Style Selector="ToggleButton.changes_pane_toggle:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.ShowChangesPane}"/>
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.WorkingCopy.ShowChangesPane}"/>
+    </Style>
+    <Style Selector="ToggleButton.stashes_pane_toggle">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Stashes.HidePane}"/>
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Stashes.HidePane}"/>
+    </Style>
+    <Style Selector="ToggleButton.stashes_pane_toggle:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Stashes.ShowPane}"/>
+      <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Stashes.ShowPane}"/>
+    </Style>
+  </UserControl.Styles>
   <Grid ColumnDefinitions="*,Auto,0,*">
-    <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="4,0,0,0">
+    <StackPanel Grid.Column="0" Orientation="Horizontal">
+      <Grid Width="24">
+        <ToggleButton Classes="sidebar_expander outer_sidebar_toggle" Width="24"
+                      IsVisible="{Binding IsDashboardVisible}"
+                      IsEnabled="{Binding !Histories.IsSearchingCommits}"
+                      IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInHistories, Mode=TwoWay}"/>
+        <ToggleButton Classes="sidebar_expander outer_sidebar_toggle" Width="24"
+                      IsVisible="{Binding IsWorkingCopyVisible}"
+                      IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=TwoWay}"/>
+        <ToggleButton Classes="sidebar_expander outer_sidebar_toggle" Width="24"
+                      IsVisible="{Binding IsStashesVisible}"
+                      IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInStashes, Mode=TwoWay}"/>
+      </Grid>
+
+      <Grid Width="24">
+        <ToggleButton Classes="sidebar_expander inner_pane_toggle history_pane_toggle" Width="24"
+                      IsVisible="{Binding IsDashboardVisible}"
+                      IsEnabled="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseTwoColumnsLayoutInHistories}"
+                      IsChecked="{Binding Histories.IsMaximizeDetails, Mode=TwoWay}"/>
+        <ToggleButton Classes="sidebar_expander inner_pane_toggle changes_pane_toggle" Width="24"
+                      IsVisible="{Binding IsWorkingCopyVisible}"
+                      IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsWorkingCopyPaneCollapsed, Mode=TwoWay}"/>
+        <ToggleButton Classes="sidebar_expander inner_pane_toggle stashes_pane_toggle" Width="24"
+                      IsVisible="{Binding IsStashesVisible}"
+                      IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsStashesPaneCollapsed, Mode=TwoWay}"/>
+      </Grid>
+
+      <Rectangle Width="1" Height="16"
+                 Margin="6,0,8,0"
+                 VerticalAlignment="Center"
+                 Fill="{DynamicResource Brush.Border2}"/>
+
       <Button Classes="icon_button" Width="32" Click="OpenWithExternalTools" ToolTip.Tip="{DynamicResource Text.Repository.OpenWithExternalTools}">
         <Path Width="14" Height="14" Data="{StaticResource Icons.OpenWith}"/>
       </Button>

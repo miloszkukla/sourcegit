@@ -53,10 +53,15 @@
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="IsDashboardVisible"/>
                     <Binding Path="Histories.IsSearchingCommits" Converter="{x:Static BoolConverters.Not}"/>
+                    <Binding Source="{x:Static vm:Preferences.Instance}" Path="Layout.IsSidebarCollapsedInHistories" Converter="{x:Static BoolConverters.Not}"/>
                   </MultiBinding>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
                     <Binding Path="IsWorkingCopyVisible"/>
                     <Binding Source="{x:Static vm:Preferences.Instance}" Path="Layout.IsSidebarCollapsedInLocalChanges" Converter="{x:Static BoolConverters.Not}"/>
+                  </MultiBinding>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsStashesVisible"/>
+                    <Binding Source="{x:Static vm:Preferences.Instance}" Path="Layout.IsSidebarCollapsedInStashes" Converter="{x:Static BoolConverters.Not}"/>
                   </MultiBinding>
                 </MultiBinding>
               </v:Repository.IsNormalSidebarVisible>

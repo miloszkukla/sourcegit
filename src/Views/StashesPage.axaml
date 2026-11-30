@@ -11,13 +11,14 @@
              x:DataType="vm:StashesPage">
   <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.StashesLeftWidth, Mode=TwoWay}" MinWidth="300"/>
-      <ColumnDefinition Width="4"/>
+      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.VisibleStashesLeftWidth, Mode=TwoWay}" MinWidth="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.StashesLeftMinWidth}"/>
+      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.StashesDividerWidth}"/>
       <ColumnDefinition Width="*" MinWidth="300"/>
     </Grid.ColumnDefinitions>
 
     <!-- Left -->
-    <Grid Grid.Column="0" x:Name="StashesPanelGrid" Background="{DynamicResource Brush.Window}">
+    <Grid Grid.Column="0" x:Name="StashesPanelGrid" Background="{DynamicResource Brush.Window}"
+          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsStashesPaneCollapsed}">
       <Grid.RowDefinitions>
         <RowDefinition Height="28"/>
         <RowDefinition Height="36"/>
@@ -172,6 +173,7 @@
                   Background="Transparent"
                   BorderThickness="1,0,0,0"
                   BorderBrush="{DynamicResource Brush.Border0}"
+                  IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsStashesPaneCollapsed}"
                   Focusable="False"/>
 
     <!-- Right -->

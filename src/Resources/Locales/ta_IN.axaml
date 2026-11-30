@@ -314,6 +314,8 @@
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">உறுதிமொழி நேரம்</x:String>
   <x:String x:Key="Text.Histories.Header.GraphAndSubject" xml:space="preserve">வரைபடம் &amp; பொருள்</x:String>
   <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">பாகொவ</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">கமிட் பட்டியலை மறை</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">கமிட் பட்டியலைக் காட்டு</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">விவரங்களை பெரிதாக்கு</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">விவரங்களை மீட்டமை</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">தேர்ந்தெடுக்கப்பட்ட {0} உறுதிமொழிகள்</x:String>
@@ -588,6 +590,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">பதுக்கிவைத்தவை கைவிடு</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">கைவிடு:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">பதுக்கிவைத்தவைகள்</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">பதுக்கல்களையும் மாற்றங்களையும் காட்டு</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">பதுக்கல்களையும் மாற்றங்களையும் மறை</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">மாற்றங்கள்</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">பதுக்கிவைத்தவைகள்</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">புள்ளிவிவரங்கள்</x:String>
@@ -626,6 +630,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">இயல்புநிலை நகலி அடைவில் களஞ்சியங்களை மீண்டும் வருடு</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">களஞ்சியங்களைத் தேடு...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">உள்ளக மாற்றங்கள்</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">தயாரிக்கப்பட்ட மற்றும் தயாரிக்கப்படாத மாற்றங்களைக் காட்டு</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">தயாரிக்கப்பட்ட மற்றும் தயாரிக்கப்படாத மாற்றங்களை மறை</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">அறிவிலி புறக்கணி</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">எல்லா *{0} கோப்புகளையும் புறக்கணி</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">ஒரே கோப்புறையில் *{0} கோப்புகளைப் புறக்கணி</x:String>

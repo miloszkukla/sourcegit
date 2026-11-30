@@ -513,6 +513,8 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">Μόνο ο τρέχων κλάδος</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Τρέχων κλάδος &amp; επιλεγμένα commits</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Μόνο τα επιλεγμένα commits</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Απόκρυψη λίστας commit</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Εμφάνιση λίστας commit</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Μεγιστοποίηση λεπτομερειών</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Επαναφορά λεπτομερειών</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ΕΠΙΛΕΓΜΕΝΑ {0} COMMITS</x:String>
@@ -901,6 +903,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Απόρριψη Stash</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Απόρριψη:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">STASHES</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Εμφάνιση stashes και αλλαγών</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Απόκρυψη stashes και αλλαγών</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">ΑΛΛΑΓΕΣ</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Στατιστικά</x:String>
@@ -975,6 +979,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Επανασάρωση αποθετηρίων στον προεπιλεγμένο φάκελο κλωνοποίησης</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Αναζήτηση αποθετηρίων...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">ΤΟΠΙΚΕΣ ΑΛΛΑΓΕΣ</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Εμφάνιση αλλαγών εντός και εκτός ευρετηρίου</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Απόκρυψη αλλαγών εντός και εκτός ευρετηρίου</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Αγνόηση όλων των αρχείων *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Αγνόηση αρχείων *{0} στον ίδιο φάκελο</x:String>

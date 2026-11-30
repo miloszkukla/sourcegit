@@ -49,6 +49,9 @@ namespace SourceGit.Views
                 return;
 
             var layout = ViewModels.Preferences.Instance.Layout;
+            if (layout.IsStashesPaneCollapsed)
+                return;
+
             var width = grid.Bounds.Width;
             var leftWidth = Math.Max(width - 304, 300);
 
