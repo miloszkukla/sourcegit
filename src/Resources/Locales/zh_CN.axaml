@@ -835,6 +835,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">清空所有贮藏</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">配置本仓库</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">下一步</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">仅显示当前分支及其上游</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">启用时会清除分支和标签筛选。添加筛选条件会禁用此选项。</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">自定义操作</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">自定义操作未设置</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">放弃所有更改</x:String>

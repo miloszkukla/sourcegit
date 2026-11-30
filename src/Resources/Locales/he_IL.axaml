@@ -754,6 +754,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">נקה את כל ה-stashes</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">הגדר מאגר זה</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">המשך</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">הענף הנוכחי וענף המעקב בלבד</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">הפעלה מנקה מסנני ענפים ותגיות. הוספת מסנן משביתה אפשרות זו.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">פעולות מותאמות אישית</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">אין פעולות מותאמות אישית</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">השלך כל השינויים</x:String>

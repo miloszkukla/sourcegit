@@ -25,6 +25,7 @@ public class HistoryFilterTests
         fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "main commit");
         fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "merge", "--no-ff", "feature", "-m", "merge commit");
         fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "after merge");
+        fixture.RunGit("tag", "feature-tag", "feature");
         var repo = fixture.Open();
         var histories = repo.Histories;
         await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "merge commit"));
@@ -51,7 +52,11 @@ public class HistoryFilterTests
         histories.SubjectFilter = string.Empty;
         Assert.NotNull(histories.Graph);
 
-        repo.FocusOnCurrentBranch = true;
+        repo.SetTagFilterMode(new Tag { Name = "feature-tag" }, FilterMode.Included);
+        await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "feature commit") && histories.Commits.All(c => c.Subject != "main commit"));
+        histories.FocusOnCurrentBranch = true;
+        Assert.True(repo.FocusOnCurrentBranch);
+        Assert.Empty(repo.UIStates.HistoryFilters);
         histories.ToggleShowFlag(HistoryShowFlags.FirstParentOnly);
         await WaitForHistoryAsync(histories, () => histories.Commits.All(c => c.Subject != "feature commit"));
         Assert.DoesNotContain(histories.Commits, c => c.Subject == "merge commit");
@@ -63,6 +68,10 @@ public class HistoryFilterTests
         histories.ToggleShowFlag(HistoryShowFlags.HideMergeCommits);
         await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "merge commit"));
         Assert.NotNull(histories.Graph);
+
+        repo.SetTagFilterMode(new Tag { Name = "feature-tag" }, FilterMode.Included);
+        Assert.False(histories.FocusOnCurrentBranch);
+        await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "feature commit") && histories.Commits.All(c => c.Subject != "main commit"));
     }
 
     [AvaloniaFact]

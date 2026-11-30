@@ -835,6 +835,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">すべてのスタッシュを消去</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">このリポジトリの設定</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">続行</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">現在のブランチと上流ブランチのみ</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">有効にするとブランチとタグのフィルターが解除されます。フィルターを追加するとこのオプションは無効になります。</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">カスタムアクション</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">カスタムアクションがありません</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">すべての変更を破棄</x:String>

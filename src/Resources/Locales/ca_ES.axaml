@@ -820,6 +820,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Esborra tots els «stashes»</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Configura aquest repositori</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">CONTINUA</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">Només la branca actual i la branca remota de seguiment</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">En activar aquesta opció s'esborren els filtres de branques i etiquetes. Afegir-ne un la desactiva.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Accions personalitzades</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">No hi ha accions personalitzades</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">Descarta tots els canvis</x:String>

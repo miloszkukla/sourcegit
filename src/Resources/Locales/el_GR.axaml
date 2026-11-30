@@ -790,6 +790,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Εκκαθάριση όλων των stashes</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Ρύθμιση αυτού του αποθετηρίου</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">ΣΥΝΕΧΕΙΑ</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">Μόνο ο τρέχων κλάδος και ο κλάδος παρακολούθησης</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">Η ενεργοποίηση καταργεί τα φίλτρα κλάδων και ετικετών. Η προσθήκη φίλτρου απενεργοποιεί την επιλογή.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Προσαρμοσμένες ενέργειες</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">Καμία προσαρμοσμένη ενέργεια</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">Απόρριψη όλων των αλλαγών</x:String>

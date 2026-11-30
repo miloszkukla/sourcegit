@@ -503,6 +503,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">பதுக்கிவைத்த அனைத்தையும் அழி</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">இந்த களஞ்சியத்தை உள்ளமை</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">தொடர்க</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">தற்போதைய கிளை மற்றும் மேல்நிலைக் கிளை மட்டும்</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">இதை இயக்குவது கிளை மற்றும் குறிச்சொல் வடிகட்டிகளை நீக்கும். வடிகட்டியைச் சேர்த்தால் இவ்விருப்பம் முடக்கப்படும்.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">தனிப்பயன் செயல்கள்</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">தனிப்பயன் செயல்கள் இல்லை</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">எல்லா மாற்றங்களையும் நிராகரி</x:String>

@@ -762,6 +762,8 @@
   <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">모든 스태시 지우기</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">이 저장소 설정</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">계속</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">현재 브랜치와 업스트림만</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">활성화하면 브랜치 및 태그 필터가 지워집니다. 필터를 추가하면 이 옵션이 비활성화됩니다.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">사용자 지정 작업</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">사용자 지정 작업 없음</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">모든 변경 사항 폐기</x:String>

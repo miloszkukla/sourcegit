@@ -56,6 +56,12 @@ namespace SourceGit.ViewModels
             get => !_repo.UIStates.FocusOnCurrentBranch;
         }
 
+        public bool FocusOnCurrentBranch
+        {
+            get => _repo.FocusOnCurrentBranch;
+            set => _repo.FocusOnCurrentBranch = value;
+        }
+
         public bool IsAuthorColumnVisible
         {
             get => _repo.UIStates.IsAuthorColumnVisibleInHistory;
