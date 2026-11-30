@@ -271,29 +271,64 @@ namespace SourceGit.ViewModels
 
         public GridLength LeftArea
         {
-            get => _leftArea;
-            set => SetProperty(ref _leftArea, value);
+            get => _isMaximizeDetails ? new GridLength(0) : _leftArea;
+            set
+            {
+                if (!_isMaximizeDetails)
+                    SetProperty(ref _leftArea, value);
+            }
         }
 
         public GridLength RightArea
         {
-            get => _rightArea;
-            set => SetProperty(ref _rightArea, value);
+            get => _isMaximizeDetails ? new GridLength(1, GridUnitType.Star) : _rightArea;
+            set
+            {
+                if (!_isMaximizeDetails)
+                    SetProperty(ref _rightArea, value);
+            }
         }
 
         public GridLength TopArea
         {
-            get => _topArea;
-            set => SetProperty(ref _topArea, value);
+            get => _isMaximizeDetails ? new GridLength(0) : _topArea;
+            set
+            {
+                if (!_isMaximizeDetails)
+                    SetProperty(ref _topArea, value);
+            }
         }
 
         public GridLength BottomArea
         {
-            get => _isCollapseDetails ? new GridLength(28, GridUnitType.Pixel) : _bottomArea;
+            get => _isMaximizeDetails ? new GridLength(1, GridUnitType.Star) : _isCollapseDetails ? new GridLength(28, GridUnitType.Pixel) : _bottomArea;
             set
             {
-                if (!Preferences.Instance.UseTwoColumnsLayoutInHistories && !_isCollapseDetails)
+                if (!Preferences.Instance.UseTwoColumnsLayoutInHistories && !_isCollapseDetails && !_isMaximizeDetails)
                     SetProperty(ref _bottomArea, value);
+            }
+        }
+
+        public double HistoryAreaMinSize => _isMaximizeDetails ? 0 : 100;
+        public GridLength HistorySplitterSize => new(_isMaximizeDetails ? 0 : 3);
+
+        public bool IsMaximizeDetails
+        {
+            get => _isMaximizeDetails;
+            set
+            {
+                if (value && _isCollapseDetails)
+                    IsCollapseDetails = false;
+
+                if (SetProperty(ref _isMaximizeDetails, value))
+                {
+                    OnPropertyChanged(nameof(HistoryAreaMinSize));
+                    OnPropertyChanged(nameof(HistorySplitterSize));
+                    OnPropertyChanged(nameof(LeftArea));
+                    OnPropertyChanged(nameof(RightArea));
+                    OnPropertyChanged(nameof(TopArea));
+                    OnPropertyChanged(nameof(BottomArea));
+                }
             }
         }
 
@@ -313,7 +348,10 @@ namespace SourceGit.ViewModels
             get => _isCollapseDetails;
             set
             {
-                if (!Preferences.Instance.UseTwoColumnsLayoutInHistories && SetProperty(ref _isCollapseDetails, value))
+                if (value && _isMaximizeDetails && !Preferences.Instance.UseTwoColumnsLayoutInHistories)
+                    IsMaximizeDetails = false;
+
+                if ((!Preferences.Instance.UseTwoColumnsLayoutInHistories || !value) && SetProperty(ref _isCollapseDetails, value))
                 {
                     OnPropertyChanged(nameof(TopArea));
                     OnPropertyChanged(nameof(BottomArea));
@@ -750,5 +788,6 @@ namespace SourceGit.ViewModels
         private GridLength _topArea = new(1, GridUnitType.Star);
         private GridLength _bottomArea = new(1, GridUnitType.Star);
         private bool _isCollapseDetails = false;
+        private bool _isMaximizeDetails = false;
     }
 }

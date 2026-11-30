@@ -12,18 +12,18 @@
              x:Name="ThisControl">
   <v:HistoriesLayout UseHorizontal="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseTwoColumnsLayoutInHistories}">
     <v:HistoriesLayout.RowDefinitions>
-      <RowDefinition Height="{Binding TopArea, Mode=TwoWay}" MinHeight="100"/>
-      <RowDefinition Height="3"/>
+      <RowDefinition Height="{Binding TopArea, Mode=TwoWay}" MinHeight="{Binding HistoryAreaMinSize}"/>
+      <RowDefinition Height="{Binding HistorySplitterSize}"/>
       <RowDefinition Height="{Binding BottomArea, Mode=TwoWay}" MinHeight="28"/>
     </v:HistoriesLayout.RowDefinitions>
 
     <v:HistoriesLayout.ColumnDefinitions>
-      <ColumnDefinition Width="{Binding LeftArea, Mode=TwoWay}" MinWidth="100"/>
-      <ColumnDefinition Width="3"/>
+      <ColumnDefinition Width="{Binding LeftArea, Mode=TwoWay}" MinWidth="{Binding HistoryAreaMinSize}"/>
+      <ColumnDefinition Width="{Binding HistorySplitterSize}"/>
       <ColumnDefinition Width="{Binding RightArea, Mode=TwoWay}" MinWidth="100"/>
     </v:HistoriesLayout.ColumnDefinitions>
 
-    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3">
+    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" IsVisible="{Binding !IsMaximizeDetails}">
       <v:HistoriesCommitList x:Name="CommitListContainer"
                              Classes="static_scrollbar"
                              ScrollViewer.AllowAutoHide="False"
@@ -339,6 +339,7 @@
                   Background="Transparent"
                   BorderBrush="{DynamicResource Brush.Border0}"
                   Focusable="False"
+                  IsVisible="{Binding !IsMaximizeDetails}"
                   IsEnabled="{Binding #ThisControl.IsDetailsPanelExpanded, Mode=OneWay}"/>
 
     <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" >
@@ -493,6 +494,26 @@
             </StackPanel>
           </ToolTip.Tip>
           <Path Width="14" Height="14" Data="{StaticResource Icons.CollapseToBottom}"/>
+        </ToggleButton>
+
+        <ToggleButton Classes="line_path"
+                      Width="28" Height="28"
+                      Padding="0"
+                      IsChecked="{Binding IsMaximizeDetails, Mode=TwoWay}">
+          <ToggleButton.Styles>
+            <Style Selector="ToggleButton">
+              <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Histories.MaximizeDetails}"/>
+              <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Histories.MaximizeDetails}"/>
+            </Style>
+            <Style Selector="ToggleButton:checked">
+              <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Histories.RestoreDetails}"/>
+              <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Histories.RestoreDetails}"/>
+            </Style>
+          </ToggleButton.Styles>
+          <Grid>
+            <Path Width="14" Height="14" Data="{StaticResource Icons.Window.Maximize}" IsVisible="{Binding !IsMaximizeDetails}"/>
+            <Path Width="14" Height="14" Data="{StaticResource Icons.Window.Restore}" IsVisible="{Binding IsMaximizeDetails}"/>
+          </Grid>
         </ToggleButton>
       </StackPanel>
     </Grid>
