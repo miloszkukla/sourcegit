@@ -1,0 +1,224 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SourceGit.Models;
+using SourceGit.ViewModels;
+using Xunit;
+
+namespace SourceGit.Tests;
+
+public class HistoryFilterTests
+{
+    [AvaloniaFact]
+    public void FilterRow_CombinesColumns_HidesGraph_AndRestoresHistory()
+    {
+        var root = Path.Combine(TestApplication.DataDirectory, "repository");
+        Directory.CreateDirectory(root);
+        var model = new Histories(new Repository(false, root, Path.Combine(root, ".git")));
+        var first = new Commit { SHA = new string('a', 40), Subject = "First fix", Author = new User("Alice±alice@example.com"), AuthorTime = 1735689600, CommitterTime = 1735689600 };
+        var second = new Commit { SHA = new string('b', 40), Subject = "Second fix", Author = new User("Bob±bob@example.com"), AuthorTime = 1704067200, CommitterTime = 1704067200 };
+        model.Commits = [first, second];
+        Assert.NotNull(model.Graph);
+        model.IsAuthorColumnVisible = true;
+        model.IsSHAColumnVisible = true;
+        model.IsAuthorTimeColumnVisible = true;
+        model.IsCommitTimeColumnVisible = true;
+        var view = new Views.Histories { DataContext = model };
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(x => AutomationProperties.GetName(x) == "Filter");
+        Click(window, toggle);
+        var boxes = view.GetVisualDescendants().OfType<TextBox>().Where(x => x.IsVisible && AutomationProperties.GetName(x) is not null).ToArray();
+        Assert.Equal(5, boxes.Length);
+        var subject = boxes.Single(x => AutomationProperties.GetName(x) == "GRAPH & SUBJECT");
+        var author = boxes.Single(x => AutomationProperties.GetName(x) == "AUTHOR");
+        subject.Focus();
+        window.KeyTextInput("FIX");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("FIX", model.SubjectFilter);
+        Assert.Equal(2, model.Commits.Count);
+        Assert.Null(model.Graph);
+        author.Focus();
+        window.KeyTextInput("alice");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("alice", model.AuthorFilter);
+        Assert.Equal(new[] { first }, model.Commits);
+        model.IsAuthorColumnVisible = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(model.AuthorFilter);
+        Assert.Equal(2, model.Commits.Count);
+        Assert.Null(model.Graph);
+        Click(window, toggle);
+        Assert.Empty(model.SubjectFilter);
+        Assert.Empty(model.AuthorFilter);
+        Assert.Equal(2, model.Commits.Count);
+        Assert.NotNull(model.Graph);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void HistoryGrid_ShowsCommitsLoadedAfterViewOpens_AndUpdatesWhenFiltered()
+    {
+        var root = Path.Combine(TestApplication.DataDirectory, "repository");
+        Directory.CreateDirectory(root);
+        var model = new Histories(new Repository(false, root, Path.Combine(root, ".git")));
+        var view = new Views.Histories { DataContext = model };
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var first = new Commit { SHA = new string('a', 40), Subject = "Loaded alpha" };
+        var second = new Commit { SHA = new string('b', 40), Subject = "Loaded beta" };
+        model.Commits = [first, second];
+        Dispatcher.UIThread.RunJobs();
+        var grid = view.FindControl<Views.HistoriesCommitList>("CommitListContainer")!;
+        Assert.Equal(2, grid.ItemsSource!.Cast<Commit>().Count());
+        Assert.Contains(view.GetVisualDescendants().OfType<Views.CommitSubjectPresenter>(), x => x.Subject == "Loaded alpha");
+        Assert.Contains(view.GetVisualDescendants().OfType<Views.CommitSubjectPresenter>(), x => x.Subject == "Loaded beta");
+        model.SubjectFilter = "alpha";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(new[] { first }, grid.ItemsSource!.Cast<Commit>());
+        Assert.Contains(view.GetVisualDescendants().OfType<Views.CommitSubjectPresenter>(), x => x.IsVisible && x.Subject == "Loaded alpha");
+        model.SubjectFilter = "";
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(2, grid.ItemsSource!.Cast<Commit>().Count());
+        Assert.Contains(view.GetVisualDescendants().OfType<Views.CommitSubjectPresenter>(), x => x.IsVisible && x.Subject == "Loaded beta");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void FilterColumns_ApplyShaAndBothDisplayedDates_AndRefreshSource()
+    {
+        var root = Path.Combine(TestApplication.DataDirectory, "repository");
+        Directory.CreateDirectory(root);
+        var model = new Histories(new Repository(false, root, Path.Combine(root, ".git")));
+        var first = new Commit { SHA = new string('a', 40), Subject = "First", Author = new User("Alice±alice@example.com"), AuthorTime = 1735689600, CommitterTime = 1704067200 };
+        var second = new Commit { SHA = new string('b', 40), Subject = "Second", Author = new User("Bob±bob@example.com"), AuthorTime = 1704067200, CommitterTime = 1735689600 };
+        model.Commits = [first, second];
+        model.SHAFilter = "AAA";
+        Assert.Equal(new[] { first }, model.Commits);
+        model.SHAFilter = "";
+        model.AuthorTimeFilter = DateTimeFormat.Format(first.AuthorTime)[..4];
+        model.CommitTimeFilter = DateTimeFormat.Format(first.CommitterTime)[..4];
+        Assert.Equal(new[] { first }, model.Commits);
+        model.Commits = [second];
+        Assert.Empty(model.Commits);
+        model.AuthorTimeFilter = "";
+        model.CommitTimeFilter = "";
+        Assert.Equal(new[] { second }, model.Commits);
+    }
+
+    [AvaloniaFact]
+    public void HistoryFilters_MatchBranchLabelsAndRelativeDates_AndRequireAllColumns()
+    {
+        Preferences.Instance.DisplayTimeAsPeriodInHistories = true;
+        var root = Path.Combine(TestApplication.DataDirectory, "history-filter-partitions");
+        Directory.CreateDirectory(root);
+        var model = new Histories(new Repository(false, root, Path.Combine(root, ".git")));
+        var lastYear = (ulong)DateTimeOffset.Now.AddYears(-1).ToUnixTimeSeconds();
+        var old = (ulong)DateTimeOffset.Now.AddYears(-3).ToUnixTimeSeconds();
+        var first = new Commit { SHA = new string('a', 40), Subject = "Refactor", Author = new User("Alice±alice@example.com"), AuthorTime = lastYear };
+        first.Decorators.Add(new SourceGit.Models.Decorator { Type = DecoratorType.LocalBranchHead, Name = "feature/payment" });
+        var second = new Commit { SHA = new string('b', 40), Subject = "Other", Author = new User("Bob±bob@example.com"), AuthorTime = old };
+        model.Commits = [first, second];
+
+        model.SubjectFilter = "  FEATURE/PAY  ";
+        Assert.Equal(new[] { first }, model.Commits);
+        model.AuthorFilter = "bob";
+        Assert.Empty(model.Commits);
+        model.AuthorFilter = "ALICE";
+        Assert.Equal(new[] { first }, model.Commits);
+        model.SubjectFilter = "";
+        model.AuthorFilter = "";
+        model.AuthorTimeFilter = App.Text("Period.LastYear").ToUpperInvariant();
+        Assert.Equal(new[] { first }, model.Commits);
+        model.AuthorTimeFilter = "";
+        Assert.Equal(2, model.Commits.Count);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HistoryDetails_MaximizeAndRestore_PreservesSplit(bool useColumns)
+    {
+        Preferences.Instance.UseTwoColumnsLayoutInHistories = useColumns;
+        var root = Path.Combine(TestApplication.DataDirectory, "repository");
+        Directory.CreateDirectory(root);
+        var model = new Histories(new Repository(false, root, Path.Combine(root, ".git")))
+        {
+            TopArea = new GridLength(300), BottomArea = new GridLength(250),
+            LeftArea = new GridLength(350), RightArea = new GridLength(450),
+        };
+        var view = new Views.Histories { DataContext = model, IsDetailsPanelExpanded = true };
+        var window = new Window { Width = 1200, Height = 800, Content = view };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var layout = view.GetVisualDescendants().OfType<Views.HistoriesLayout>().Single();
+        var top = layout.Children[0];
+        var splitter = layout.Children[1];
+        var detail = layout.Children[2];
+        var beforeFirst = useColumns ? layout.ColumnDefinitions[0].Width : layout.RowDefinitions[0].Height;
+        var beforeLast = useColumns ? layout.ColumnDefinitions[2].Width : layout.RowDefinitions[2].Height;
+        var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(x => AutomationProperties.GetName(x) == "Maximize details");
+        var icons = toggle.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().ToArray();
+        Assert.Equal(2, icons.Length);
+        Assert.True(icons[0].IsVisible);
+        Assert.NotNull(icons[0].Data);
+        Assert.False(icons[1].IsVisible);
+        Assert.NotNull(icons[1].Data);
+        Click(window, toggle);
+        Assert.True(model.IsMaximizeDetails);
+        Assert.False(top.IsVisible);
+        Assert.False(splitter.IsVisible);
+        Assert.Equal("Restore details", ToolTip.GetTip(toggle));
+        Assert.Equal("Restore details", AutomationProperties.GetName(toggle));
+        Assert.False(icons[0].IsVisible);
+        Assert.True(icons[1].IsVisible);
+        Assert.InRange(useColumns ? detail.Bounds.Width : detail.Bounds.Height,
+                       (useColumns ? layout.Bounds.Width : layout.Bounds.Height) - 1,
+                       (useColumns ? layout.Bounds.Width : layout.Bounds.Height) + 1);
+        Click(window, toggle);
+        Assert.False(model.IsMaximizeDetails);
+        Assert.True(top.IsVisible);
+        Assert.True(splitter.IsVisible);
+        Assert.Equal(beforeFirst, useColumns ? layout.ColumnDefinitions[0].Width : layout.RowDefinitions[0].Height);
+        Assert.Equal(beforeLast, useColumns ? layout.ColumnDefinitions[2].Width : layout.RowDefinitions[2].Height);
+        Assert.Equal("Maximize details", ToolTip.GetTip(toggle));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void HistoryDetails_MaximizeFromCollapsedAndCollapseFromMaximized()
+    {
+        Preferences.Instance.UseTwoColumnsLayoutInHistories = false;
+        var root = Path.Combine(TestApplication.DataDirectory, "repository");
+        Directory.CreateDirectory(root);
+        var model = new Histories(new Repository(false, root, Path.Combine(root, ".git")));
+        model.IsCollapseDetails = true;
+        model.IsMaximizeDetails = true;
+        Assert.True(model.IsMaximizeDetails);
+        Assert.False(model.IsCollapseDetails);
+        model.IsCollapseDetails = true;
+        Assert.True(model.IsCollapseDetails);
+        Assert.False(model.IsMaximizeDetails);
+        Preferences.Instance.UseTwoColumnsLayoutInHistories = true;
+        model.IsMaximizeDetails = true;
+        Assert.False(model.IsCollapseDetails);
+        Preferences.Instance.UseTwoColumnsLayoutInHistories = false;
+        Assert.True(model.IsMaximizeDetails);
+    }
+
+    private static void Click(Window window, Control control)
+    {
+        var point = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+}
