@@ -771,6 +771,17 @@ namespace SourceGit.Views
             menu.Items.Add(shaColumn);
             menu.Items.Add(authorTimeColumn);
             menu.Items.Add(commitTimeColumn);
+            menu.Items.Add(new MenuItem() { Header = "-" });
+            var showQuery = new MenuItem();
+            showQuery.Header = App.Text("Histories.ShowQuery");
+            showQuery.IsEnabled = histories.LatestQuery != null;
+            showQuery.Click += (_, ev) =>
+            {
+                if (histories.LatestQuery != null)
+                    this.ShowDialogAsync(new HistoryQuery { DataContext = histories.LatestQuery });
+                ev.Handled = true;
+            };
+            menu.Items.Add(showQuery);
             menu.Open(button);
         }
 

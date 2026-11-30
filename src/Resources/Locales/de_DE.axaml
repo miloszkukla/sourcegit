@@ -443,6 +443,9 @@ $1, $2, … Werte der Eingabe-Steuerelemente</x:String>
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Submodul</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Symlink</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Unbekannt</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git-Aktivität</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Befehl:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Zeigt die letzten 4.096 direkt von SourceGit gestarteten Git-Prozesse dieser Sitzung. Ein- und Ausgaben werden nicht aufgezeichnet.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Development-Branch:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -519,6 +522,9 @@ $1, $2, … Werte der Eingabe-Steuerelemente</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Details wiederherstellen</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMMITS AUSGEWÄHLT</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">SPALTEN ANZEIGEN</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Arbeitsverzeichnis:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Spaltenfilter werden nach dieser Abfrage angewendet.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Verlaufsabfrage</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Halte ‚Strg‘ oder ‚Umschalt‘, um mehrere Commits auszuwählen.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Halte ⌘ oder ⇧, um mehrere Commits auszuwählen</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">TIPPS:</x:String>

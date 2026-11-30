@@ -257,6 +257,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">கோப்பு வரலாறு</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">மாற்றம்</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">உள்ளடக்கம்</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git செயல்பாடு</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">கட்டளை:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">இந்த அமர்வில் SourceGit நேரடியாகத் தொடங்கிய அண்மைய 4,096 Git செயல்முறைகள் காட்டப்படும். உள்ளீடும் வெளியீடும் பதிவு செய்யப்படாது.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">அறிவிலி-ஓட்டம்</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">மேம்பாட்டு கிளை:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">நற்பொருத்தம்:</x:String>
@@ -319,6 +322,9 @@
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">விவரங்களை பெரிதாக்கு</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">விவரங்களை மீட்டமை</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">தேர்ந்தெடுக்கப்பட்ட {0} உறுதிமொழிகள்</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">பணிக் கோப்பகம்:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">இந்த வினவலுக்குப் பிறகு நெடுவரிசை வடிகட்டிகள் பயன்படுத்தப்படும்.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">வரலாற்று வினவல்</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">பல உறுதிமொழிகளைத் தேர்ந்தெடுக்க 'கட்டுப்பாடு' அல்லது 'உயர்த்து'ஐ அழுத்திப் பிடி.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">பல உறுதிமொழிகளைத் தேர்ந்தெடுக்க ⌘ அல்லது ⇧ ஐ அழுத்திப் பிடி.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">குறிப்புகள்:</x:String>

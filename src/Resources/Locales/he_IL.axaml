@@ -420,6 +420,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">היסטוריית קובץ</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">שנה</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">תוכן</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">פעילות Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">פקודה:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">מציג עד 4,096 תהליכי Git אחרונים ש-SourceGit הפעיל ישירות בהפעלה זו. קלט ופלט אינם נשמרים.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch לפיתוח:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -492,6 +495,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">שחזור פרטים</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">נבחרו {0} COMMITS</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">הצג עמודות</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">תיקיית עבודה:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">מסנני עמודות מוחלים לאחר השאילתה.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">שאילתת ההיסטוריה</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">החזק 'Ctrl' או 'Shift' לבחירת מספר commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">החזק ⌘ או ⇧ לבחירת מספר commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">טיפים:</x:String>

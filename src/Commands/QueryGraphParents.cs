@@ -14,6 +14,7 @@ namespace SourceGit.Commands
         {
             WorkingDirectory = repo;
             Context = repo;
+            Purpose = Models.GitCommandPurpose.History;
             Args = "rev-list --ignore-missing --no-walk=unsorted --parents --stdin";
         }
 
@@ -92,7 +93,7 @@ namespace SourceGit.Commands
             using var process = new Process();
             process.StartInfo = CreateGitStartInfo(true);
             process.StartInfo.RedirectStandardInput = true;
-            process.Start();
+            StartGitProcess(process);
 
             var output = process.StandardOutput.ReadToEndAsync(token);
             var errors = process.StandardError.ReadToEndAsync(token);

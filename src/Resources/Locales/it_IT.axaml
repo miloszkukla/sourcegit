@@ -394,6 +394,9 @@ ${pure_files:N} Come ${files:N}, ma senza cartelle</x:String>
   <x:String x:Key="Text.FileHistory" xml:space="preserve">Cronologia File</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">MODIFICA</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">CONTENUTO</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Attività Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Comando:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Mostra gli ultimi 4.096 processi Git avviati direttamente da SourceGit in questa sessione. Input e output non vengono registrati.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch di Sviluppo:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -459,6 +462,9 @@ ${pure_files:N} Come ${files:N}, ma senza cartelle</x:String>
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Ingrandisci dettagli</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Ripristina dettagli</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMMIT SELEZIONATI</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Directory di lavoro:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">I filtri delle colonne vengono applicati dopo questa query.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Query della cronologia</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Tieni premuto 'Ctrl' o 'Shift' per selezionare più commit.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Tieni premuto ⌘ o ⇧ per selezionare più commit.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">SUGGERIMENTI:</x:String>

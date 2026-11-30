@@ -471,6 +471,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">子模組</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">符號連結</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">未知</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git 活動</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">命令：</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">顯示本次工作階段中 SourceGit 直接啟動的最近 4,096 個 Git 程序。不記錄標準輸入及輸出。</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git 工作流</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">開發分支:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">功能分支:</x:String>
@@ -551,6 +554,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">還原詳細資訊</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">已選取 {0} 項提交</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">顯示欄位</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">工作目錄：</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">欄位篩選會在此查詢之後套用。</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">歷史查詢</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">可以按住 Ctrl 或 Shift 鍵選擇多個提交</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">可以按住 ⌘ 或 ⇧ 鍵選擇多個提交</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">小提示:</x:String>

@@ -443,6 +443,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Υπομονάδα</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Συμβολικός σύνδεσμος</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Άγνωστο</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Δραστηριότητα Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Εντολή:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Εμφανίζει τις 4.096 πιο πρόσφατες διεργασίες Git που ξεκίνησε άμεσα το SourceGit σε αυτή τη συνεδρία. Η είσοδος και η έξοδος δεν καταγράφονται.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Κλάδος ανάπτυξης:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -519,6 +522,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Επαναφορά λεπτομερειών</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ΕΠΙΛΕΓΜΕΝΑ {0} COMMITS</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">ΕΜΦΑΝΙΣΗ ΣΤΗΛΩΝ</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Κατάλογος εργασίας:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Τα φίλτρα στηλών εφαρμόζονται μετά από αυτό το ερώτημα.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Ερώτημα ιστορικού</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Κρατήστε 'Ctrl' ή 'Shift' για να επιλέξετε πολλαπλά commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Κρατήστε ⌘ ή ⇧ για να επιλέξετε πολλαπλά commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">ΣΥΜΒΟΥΛΕΣ:</x:String>

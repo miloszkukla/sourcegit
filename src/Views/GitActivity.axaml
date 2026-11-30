@@ -1,0 +1,56 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:v="using:SourceGit.Views"
+                    xmlns:m="using:SourceGit.Models"
+                    x:Class="SourceGit.Views.GitActivity"
+                    x:Name="ThisControl"
+                    Title="{DynamicResource Text.GitActivity}"
+                    Icon="/App.ico"
+                    Width="900" Height="560"
+                    MinWidth="500" MinHeight="350"
+                    CanResize="True"
+                    WindowStartupLocation="CenterScreen">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+      <TextBlock Classes="bold" Text="{DynamicResource Text.GitActivity}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      <v:CaptionButtons HorizontalAlignment="Right" IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="12" RowDefinitions="Auto,*,Auto,Auto,Auto,*">
+      <TextBlock Text="{DynamicResource Text.GitActivity.Description}"
+                 TextWrapping="Wrap" Foreground="{DynamicResource Brush.FG2}"/>
+      <ListBox Grid.Row="1" x:Name="ProcessList" Margin="0,8,0,8"
+               SelectionChanged="OnSelectionChanged">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><VirtualizingStackPanel Orientation="Vertical"/></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="m:GitProcessEntry">
+            <Grid ColumnDefinitions="120,180,*" MinHeight="24">
+              <TextBlock Text="{Binding StartTime, StringFormat='HH:mm:ss.fff'}"/>
+              <TextBlock Grid.Column="1" Text="{Binding OriginName}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Grid.Column="2" Text="{Binding WorkingDirectory}" TextTrimming="CharacterEllipsis"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Grid.Row="2" Text="{DynamicResource Text.Histories.QueryDirectory}"/>
+      <TextBox Grid.Row="3" x:Name="DirectoryBox" Margin="0,4,0,8" IsReadOnly="True"/>
+      <TextBlock Grid.Row="4" Text="{DynamicResource Text.GitActivity.Command}"/>
+      <TextBox Grid.Row="5" x:Name="CommandBox" Margin="0,4,0,0" IsReadOnly="True"
+               AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{DynamicResource Fonts.Monospace}"
+               ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+    </Grid>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,12,12" Spacing="8">
+      <Button Classes="flat" x:Name="ClearButton" Content="{DynamicResource Text.ViewLogs.Clear}" Click="OnClear"/>
+      <Button Classes="flat" x:Name="CopyButton" Content="{DynamicResource Text.Copy}" IsEnabled="False" Click="OnCopy"/>
+      <Button Classes="flat primary" Content="{DynamicResource Text.Close}" Click="OnClose"/>
+    </StackPanel>
+  </Grid>
+</v:ChromelessWindow>

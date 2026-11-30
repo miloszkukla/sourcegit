@@ -19,7 +19,7 @@ namespace SourceGit.Commands
             var exitCode = -1;
             try
             {
-                proc.Start();
+                StartGitProcess(proc);
                 await proc.WaitForExitAsync().ConfigureAwait(false);
                 exitCode = proc.ExitCode;
             }

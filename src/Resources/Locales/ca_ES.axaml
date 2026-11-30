@@ -460,6 +460,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Submòdul</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Enllaç simbòlic</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Desconegut</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Activitat de Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Ordre:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Mostra els 4.096 processos Git més recents iniciats directament per SourceGit en aquesta sessió. No es registren l'entrada ni la sortida.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branca de desenvolupament:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Funcionalitat:</x:String>
@@ -538,6 +541,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Restaura els detalls</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMISSIONS SELECCIONADES</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">MOSTRA LES COLUMNES</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Directori de treball:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Els filtres de columna s'apliquen després d'aquesta consulta.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Consulta de l'historial</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Mantingueu premuda «Ctrl» o «Maj» per seleccionar diverses comissions.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Mantingueu premut ⌘ o ⇧ per seleccionar diverses comissions.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">CONSELLS:</x:String>

@@ -1369,9 +1369,9 @@ namespace SourceGit.ViewModels
                     builder.Append(_uiStates.BuildHistoryParams_NormalMode(GitDir));
                 }
 
-                var commits = await new Commands.QueryCommits(FullPath, builder.ToString())
-                    .GetResultAsync()
-                    .ConfigureAwait(false);
+                var command = new Commands.QueryCommits(FullPath, builder.ToString()) { Purpose = Models.GitCommandPurpose.History };
+                var commits = await command.GetResultAsync().ConfigureAwait(false);
+                var historyQuery = new Models.HistoryQuery(command.WorkingDirectory, command.Args);
 
                 Dictionary<string, List<string>> graphParents = null;
                 var graphUnavailable = false;
@@ -1415,7 +1415,7 @@ namespace SourceGit.ViewModels
                     if (_histories != null)
                     {
                         _histories.IsLoading = false;
-                        _histories.SetCommits(commits, graphParents, graphUnavailable);
+                        _histories.SetCommits(commits, graphParents, graphUnavailable, historyQuery);
                         BisectState = _histories.UpdateBisectInfo();
 
                         if (!string.IsNullOrEmpty(_navigateToCommitDelayed))

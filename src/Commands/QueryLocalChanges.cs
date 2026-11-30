@@ -38,7 +38,7 @@ namespace SourceGit.Commands
                 var capturedLock = new object();
 
                 proc.StartInfo = CreateGitStartInfo(true);
-                proc.Start();
+                StartGitProcess(proc);
 
                 if (CancellationToken.CanBeCanceled)
                 {

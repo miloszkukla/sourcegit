@@ -419,6 +419,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">파일 히스토리</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">변경 사항</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">내용</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git 활동</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">명령:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">이 세션에서 SourceGit이 직접 시작한 최근 Git 프로세스 4,096개를 표시합니다. 표준 입력과 출력은 기록하지 않습니다.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">개발 브랜치:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -491,6 +494,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">상세 정보 복원</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0}개 커밋 선택됨</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">표시할 역</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">작업 디렉터리:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">열 필터는 이 쿼리 이후에 적용됩니다.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">기록 쿼리</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">'Ctrl' 또는 'Shift' 키를 누른 채로 여러 커밋을 선택하세요.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">⌘ 또는 ⇧ 키를 누른 채로 여러 커밋을 선택하세요.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">팁:</x:String>

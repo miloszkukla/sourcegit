@@ -30,6 +30,9 @@ public class HistoryFilterTests
         var histories = repo.Histories;
         await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "merge commit"));
         var mergeSha = histories.Commits.Single(c => c.Subject == "merge commit").SHA;
+        var initialQuery = Assert.IsType<HistoryQuery>(histories.LatestQuery);
+        Assert.Equal(repo.FullPath, initialQuery.WorkingDirectory);
+        Assert.DoesNotContain("--no-merges", initialQuery.Arguments);
         Assert.NotNull(histories.Graph);
 
         histories.ToggleShowFlag(HistoryShowFlags.HideMergeCommits);
@@ -37,6 +40,18 @@ public class HistoryFilterTests
         Assert.Contains(histories.Commits, c => c.Subject == "main commit");
         Assert.Contains(histories.Commits, c => c.Subject == "feature commit");
         Assert.Contains(histories.Commits, c => c.Subject == "after merge");
+        var filteredQuery = Assert.IsType<HistoryQuery>(histories.LatestQuery);
+        Assert.Contains("--no-merges", filteredQuery.Arguments);
+        var queryWindow = new Views.HistoryQuery { DataContext = filteredQuery };
+        queryWindow.Show();
+        Dispatcher.UIThread.RunJobs();
+        var directoryBox = queryWindow.FindControl<TextBox>("DirectoryBox")!;
+        var queryBox = queryWindow.FindControl<TextBox>("QueryBox")!;
+        Assert.True(directoryBox.IsReadOnly);
+        Assert.True(queryBox.IsReadOnly);
+        Assert.Equal(repo.FullPath, directoryBox.Text);
+        Assert.Equal(filteredQuery.Command, queryBox.Text);
+        queryWindow.Close();
         Assert.NotNull(histories.Graph);
         Assert.Equal(histories.Commits.Count, histories.Graph.Dots.Count);
         var after = histories.Commits.Single(c => c.Subject == "after merge");
@@ -49,16 +64,20 @@ public class HistoryFilterTests
         Assert.Equal(2, histories.Graph.Paths.Count(path => path.Points[0] == afterDot.Center));
         histories.SubjectFilter = "after merge";
         Assert.Null(histories.Graph);
+        Assert.Same(filteredQuery, histories.LatestQuery);
         histories.SubjectFilter = string.Empty;
         Assert.NotNull(histories.Graph);
 
         repo.SetTagFilterMode(new Tag { Name = "feature-tag" }, FilterMode.Included);
         await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "feature commit") && histories.Commits.All(c => c.Subject != "main commit"));
+        Assert.Contains("refs/tags/feature-tag", histories.LatestQuery.Arguments);
         histories.FocusOnCurrentBranch = true;
         Assert.True(repo.FocusOnCurrentBranch);
         Assert.Empty(repo.UIStates.HistoryFilters);
         histories.ToggleShowFlag(HistoryShowFlags.FirstParentOnly);
         await WaitForHistoryAsync(histories, () => histories.Commits.All(c => c.Subject != "feature commit"));
+        Assert.Contains("HEAD", histories.LatestQuery.Arguments);
+        Assert.DoesNotContain("refs/tags/feature-tag", histories.LatestQuery.Arguments);
         Assert.DoesNotContain(histories.Commits, c => c.Subject == "merge commit");
         Assert.Contains(histories.Commits, c => c.Subject == "main commit");
         Assert.NotNull(histories.Graph);

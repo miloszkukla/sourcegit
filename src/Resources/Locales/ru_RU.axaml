@@ -469,6 +469,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Подмодуль</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Символическая ссылка</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Неизвестно</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Активность Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Команда:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Показаны последние 4096 процессов Git, запущенных напрямую SourceGit в этом сеансе. Ввод и вывод не записываются.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-процесс</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Ветка разработчика:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Свойство:</x:String>
@@ -547,6 +550,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Восстановить размер подробностей</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ВЫБРАНО РЕВИЗИЙ: {0}</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">ПОКАЗЫВАТЬ КОЛОНКИ</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Рабочий каталог:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Фильтры столбцов применяются после этого запроса.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Запрос истории</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Удерживайте Ctrl или Shift, чтобы выбрать несколько ревизий.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Удерживайте ⌘ или ⇧, чтобы выбрать несколько ревизий.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">ПОДСКАЗКИ:</x:String>

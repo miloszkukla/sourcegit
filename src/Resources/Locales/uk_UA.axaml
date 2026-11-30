@@ -261,6 +261,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">Історія файлу</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">ЗМІНА</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">ЗМІСТ</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Активність Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Команда:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Показано останні 4096 процесів Git, запущених безпосередньо SourceGit у цьому сеансі. Вхідні та вихідні дані не записуються.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Розробка гілки:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Функція:</x:String>
@@ -323,6 +326,9 @@
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Розгорнути подробиці</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Відновити розмір подробиць</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ВИБРАНО {0} КОМІТІВ</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Робочий каталог:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Фільтри стовпців застосовуються після цього запиту.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Запит історії</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Утримуйте 'Ctrl' або 'Shift' для вибору кількох комітів.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Утримуйте ⌘ або ⇧ для вибору кількох комітів.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">ПОРАДИ:</x:String>

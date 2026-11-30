@@ -212,10 +212,17 @@ namespace SourceGit.ViewModels
             }
         }
 
-        public void SetCommits(List<Models.Commit> commits, Dictionary<string, List<string>> graphParents, bool graphUnavailable)
+        public Models.HistoryQuery LatestQuery
+        {
+            get => _latestQuery;
+            private set => SetProperty(ref _latestQuery, value);
+        }
+
+        public void SetCommits(List<Models.Commit> commits, Dictionary<string, List<string>> graphParents, bool graphUnavailable, Models.HistoryQuery query)
         {
             _graphParents = graphParents;
             _graphUnavailable = graphUnavailable;
+            LatestQuery = query;
             Commits = commits;
         }
 
@@ -782,6 +789,7 @@ namespace SourceGit.ViewModels
         private List<Models.Commit> _commits = [];
         private Dictionary<string, List<string>> _graphParents = null;
         private bool _graphUnavailable = false;
+        private Models.HistoryQuery _latestQuery = null;
         private bool _isColumnFilterVisible = false;
         private bool _hasColumnFilters = false;
         private string _subjectFilter = string.Empty;

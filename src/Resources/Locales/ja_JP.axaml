@@ -471,6 +471,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">サブモジュール</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">シンボリックリンク</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">不明</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git アクティビティ</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">コマンド:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">このセッションで SourceGit が直接起動した最新 4,096 件の Git プロセスを表示します。標準入力と出力は記録されません。</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git フロー</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">開発ブランチ:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">新機能の実装:</x:String>
@@ -551,6 +554,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">詳細を元に戻す</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} コミットを選択しました</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">表示する列</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">作業ディレクトリ:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">列フィルターはこのクエリの後に適用されます。</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">履歴クエリ</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">'Ctrl' または 'Shift' キーを押しながらで、複数のコミットを選択できます。</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">⌘ または ⇧ キーを押しながらで、複数のコミットを選択できます。</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">ヒント:</x:String>

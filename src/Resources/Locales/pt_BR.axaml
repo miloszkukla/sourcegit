@@ -272,6 +272,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">Histórico de Arquivos</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">MUDANÇA</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">CONTEUDO</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Atividade do Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Comando:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Mostra os 4.096 processos Git mais recentes iniciados diretamente pelo SourceGit nesta sessão. Entrada e saída não são registradas.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch de Desenvolvimento:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -334,6 +337,9 @@
   <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Maximizar detalhes</x:String>
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Restaurar detalhes</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">SELECIONADO {0} COMMITS</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Diretório de trabalho:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Os filtros de coluna são aplicados após esta consulta.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Consulta do histórico</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Segure 'Ctrl' ou 'Shift' para selecionar múltiplos commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Segure ⌘ ou ⇧ para selecionar múltiplos commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">DICAS:</x:String>

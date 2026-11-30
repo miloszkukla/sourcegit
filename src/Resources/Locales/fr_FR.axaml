@@ -420,6 +420,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">Historique du fichier</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">MODIFICATION</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">CONTENU</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Activité Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Commande :</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Affiche les 4 096 derniers processus Git lancés directement par SourceGit durant cette session. Les entrées et sorties ne sont pas enregistrées.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branche de développement :</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -492,6 +495,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Restaurer les détails</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMMITS SÉLECTIONNÉS</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">AFFICHER LES COLONNES</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Répertoire de travail :</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Les filtres de colonnes sont appliqués après cette requête.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Requête de l'historique</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Maintenir 'Ctrl' ou 'Shift' enfoncée pour sélectionner plusieurs commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Maintenir ⌘ ou ⇧ enfoncée pour sélectionner plusieurs commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">CONSEILS:</x:String>

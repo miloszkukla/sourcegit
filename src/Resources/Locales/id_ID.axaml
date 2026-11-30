@@ -443,6 +443,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Submodule</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Symlink</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Tidak Diketahui</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Aktivitas Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Perintah:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Menampilkan 4.096 proses Git terbaru yang diluncurkan langsung oleh SourceGit dalam sesi ini. Input dan output tidak direkam.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch Development:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -519,6 +522,9 @@
   <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Pulihkan detail</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">DIPILIH {0} COMMIT</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">TAMPILKAN KOLOM</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Direktori kerja:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Filter kolom diterapkan setelah kueri ini.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Kueri riwayat</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Tahan 'Ctrl' atau 'Shift' untuk memilih beberapa commit.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Tahan ⌘ atau ⇧ untuk memilih beberapa commit.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">TIPS:</x:String>
