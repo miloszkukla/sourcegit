@@ -627,6 +627,8 @@
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLUIR ARQUIVOS NÃO RASTREADOS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">SEM MENSAGENS DE ENTRADA RECENTES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">SEM MODELOS DE COMMIT</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (Adiciona uma linha Signed-off-by com o nome e o e-mail de quem faz o commit)</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (Ignora os hooks pre-commit e commit-msg)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">STAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">UNSTAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">UNSTAGE TODOS</x:String>

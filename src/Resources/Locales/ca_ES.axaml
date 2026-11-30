@@ -1074,8 +1074,10 @@
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NO HI HA MISSATGES D'ENTRADA RECENTS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO HI HA PLANTILLES DE COMISSIÓ</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">Sense verificació</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (Omet els hooks pre-commit i commit-msg)</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Restableix l'autor</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">SignOff</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (Afegeix una línia Signed-off-by amb el nom i el correu electrònic de qui fa el commit)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">PREPARATS</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">FES «UNSTAGE»</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">FES «UNSTAGE» DE TOT</x:String>

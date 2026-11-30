@@ -312,7 +312,7 @@
                   HorizontalAlignment="Left"
                   IsChecked="{Binding EnableSignOff, Mode=TwoWay}"
                   Content="{DynamicResource Text.WorkingCopy.SignOff}"
-                  ToolTip.Tip="--signoff"
+                  ToolTip.Tip="{DynamicResource Text.WorkingCopy.SignOff.Tip}"
                   ToolTip.Placement="Top"
                   ToolTip.VerticalOffset="0"/>
 
@@ -322,7 +322,7 @@
                   HorizontalAlignment="Left"
                   IsChecked="{Binding NoVerifyOnCommit, Mode=TwoWay}"
                   Content="{DynamicResource Text.WorkingCopy.NoVerify}"
-                  ToolTip.Tip="--no-verify"
+                  ToolTip.Tip="{DynamicResource Text.WorkingCopy.NoVerify.Tip}"
                   ToolTip.Placement="Top"
                   ToolTip.VerticalOffset="0"/>
 
