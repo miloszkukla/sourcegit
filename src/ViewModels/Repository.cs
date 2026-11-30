@@ -564,6 +564,7 @@ namespace SourceGit.ViewModels
 
         public void Close()
         {
+            _isClosed = true;
             var commitMessage = _workingCopy.CommitMessage;
             if (!string.IsNullOrEmpty(commitMessage) && _workingCopy.InProgressContext != null)
             {
@@ -1463,7 +1464,13 @@ namespace SourceGit.ViewModels
 
         public void RefreshWorkingCopyChanges()
         {
-            if (IsBare)
+            if (!Dispatcher.UIThread.CheckAccess())
+            {
+                Dispatcher.UIThread.Post(RefreshWorkingCopyChanges);
+                return;
+            }
+
+            if (IsBare || _isClosed)
                 return;
 
             if (_cancellationRefreshWorkingCopyChanges is { IsCancellationRequested: false })
@@ -1472,26 +1479,38 @@ namespace SourceGit.ViewModels
             _cancellationRefreshWorkingCopyChanges = new CancellationTokenSource();
             var token = _cancellationRefreshWorkingCopyChanges.Token;
             var noOptionalLocks = Interlocked.Add(ref _queryLocalChangesTimes, 1) > 1;
+            _workingCopy.IsLoading = true;
 
             Task.Run(async () =>
             {
-                var changes = await new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
-                    .WithCancellation(token)
-                    .GetResultAsync()
-                    .ConfigureAwait(false);
-
-                changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
-
-                Dispatcher.UIThread.Post(() =>
+                try
                 {
-                    if (token.IsCancellationRequested)
-                        return;
+                    var changes = await new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
+                        .WithCancellation(token)
+                        .GetResultAsync()
+                        .ConfigureAwait(false);
 
-                    _workingCopy.SetData(changes);
-                    LocalChangesCount = changes.Count;
-                    OnPropertyChanged(nameof(InProgressContext));
-                    GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
-                });
+                    changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
+
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (token.IsCancellationRequested)
+                            return;
+
+                        _workingCopy.SetData(changes);
+                        LocalChangesCount = changes.Count;
+                        OnPropertyChanged(nameof(InProgressContext));
+                        GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
+                    });
+                }
+                finally
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!token.IsCancellationRequested)
+                            _workingCopy.IsLoading = false;
+                    });
+                }
             }, token);
         }
 
@@ -2121,6 +2140,7 @@ namespace SourceGit.ViewModels
         private Models.BisectState _bisectState = Models.BisectState.None;
         private bool _isBisectCommandRunning = false;
 
+        private bool _isClosed = false;
         private CancellationTokenSource _cancellationRefreshBranches = null;
         private CancellationTokenSource _cancellationRefreshTags = null;
         private CancellationTokenSource _cancellationRefreshWorkingCopyChanges = null;

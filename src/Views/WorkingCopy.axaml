@@ -267,7 +267,7 @@
 
       <!-- Select Change Detail -->
       <Grid Grid.Row="0">
-        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsLoading}">
           <Path Width="64" Height="64" Data="{StaticResource Icons.Diff}" Fill="{DynamicResource Brush.FG2}"/>
           <TextBlock Margin="0,16,0,0"
                      Text="{DynamicResource Text.Diff.Welcome}"
@@ -287,6 +287,7 @@
             </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
+        <v:LoadingIcon Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" IsHitTestVisible="False"/>
       </Grid>
 
       <!-- Splitter -->
