@@ -63,7 +63,8 @@ public class HistoryFilterTests
         var afterDot = histories.Graph.Dots[histories.Commits.IndexOf(after)];
         Assert.Equal(2, histories.Graph.Paths.Count(path => path.Points[0] == afterDot.Center));
         histories.SubjectFilter = "after merge";
-        Assert.Null(histories.Graph);
+        Assert.NotNull(histories.Graph);
+        Assert.Single(histories.Graph.Dots);
         Assert.Same(filteredQuery, histories.LatestQuery);
         histories.SubjectFilter = string.Empty;
         Assert.NotNull(histories.Graph);
@@ -133,7 +134,7 @@ public class HistoryFilterTests
     }
 
     [AvaloniaFact]
-    public void FilterRow_CombinesColumns_HidesGraph_AndRestoresHistory()
+    public void FilterRow_CombinesColumns_ShowsGraph_AndRestoresHistory()
     {
         var root = Path.Combine(TestApplication.DataDirectory, "repository");
         Directory.CreateDirectory(root);
@@ -161,7 +162,8 @@ public class HistoryFilterTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("FIX", model.SubjectFilter);
         Assert.Equal(2, model.Commits.Count);
-        Assert.Null(model.Graph);
+        Assert.NotNull(model.Graph);
+        Assert.Equal(2, model.Graph.Dots.Count);
         author.Focus();
         window.KeyTextInput("alice");
         Dispatcher.UIThread.RunJobs();
@@ -171,13 +173,57 @@ public class HistoryFilterTests
         Dispatcher.UIThread.RunJobs();
         Assert.Empty(model.AuthorFilter);
         Assert.Equal(2, model.Commits.Count);
-        Assert.Null(model.Graph);
+        Assert.NotNull(model.Graph);
+        Assert.Equal(2, model.Graph.Dots.Count);
         Click(window, toggle);
         Assert.Empty(model.SubjectFilter);
         Assert.Empty(model.AuthorFilter);
         Assert.Equal(2, model.Commits.Count);
         Assert.NotNull(model.Graph);
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ColumnFilter_GraphConnectsVisibleCommitsThroughHiddenMerge()
+    {
+        var rootPath = Path.Combine(TestApplication.DataDirectory, "column-graph-repository");
+        Directory.CreateDirectory(rootPath);
+        var repo = new Repository(false, rootPath, Path.Combine(rootPath, ".git"));
+        var model = new Histories(repo);
+        var root = new Commit { SHA = "root", Subject = "keep root" };
+        var left = new Commit { SHA = "left", Subject = "keep left", Parents = [root.SHA] };
+        var right = new Commit { SHA = "right", Subject = "keep right", Parents = [root.SHA] };
+        var merge = new Commit { SHA = "merge", Subject = "hidden merge", Parents = [left.SHA, right.SHA] };
+        var after = new Commit { SHA = "after", Subject = "keep after", Parents = [merge.SHA] };
+        model.Commits = [after, merge, left, right, root];
+
+        model.SubjectFilter = "keep";
+
+        Assert.Equal(new[] { after, left, right, root }, model.Commits);
+        Assert.NotNull(model.Graph);
+        Assert.Equal(4, model.Graph.Dots.Count);
+        var afterDot = model.Graph.Dots[model.Commits.IndexOf(after)];
+        Assert.Equal(2, model.Graph.Paths.Count(path => path.Points[0] == afterDot.Center));
+        Assert.Equal(new[] { merge.SHA }, after.Parents);
+
+        repo.UIStates.HistoryShowFlags = HistoryShowFlags.FirstParentOnly;
+        model.SubjectFilter = string.Empty;
+        model.SubjectFilter = "keep";
+        Assert.NotNull(model.Graph);
+        afterDot = model.Graph.Dots[model.Commits.IndexOf(after)];
+        Assert.Single(model.Graph.Paths, path => path.Points[0] == afterDot.Center);
+
+        repo.UIStates.HistoryShowFlags = HistoryShowFlags.HideMergeCommits;
+        left.Subject = "hidden left";
+        right.Subject = "hidden right";
+        var mergeParents = new Dictionary<string, List<string>> { [after.SHA] = [left.SHA, right.SHA] };
+        model.SetCommits([after, left, right, root], mergeParents, false, new HistoryQuery(rootPath, "log"));
+        Assert.Equal(new[] { after, root }, model.Commits);
+        Assert.NotNull(model.Graph);
+        Assert.Equal(2, model.Graph.Dots.Count);
+        afterDot = model.Graph.Dots[model.Commits.IndexOf(after)];
+        Assert.Single(model.Graph.Paths, path => path.Points[0] == afterDot.Center);
+        Assert.Equal(new[] { merge.SHA }, after.Parents);
     }
 
     [AvaloniaFact]

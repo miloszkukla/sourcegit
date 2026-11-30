@@ -669,6 +669,10 @@ namespace SourceGit.ViewModels
                 }
             }
 
+            var firstParentOnly = _repo.UIStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.FirstParentOnly);
+            _displayGraphParents = _hasColumnFilters
+                ? Models.FilteredCommitGraph.GetParents(_allCommits, commits, _graphParents, firstParentOnly)
+                : _graphParents;
             GenerateGraph(commits);
             if (SetProperty(ref _commits, commits, nameof(Commits)))
                 PostCommitsChanged();
@@ -756,7 +760,7 @@ namespace SourceGit.ViewModels
 
         private void GenerateGraph(List<Models.Commit> commits)
         {
-            if (_hasColumnFilters || _graphUnavailable)
+            if (_graphUnavailable)
             {
                 foreach (var commit in commits)
                 {
@@ -777,7 +781,7 @@ namespace SourceGit.ViewModels
                     extraHeads.Add(c.SHA);
             }
 
-            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads, _graphParents);
+            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads, _displayGraphParents);
         }
 
         private Repository _repo = null;
@@ -788,6 +792,7 @@ namespace SourceGit.ViewModels
         private List<Models.Commit> _allCommits = [];
         private List<Models.Commit> _commits = [];
         private Dictionary<string, List<string>> _graphParents = null;
+        private Dictionary<string, List<string>> _displayGraphParents = null;
         private bool _graphUnavailable = false;
         private Models.HistoryQuery _latestQuery = null;
         private bool _isColumnFilterVisible = false;
