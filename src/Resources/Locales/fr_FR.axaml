@@ -957,6 +957,8 @@
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseMine" xml:space="preserve">UTILISER LES MIENS</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseTheirs" xml:space="preserve">UTILISER LES LEURS</x:String>
   <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">EXCLURE LES FICHIERS NON-SUIVIS</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">Masquer le panneau de commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">Afficher le panneau de commit</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLURE LES FICHIERS NON-SUIVIS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">PAS DE MESSAGE D'ENTRÉE RÉCENT</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">PAS DE MODÈLES DE COMMIT</x:String>

@@ -1092,6 +1092,8 @@
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">サイドバーを表示</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">変更を絞り込み...</x:String>
   <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">未追跡のファイルを除外する</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">コミットパネルを非表示</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">コミットパネルを表示</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">未追跡のファイルを含める</x:String>
   <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">イシューへのリンク</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">最近の入力メッセージはありません</x:String>

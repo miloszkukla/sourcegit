@@ -1,4 +1,6 @@
-﻿using Avalonia.Controls;
+﻿using System.Text.Json.Serialization;
+
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SourceGit.ViewModels
@@ -59,6 +61,51 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _workingCopyLeftWidth, value);
         }
 
+        public GridLength WorkingCopyCommitHeight
+        {
+            get => _workingCopyCommitHeight;
+            set
+            {
+                if (SetProperty(ref _workingCopyCommitHeight, value))
+                    OnPropertyChanged(nameof(VisibleWorkingCopyCommitHeight));
+            }
+        }
+
+        public bool IsWorkingCopyCommitPaneCollapsed
+        {
+            get => _isWorkingCopyCommitPaneCollapsed;
+            set
+            {
+                if (SetProperty(ref _isWorkingCopyCommitPaneCollapsed, value))
+                {
+                    OnPropertyChanged(nameof(VisibleWorkingCopyCommitHeight));
+                    OnPropertyChanged(nameof(WorkingCopyCommitMinHeight));
+                    OnPropertyChanged(nameof(WorkingCopyCommitSplitterHeight));
+                    OnPropertyChanged(nameof(WorkingCopyCommitOptionsHeight));
+                }
+            }
+        }
+
+        [JsonIgnore]
+        public GridLength VisibleWorkingCopyCommitHeight
+        {
+            get => IsWorkingCopyCommitPaneCollapsed ? new GridLength(0) : WorkingCopyCommitHeight;
+            set
+            {
+                if (!IsWorkingCopyCommitPaneCollapsed)
+                    WorkingCopyCommitHeight = value;
+            }
+        }
+
+        [JsonIgnore]
+        public double WorkingCopyCommitMinHeight => IsWorkingCopyCommitPaneCollapsed ? 0 : 100;
+
+        [JsonIgnore]
+        public GridLength WorkingCopyCommitSplitterHeight => new GridLength(IsWorkingCopyCommitPaneCollapsed ? 0 : 4);
+
+        [JsonIgnore]
+        public GridLength WorkingCopyCommitOptionsHeight => new GridLength(IsWorkingCopyCommitPaneCollapsed ? 28 : 40);
+
         public GridLength StashesLeftWidth
         {
             get => _stashesLeftWidth;
@@ -78,9 +125,11 @@ namespace SourceGit.ViewModels
         }
 
         private GridLength _workingCopyLeftWidth = new GridLength(300, GridUnitType.Pixel);
+        private GridLength _workingCopyCommitHeight = new GridLength(128, GridUnitType.Pixel);
         private GridLength _stashesLeftWidth = new GridLength(300, GridUnitType.Pixel);
         private GridLength _commitDetailChangesLeftWidth = new GridLength(256, GridUnitType.Pixel);
         private GridLength _commitDetailFilesLeftWidth = new GridLength(256, GridUnitType.Pixel);
         private bool _isSidebarCollapsedInLocalChanges = false;
+        private bool _isWorkingCopyCommitPaneCollapsed = false;
     }
 }

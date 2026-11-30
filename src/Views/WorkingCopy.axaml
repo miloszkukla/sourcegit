@@ -15,6 +15,12 @@
     <Style Selector="ToggleButton.untracked_filter:checked">
       <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.ExcludeUntracked}"/>
     </Style>
+    <Style Selector="ToggleButton.commit_pane_toggle">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.HideCommitPane}"/>
+    </Style>
+    <Style Selector="ToggleButton.commit_pane_toggle:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.ShowCommitPane}"/>
+    </Style>
   </UserControl.Styles>
   <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
     <Grid.ColumnDefinitions>
@@ -254,9 +260,9 @@
     <Grid Grid.Column="2" Margin="4,4,6,0">
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="100"/>
-        <RowDefinition Height="4"/>
-        <RowDefinition Height="128" MinHeight="100"/>
-        <RowDefinition Height="40"/>
+        <RowDefinition Height="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyCommitSplitterHeight}"/>
+        <RowDefinition Height="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.VisibleWorkingCopyCommitHeight, Mode=TwoWay}" MinHeight="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyCommitMinHeight}"/>
+        <RowDefinition Height="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyCommitOptionsHeight}"/>
       </Grid.RowDefinitions>
 
       <!-- Select Change Detail -->
@@ -287,15 +293,18 @@
       <GridSplitter Grid.Row="1" MinHeight="1"
                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                     Background="Transparent"
+                    IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}"
                     Focusable="False"/>
 
       <!-- Commit Message -->
       <v:CommitMessageToolBox Grid.Row="2"
                               ShowAdvancedOptions="True"
+                              IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}"
                               CommitMessage="{Binding CommitMessage, Mode=TwoWay}"/>
 
       <!-- Commit Options -->
-      <Grid Grid.Row="3" VerticalAlignment="Center" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+      <Grid Grid.Row="3" VerticalAlignment="Center" Margin="0,0,44,0" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto"
+            IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}">
         <CheckBox Grid.Column="0"
                   Height="24"
                   Margin="1,0,0,0"
@@ -493,6 +502,16 @@
           </Button.IsVisible>
         </Button>
       </Grid>
+
+      <Border Grid.Row="3" Width="1" Margin="0,0,32,0"
+              HorizontalAlignment="Right" VerticalAlignment="Stretch" Background="{DynamicResource Brush.Border2}"
+              IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}"/>
+
+      <ToggleButton Grid.Row="3" Classes="line_path commit_pane_toggle"
+                    Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Bottom" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsWorkingCopyCommitPaneCollapsed, Mode=TwoWay}">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.CollapseToBottom}"/>
+      </ToggleButton>
     </Grid>
   </Grid>
 </UserControl>

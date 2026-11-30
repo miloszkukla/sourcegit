@@ -1083,6 +1083,8 @@ Agregar manualmente un filtro del historial a una rama/etiqueta desactivará est
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">Mostrar Barra lateral</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">Cambios de Filtro...</x:String>
   <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">EXCLUIR ARCHIVOS SIN RASTREAR</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">Ocultar panel de commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">Mostrar panel de commit</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLUIR ARCHIVOS SIN RASTREAR</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NO HAY MENSAJES DE ENTRADA RECIENTES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO HAY PLANTILLAS DE COMMIT</x:String>
