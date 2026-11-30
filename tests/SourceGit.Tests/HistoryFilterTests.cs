@@ -16,6 +16,95 @@ namespace SourceGit.Tests;
 public class HistoryFilterTests
 {
     [AvaloniaFact]
+    public async Task HideMergeCommits_FiltersRealGitHistory_InBothHistoryModes()
+    {
+        using var fixture = new GitRepositoryFixture();
+        fixture.RunGit("switch", "-c", "feature");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "feature commit");
+        fixture.RunGit("switch", "-");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "main commit");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "merge", "--no-ff", "feature", "-m", "merge commit");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "after merge");
+        var repo = fixture.Open();
+        var histories = repo.Histories;
+        await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "merge commit"));
+        var mergeSha = histories.Commits.Single(c => c.Subject == "merge commit").SHA;
+        Assert.NotNull(histories.Graph);
+
+        histories.ToggleShowFlag(HistoryShowFlags.HideMergeCommits);
+        await WaitForHistoryAsync(histories, () => histories.Commits.All(c => c.Subject != "merge commit"));
+        Assert.Contains(histories.Commits, c => c.Subject == "main commit");
+        Assert.Contains(histories.Commits, c => c.Subject == "feature commit");
+        Assert.Contains(histories.Commits, c => c.Subject == "after merge");
+        Assert.NotNull(histories.Graph);
+        Assert.Equal(histories.Commits.Count, histories.Graph.Dots.Count);
+        var after = histories.Commits.Single(c => c.Subject == "after merge");
+        var main = histories.Commits.Single(c => c.Subject == "main commit");
+        var feature = histories.Commits.Single(c => c.Subject == "feature commit");
+        Assert.Equal(new[] { mergeSha }, after.Parents);
+        var graphParents = await new Commands.QueryGraphParents(fixture.Path).GetResultAsync(histories.Commits, false, CancellationToken.None);
+        Assert.Equal(new[] { main.SHA, feature.SHA }, graphParents[after.SHA]);
+        var afterDot = histories.Graph.Dots[histories.Commits.IndexOf(after)];
+        Assert.Equal(2, histories.Graph.Paths.Count(path => path.Points[0] == afterDot.Center));
+        histories.SubjectFilter = "after merge";
+        Assert.Null(histories.Graph);
+        histories.SubjectFilter = string.Empty;
+        Assert.NotNull(histories.Graph);
+
+        repo.FocusOnCurrentBranch = true;
+        histories.ToggleShowFlag(HistoryShowFlags.FirstParentOnly);
+        await WaitForHistoryAsync(histories, () => histories.Commits.All(c => c.Subject != "feature commit"));
+        Assert.DoesNotContain(histories.Commits, c => c.Subject == "merge commit");
+        Assert.Contains(histories.Commits, c => c.Subject == "main commit");
+        Assert.NotNull(histories.Graph);
+        graphParents = await new Commands.QueryGraphParents(fixture.Path).GetResultAsync(histories.Commits, true, CancellationToken.None);
+        Assert.Equal(new[] { main.SHA }, graphParents[after.SHA]);
+
+        histories.ToggleShowFlag(HistoryShowFlags.HideMergeCommits);
+        await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "merge commit"));
+        Assert.NotNull(histories.Graph);
+    }
+
+    [AvaloniaFact]
+    public async Task GraphParents_ResolveNestedHiddenMerges_AndPreserveRealParents()
+    {
+        using var fixture = new GitRepositoryFixture();
+        fixture.RunGit("switch", "-c", "first-feature");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "first feature");
+        fixture.RunGit("switch", "-");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "main commit");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "merge", "--no-ff", "first-feature", "-m", "first merge");
+        fixture.RunGit("switch", "-c", "second-feature");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "second feature");
+        fixture.RunGit("switch", "-");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "merge", "--no-ff", "second-feature", "-m", "second merge");
+        fixture.RunGit("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-m", "after merges");
+        var repo = fixture.Open();
+        var histories = repo.Histories;
+        await WaitForHistoryAsync(histories, () => histories.Commits.Any(c => c.Subject == "second merge"));
+        var secondMerge = histories.Commits.Single(c => c.Subject == "second merge").SHA;
+
+        histories.ToggleShowFlag(HistoryShowFlags.HideMergeCommits);
+        await WaitForHistoryAsync(histories, () => histories.Commits.All(c => c.Subject != "second merge"));
+        var after = histories.Commits.Single(c => c.Subject == "after merges");
+        var main = histories.Commits.Single(c => c.Subject == "main commit");
+        var first = histories.Commits.Single(c => c.Subject == "first feature");
+        var second = histories.Commits.Single(c => c.Subject == "second feature");
+        var parents = await new Commands.QueryGraphParents(fixture.Path).GetResultAsync(histories.Commits, false, CancellationToken.None);
+        Assert.Equal(new[] { main.SHA, first.SHA, second.SHA }, parents[after.SHA]);
+        var firstParents = await new Commands.QueryGraphParents(fixture.Path).GetResultAsync([after, after], true, CancellationToken.None);
+        Assert.Equal(new[] { main.SHA }, firstParents[after.SHA]);
+        var missingParent = new string('0', 40);
+        var boundary = new Commit { SHA = new string('1', 40), Parents = [missingParent] };
+        var boundaryParents = await new Commands.QueryGraphParents(fixture.Path).GetResultAsync([boundary], false, CancellationToken.None);
+        Assert.Equal(new[] { missingParent }, boundaryParents[boundary.SHA]);
+        Assert.Equal(new[] { secondMerge }, after.Parents);
+        Assert.NotNull(histories.Graph);
+        var afterDot = histories.Graph.Dots[histories.Commits.IndexOf(after)];
+        Assert.Equal(3, histories.Graph.Paths.Count(path => path.Points[0] == afterDot.Center));
+    }
+
+    [AvaloniaFact]
     public void FilterRow_CombinesColumns_HidesGraph_AndRestoresHistory()
     {
         var root = Path.Combine(TestApplication.DataDirectory, "repository");
@@ -212,6 +301,19 @@ public class HistoryFilterTests
         Assert.False(model.IsCollapseDetails);
         Preferences.Instance.UseTwoColumnsLayoutInHistories = false;
         Assert.True(model.IsMaximizeDetails);
+    }
+
+    private static async Task WaitForHistoryAsync(Histories histories, Func<bool> predicate)
+    {
+        var timeout = System.Diagnostics.Stopwatch.StartNew();
+        while ((histories.IsLoading || !predicate()) && timeout.Elapsed < TimeSpan.FromSeconds(15))
+        {
+            await Task.Delay(20);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.False(histories.IsLoading);
+        Assert.True(predicate(), "Timed out waiting for the Git history to refresh.");
     }
 
     private static void Click(Window window, Control control)

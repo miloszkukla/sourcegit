@@ -852,6 +852,7 @@
 啟用後，將自動清除所有歷史篩選條件，且「儀表板」頁面僅列出屬於目前分支或其上游分支（如果有的話）的提交。
 
 手動新增分支或標籤的歷史篩選條件後，將自動停用此功能。</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">隱藏合併提交</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">版面配置</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">橫向顯示</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">縱向顯示</x:String>

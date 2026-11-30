@@ -847,6 +847,7 @@
 Cuando esto se activa, se quitarán todos los filtros del historial. Y solo los commits que pertenecen a la rama actual o su upstream (si tiene alguno) serán listados en la página del `Dashboard`.
 
 Agregar manualmente un filtro del historial a una rama/etiqueta desactivará está característica automáticamente.</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">Ocultar commits de fusión</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">DISPOSICIÓN</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">Horizontal</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">Vertical</x:String>

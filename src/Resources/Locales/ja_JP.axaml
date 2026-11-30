@@ -852,6 +852,7 @@
 このボタンをクリックすると、コミット履歴の絞り込み条件がすべて消去され、現在のブランチとその上流ブランチに属するコミットのみが `ダッシュボード` ページの一覧に表示されます。
 
 手動でブランチ/タグの絞り込み条件を追加すると、この機能は自動的に無効化されます。</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">マージコミットを非表示</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">レイアウト</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">水平</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">垂直</x:String>

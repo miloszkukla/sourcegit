@@ -1373,6 +1373,26 @@ namespace SourceGit.ViewModels
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
+                Dictionary<string, List<string>> graphParents = null;
+                var graphUnavailable = false;
+                if (_uiStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.HideMergeCommits))
+                {
+                    try
+                    {
+                        var firstParentOnly = _uiStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.FirstParentOnly);
+                        graphParents = await new Commands.QueryGraphParents(FullPath).GetResultAsync(commits, firstParentOnly, token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        graphUnavailable = true;
+                        SendNotification($"Failed to prepare the commit graph: {ex.Message}", true);
+                    }
+                }
+
                 var merged = new HashSet<string>();
                 foreach (var c in commits)
                 {
@@ -1381,7 +1401,8 @@ namespace SourceGit.ViewModels
 
                     if (c.IsMerged)
                     {
-                        foreach (var p in c.Parents)
+                        var parents = graphParents != null && graphParents.TryGetValue(c.SHA, out var simplifiedParents) ? simplifiedParents : c.Parents;
+                        foreach (var p in parents)
                             merged.Add(p);
                     }
                 }
@@ -1394,7 +1415,7 @@ namespace SourceGit.ViewModels
                     if (_histories != null)
                     {
                         _histories.IsLoading = false;
-                        _histories.Commits = commits;
+                        _histories.SetCommits(commits, graphParents, graphUnavailable);
                         BisectState = _histories.UpdateBisectInfo();
 
                         if (!string.IsNullOrEmpty(_navigateToCommitDelayed))

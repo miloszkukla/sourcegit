@@ -848,6 +848,7 @@
 Если этот параметр включён, все фильтры истории будут сброшены. На странице обзора будут отображаться только ревизии из текущей ветки или её вышестоящей ветки (если таковая имеется).
 
 Если вручную добавить фильтр истории веток/меток, эта функция будет автоматически отключена.</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">Скрыть коммиты слияния</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">РАСПОЛОЖЕНИЕ</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">Горизонтально</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">Вертикально</x:String>

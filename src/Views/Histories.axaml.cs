@@ -585,6 +585,17 @@ namespace SourceGit.Views
                 ev.Handled = true;
             };
 
+            var hideMergeCommits = new MenuItem();
+            hideMergeCommits.Header = App.Text("Repository.HideMergeCommits");
+            hideMergeCommits.Tag = "--no-merges";
+            if (histories.HasShowFlag(Models.HistoryShowFlags.HideMergeCommits))
+                hideMergeCommits.Icon = this.CreateMenuIcon("Icons.Check");
+            hideMergeCommits.Click += (_, ev) =>
+            {
+                histories.ToggleShowFlag(Models.HistoryShowFlags.HideMergeCommits);
+                ev.Handled = true;
+            };
+
             var simplifyByDecoration = new MenuItem();
             simplifyByDecoration.Header = App.Text("Repository.ShowDecoratedCommitsOnly");
             simplifyByDecoration.Tag = "--simplify-by-decoration";
@@ -729,6 +740,7 @@ namespace SourceGit.Views
             menu.Items.Add(showFlags);
             menu.Items.Add(reflog);
             menu.Items.Add(firstParentOnly);
+            menu.Items.Add(hideMergeCommits);
             menu.Items.Add(simplifyByDecoration);
             menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(order);

@@ -206,6 +206,13 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public void SetCommits(List<Models.Commit> commits, Dictionary<string, List<string>> graphParents, bool graphUnavailable)
+        {
+            _graphParents = graphParents;
+            _graphUnavailable = graphUnavailable;
+            Commits = commits;
+        }
+
         public Models.CommitGraph Graph
         {
             get => _graph;
@@ -736,7 +743,7 @@ namespace SourceGit.ViewModels
 
         private void GenerateGraph(List<Models.Commit> commits)
         {
-            if (_hasColumnFilters)
+            if (_hasColumnFilters || _graphUnavailable)
             {
                 foreach (var commit in commits)
                 {
@@ -757,7 +764,7 @@ namespace SourceGit.ViewModels
                     extraHeads.Add(c.SHA);
             }
 
-            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads);
+            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads, _graphParents);
         }
 
         private Repository _repo = null;
@@ -767,6 +774,8 @@ namespace SourceGit.ViewModels
         private bool _isLoading = true;
         private List<Models.Commit> _allCommits = [];
         private List<Models.Commit> _commits = [];
+        private Dictionary<string, List<string>> _graphParents = null;
+        private bool _graphUnavailable = false;
         private bool _isColumnFilterVisible = false;
         private bool _hasColumnFilters = false;
         private string _subjectFilter = string.Empty;

@@ -763,6 +763,7 @@
   <x:String x:Key="Text.Repository.FilterCommits.Default" xml:space="preserve">לא מוגדר</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">הסתר בגרף ה־commits</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">סינון בגרף ה־commits</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">הסתרת קומיטים של מיזוג</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">פריסה</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">אופקי</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">אנכי</x:String>
