@@ -17,14 +17,14 @@ using Xunit;
 namespace SourceGit.Tests
 {
     [Trait("Category", "Headless")]
-    public class MigrationTests
+    public class ApplicationUiTests
     {
         [AvaloniaTheory]
         [InlineData(false)]
         [InlineData(true)]
         public void WindowTemplatesRenderContentAndOverlayPopups(bool customFrame)
         {
-            var target = new TextBlock { Text = "SourceGit migration smoke test" };
+            var target = new TextBlock { Text = "SourceGit UI smoke test" };
             var popupContent = new TextBlock { Text = "Popup content" };
             var popup = new Popup
             {
@@ -73,12 +73,12 @@ namespace SourceGit.Tests
             try
             {
                 ShowAndLayout(owner);
-                dialog.SetData("Continue migration?", Models.ConfirmButtonType.YesNo);
+                dialog.SetData("Continue operation?", Models.ConfirmButtonType.YesNo);
                 var result = dialog.ShowDialog<bool>(owner);
                 dialog.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.Equal("Continue migration?", dialog.FindControl<TextBlock>("Message")!.Text);
+                Assert.Equal("Continue operation?", dialog.FindControl<TextBlock>("Message")!.Text);
                 var button = dialog.FindControl<Button>(buttonName)!;
                 var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), dialog);
                 Assert.NotNull(center);
@@ -291,7 +291,7 @@ namespace SourceGit.Tests
         {
             var repository = CreateRepositoryDirectory();
             await RunGit(repository.FullPath, "init", "--quiet");
-            await RunGit(repository.FullPath, "config", "branch.main.description", "Migration branch description");
+            await RunGit(repository.FullPath, "config", "branch.main.description", "Main branch description");
             var branch = new Models.Branch
             {
                 Name = "main",
@@ -320,7 +320,7 @@ namespace SourceGit.Tests
 
                 await WaitUntil(() => description.IsVisible);
 
-                Assert.Equal("Migration branch description", description.Text);
+                Assert.Equal("Main branch description", description.Text);
                 Assert.Equal(overlay, popup.IsUsingOverlayLayer);
             }
             finally
@@ -379,7 +379,7 @@ namespace SourceGit.Tests
 
         private static void SaveScreenshot(Bitmap frame, string name)
         {
-            var directory = Path.Combine(AppContext.BaseDirectory, "MigrationScreenshots");
+            var directory = Path.Combine(AppContext.BaseDirectory, "TestScreenshots");
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, name);
             frame.Save(path, PngBitmapEncoderOptions.Default);

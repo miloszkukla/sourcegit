@@ -67,4 +67,4 @@ jobs:
           name: tests-${{ matrix.os }}
           path: |
             TestResults/
-            tests/SourceGit.Tests/bin/Release/net10.0/MigrationScreenshots/
+            tests/SourceGit.Tests/bin/Release/net10.0/TestScreenshots/

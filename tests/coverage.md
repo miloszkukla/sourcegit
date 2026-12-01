@@ -2,7 +2,7 @@
 
 ## Current scope
 
-The complete SourceGit application suite contains **551 cases across 273 test methods and 41 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It covers Avalonia migration behavior, application models and workflows, Git integration, and headless interactions and rendering. The behavior map below describes the assertions protected by each fixture.
+The complete SourceGit application suite contains **551 cases across 273 test methods and 41 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It covers application models and workflows, Git integration, and Avalonia windowing, bindings, input, and rendering. The behavior map below describes the assertions protected by each fixture.
 
 The AvaloniaEdit submodule has its own document, undo, anchors, editing, search, highlighting, TextMate, rendering, and collection tests. Those are separate from these application metrics. SourceGit's tests exercise its own use of the editor without duplicating that internal suite.
 
@@ -19,7 +19,7 @@ Each case has exactly one `Category` trait. Headless cases are counted separatel
 | Avalonia headless | 76 | 13.8% |
 | **Total** | **551** | **100.0%** |
 
-Unit/component includes some isolated temporary-file checks. The nine Git fixtures contribute 112 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and eight UI-dependent view-model cases.
+Unit/component includes some isolated temporary-file checks. The nine Git fixtures contribute 112 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes `ApplicationUiTests`, control fixtures, commit-graph tests, and eight UI-dependent view-model cases.
 
 ## Microsoft coverage configuration
 
@@ -136,6 +136,7 @@ Raw Git seeds repository state and checks independent outcomes such as exact fil
 
 | Fixture | Behavior protected |
 | --- | --- |
+| [ApplicationUiTests](SourceGit.Tests/ApplicationUiTests.cs) | Default/custom window templates and overlay popups; confirmation choices; Enter/Space bubbling and arrow/Shift selection; compiled branch-name binding and validation recovery; read-only revision rendering; diff-scroll binding across context replacement; branch descriptions in native and overlay popup hosts. |
 | `TreeStateTests` | Independent change/branch/tag/submodule tree implementations, folders, filtering, separate local/remote sort preferences, expansion, and selection invariants. |
 | `DiffNavigationTests` | Split-side padding, selection-to-combined coordinates, hunk boundaries, context identity, block/caret navigation, and navigation after applying a chunk. |
 | `RepositoryOrganizationTests` | Repository normalization/reuse/automatic move and idempotence, group sorting/removal, workspace activation/reordering/deletion, and welcome-page filtering/expansion. |
@@ -189,4 +190,4 @@ The test-generation scope leaves production fixes separate. No passing test enco
 - AI response streaming, remote authentication/network errors, LFS transport, and update services need controlled service seams or dedicated integration environments. Current AI tests never send an API request.
 - Full launcher startup, repository watcher/timer lifecycles, background refresh races, and successful merge-editor save/stage callbacks need a managed application-lifetime fixture. The command layer and direct view-model behavior are covered independently.
 
-See [README.md](README.md) for run commands, isolation, retained migration coverage, and CI artifacts.
+See [README.md](README.md) for run commands, isolation, application coverage, and CI artifacts.

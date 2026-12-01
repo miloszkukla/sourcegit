@@ -72,7 +72,7 @@ namespace SourceGit.Tests
             var window = new Views.Confirm();
             try
             {
-                window.SetData("Keep the migration changes?", buttonMode);
+                window.SetData("Keep these changes?", buttonMode);
                 ControlTestHost.Show(window);
                 AssertRendered(window);
 

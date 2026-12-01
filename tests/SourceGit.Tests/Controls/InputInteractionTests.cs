@@ -162,18 +162,18 @@ namespace SourceGit.Tests
         {
             var applied = new List<string>();
             var window = new Views.CommitMessageEditor();
-            window.AsBuiltin(string.Empty, "feat: migrate", applied.Add);
+            window.AsBuiltin(string.Empty, "feat: improve", applied.Add);
             var closed = false;
             window.Closed += (_, _) => closed = true;
             try
             {
                 ControlTestHost.Show(window);
                 var editor = window.GetVisualDescendants().OfType<Views.CommitMessageTextBox>().Single();
-                Assert.Equal("feat: migrate", editor.Text);
+                Assert.Equal("feat: improve", editor.Text);
                 Assert.True(editor.Focus());
                 editor.CaretIndex = editor.Text!.Length;
-                window.KeyTextInput(" to Avalonia 12");
-                Assert.Equal("feat: migrate to Avalonia 12", editor.Text);
+                window.KeyTextInput(" diff navigation");
+                Assert.Equal("feat: improve diff navigation", editor.Text);
                 var save = window.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("primary"));
                 Assert.True(save.Focus());
                 Assert.True(save.IsFocused);
@@ -183,7 +183,7 @@ namespace SourceGit.Tests
                 window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
                 window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
 
-                Assert.Equal(new[] { "feat: migrate to Avalonia 12" }, applied);
+                Assert.Equal(new[] { "feat: improve diff navigation" }, applied);
                 Assert.True(closed);
                 Assert.False(window.IsVisible);
             }
