@@ -1,0 +1,7 @@
+name: Temporary migration CI
+on:
+  push:
+    branches: [codex/ci-check-20261201-160640]
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
