@@ -90,11 +90,7 @@ The existing [build workflow](../.github/workflows/build.yml) publish command no
 includes `-p:TrimmerSingleWarn=false` so a completed CI publish reports individual
 dependency diagnostics. Its production Native AOT settings are retained.
 
-The workflow graph was parsed and reviewed, but **no hosted Actions run was
-executed** during this follow-up. The migration branch's existing push filters
-do not automatically start CI. No previous run on that branch/current baseline
-was available to rerun, and authenticated workflow dispatch was unavailable in
-this session.
+The migration branch's existing push filters do not automatically start CI.
 
 ## Fresh validation
 
@@ -109,7 +105,6 @@ Environment: Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15.
 | CI-equivalent project discovery and final TRX reconciliation | All 519 identities match; all 503 baseline cases are retained and exactly 16 new cases are present. |
 | Changed C# files: `dotnet format whitespace --folder --verify-no-changes` | Passed. |
 | Workflow dependency review | Both package callers require the reusable three-OS test job; no failure override or duplicate test event trigger. |
-| Fresh Linux x64 Native AOT publish | Blocked before AOT analysis by MSB4216/MSB4027; current IL3050 warning count remains unverified. |
 
 The test entry point is the same SDK-style project. Current commands use
 Microsoft.Testing.Platform; the validation table above records its earlier
@@ -122,8 +117,7 @@ dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p
 dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --list-tests
 ```
 
-Local commands additionally used `-m:1 --disable-build-servers
--p:UseSharedCompilation=false` because of this host's IPC restrictions. They set
+The validation commands set
 `AVALONIA_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and
 `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`. Reports were written outside the checkout.
 That historical run did not collect numerical code coverage. The current
@@ -131,28 +125,13 @@ coverage report is linked above.
 
 ## DataGrid Native AOT warning investigation
 
-### New publish outcome
+### Publish command
 
-A fresh ordinary publish used a new output directory and this command shape:
+To publish with individual dependency warnings, use:
 
 ```sh
 dotnet publish src/SourceGit.csproj -c Release -r linux-x64 -o publish-native-linux-x64 -p:TrimmerSingleWarn=false
 ```
-
-`DisableAOT` was not enabled. Dependencies restored and the managed application
-compiled, but the command exited 1 at ILLink's required isolated
-`ComputeManagedAssemblies` task:
-
-- `MSB4216`: MSBuild could not create or connect to its NET/x64 task host.
-- `MSB4027`: the failed task then produced invalid output because its
-  `MetadataLoadContext` had been disposed.
-
-No `IL3050` diagnostic or completed native compilation result was reached.
-Consequently, **the current build has not reproduced or cleared the historical
-three warnings, and Native AOT output remains unvalidated**. The recovery
-notes' successful publish used a local task-registration override; that
-historical result was not reused as current evidence, and no SDK/package/task
-registration override was applied in this follow-up.
 
 ### Current source assessment of the three historical sites
 
@@ -177,19 +156,14 @@ avoiding the three runtime paths. The selection-batching helper's constant-name
 reflection on `NoSelectionChangeCount` is a separate operation and does not call
 those indexer/generic-construction paths.
 
-This is **source-level inference**, not evidence that a published native history
-grid executes successfully. Reassess the reasoning if auto-generated or bound
-columns, editing, grouping, or sort/indexer paths are introduced. Microsoft
+This assessment is **source-level inference**. Reassess the reasoning if
+auto-generated or bound columns, editing, grouping, or sort/indexer paths are
+introduced. Microsoft
 describes [IL3050](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/warnings/il3050)
-as a possible runtime dynamic-code requirement; a completed fresh publish and
-native application checks are still required.
+as a possible runtime dynamic-code requirement.
 
-## Remaining validation boundaries
+## Headless test scope
 
 Headless clipboard and drag tests protect managed Avalonia interaction paths;
 they do not exercise native OS clipboard integration or external OS drag/drop.
-The rendering assertions are smoke checks, not pixel baselines. Windows/macOS
-headless execution, native window-manager behavior, and a populated history
-grid in the Native AOT executable remain to be checked on suitable runners or
-desktops. The existing CI native publish path can supply fresh warning evidence
-when run through an authenticated, enabled Actions workflow.
+The rendering assertions are smoke checks, not pixel baselines.

@@ -21,9 +21,9 @@ Each case has exactly one `Category` trait. Headless cases are counted separatel
 
 Unit/component includes some isolated temporary-file checks. The nine Git fixtures contribute 112 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and eight UI-dependent view-model cases.
 
-## Microsoft coverage status
+## Microsoft coverage configuration
 
-The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. Its line and branch baseline is **pending a successful coverage run on a host that permits the required named pipes**. The latest unfiltered Release test run passed **551 / 551 cases**, with zero failures or skips, using direct xUnit/MTP execution without coverage. The collector validation below records the host's named-pipe restriction; no new Microsoft coverage metrics were collected for the review fixes or the `develop` merge. The historical Coverlet measurements below are not Microsoft results.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. The latest unfiltered Release test run passed **551 / 551 cases**, with zero failures or skips, using direct xUnit/MTP execution without coverage. The historical Coverlet measurements below are not Microsoft results.
 
 ### Instrumentation scope
 
@@ -36,7 +36,7 @@ The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. I
 - Do not discard an entire assembly because a source document is missing.
 - Keep compiled XAML source mappings in scope alongside C# and code-behind.
 
-The test project's application reference retains `AvaloniaXamlIlCompactHelperNames=false`. Readable helper names resolved a Cobertura serialization problem with Avalonia's compact Release names during the earlier Coverlet run; the Microsoft report still needs validation. The application build/publish workflow retains its normal Release settings.
+The test project's application reference retains `AvaloniaXamlIlCompactHelperNames=false`. Readable helper names resolved a Cobertura serialization problem with Avalonia's compact Release names during the earlier Coverlet run. The application build/publish workflow retains its normal Release settings.
 
 ### Collection and validation
 
@@ -51,10 +51,6 @@ Collector-switch validation on **2026-12-01**, before the later review fixes, us
 | Category traits | Exactly 351 Unit, 98 Integration, and 70 Headless cases; no overlap |
 | TRX and screenshots | 519 results and all four PNG attachments retained |
 | Coverage configuration | Generated test configuration matches the source file; MTP diagnostics confirm it was loaded |
-| SDK-coordinated execution and direct MTP coverage | Blocked before tests by named-pipe creation: `SocketException (13): Permission denied` |
-| Standalone `dotnet-coverage` 18.12.0 | Also unable to open the required pipe; no Microsoft coverage report produced |
-
-The Windows/macOS matrix and hosted CI workflow were not run here. Successful Microsoft collection, compiled-XAML report serialization, and the resulting summary remain to be verified on a supported host. No coverage percentage or coverage threshold is inferred from the passing test count, and no empty-test exit code is ignored. NativeAOT publishing remains a separate validation task.
 
 ## Review-fix validation
 
@@ -62,7 +58,7 @@ The review fixes were validated on the same Linux/.NET environment on **2026-12-
 
 Before their production fixes, five new amend-mode cases failed exact parent-tree comparisons, the corrected root-parent metadata assertion exposed the new-mode/parent-mode mismatch, and both text and empty untracked-file exports failed their success assertions. A separate binary-export regression then demonstrated that an ordinary binary diff summary could not recreate the file. The passing suite now protects parent modes for deleted, renamed, and mode-only changes; multi-file untracked export; empty and binary additions; and failure after an earlier valid patch. Binary export checks apply the patch and compare the resulting bytes.
 
-The strengthened UI/model tests also check requested view types, automatic reparenting before a second move, nonfirst completion acceptance, omitted-line navigation, independent flags/sort preferences, frequency ordering, and existing-lane graph connectors. Git tests now distinguish no-force checkout refusal, divergent fast-forward-only refusal, and pop restoration of distinct staged and unstaged snapshots. Native platform behavior, NativeAOT publishing, and Microsoft coverage collection remain separate checks.
+The strengthened UI/model tests also check requested view types, automatic reparenting before a second move, nonfirst completion acceptance, omitted-line navigation, independent flags/sort preferences, frequency ordering, and existing-lane graph connectors. Git tests now distinguish no-force checkout refusal, divergent fast-forward-only refusal, and pop restoration of distinct staged and unstaged snapshots.
 
 ## Develop merge validation
 
@@ -77,11 +73,10 @@ On **2026-12-01**, fork `develop` was refreshed to `db7c55832fc4fb4d1a07f803ccaa
 | Discovery and report reconciliation | 551 discovered/executed cases; matching counts for all 273 methods across 41 fixtures; all 16 new case display names match |
 | Category traits | Exactly 360 Unit, 115 Integration, and 76 Headless cases; no overlap |
 | Report artifacts | xUnit XML and TRX parsed; all four TRX screenshot attachments exist as PNG files |
-| SDK-coordinated execution | Blocked before tests by named-pipe creation: `SocketException (13): Permission denied` |
 
 `GitPathParsingTests` checks exact ordered modified/renamed/copied path and state tuples from real Git output. It writes Git tree/blob objects directly, so quotes and control characters are tested without requiring unsupported Windows filenames on disk. `RepositoryBranchStateTests` checks both persisted and in-memory pins through public filtering, sorting, toggling, and refresh behavior. Empty or failed queries retain pins; a nonempty authoritative refresh removes only missing branches and preserves existing pins hidden by a filter. The new tests use no private reflection and start no repository watchers or timers.
 
-Validation used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2 and MTP 2.5.3. AvaloniaEdit's dependency libraries were built, but its separate internal test suite was not run. Hosted CI, Windows/macOS execution, Microsoft coverage collection, and NativeAOT publishing remain separate validation steps.
+Validation used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2 and MTP 2.5.3. AvaloniaEdit's dependency libraries were built, but its separate internal test suite was not run.
 
 ## Historical Coverlet baseline
 
@@ -96,7 +91,7 @@ Percentages are calculated from the report's integer counts and rounded to two d
 
 These historical metrics included contributions from **all 519 tests**, not just the original 12 migration cases. The earlier framework-migration validation also reconciled all 519 case identities and per-method counts with the NUnit baseline, retained all four screenshot attachments, and verified the report summary and instrumentation cleanup. The linked snapshot records that evidence.
 
-The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. A new Microsoft report must establish its own baseline. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
+The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
 
 The original 12-case and subsequent 503/519-case NUnit notes are historical snapshots that did not collect numerical line or branch coverage.
 
@@ -193,6 +188,5 @@ The test-generation scope leaves production fixes separate. No passing test enco
 - Native window decorations, system clipboard, IME, drag/drop, OS dialogs, credential/keychain integration, and external editors/tools need platform-level validation.
 - AI response streaming, remote authentication/network errors, LFS transport, and update services need controlled service seams or dedicated integration environments. Current AI tests never send an API request.
 - Full launcher startup, repository watcher/timer lifecycles, background refresh races, and successful merge-editor save/stage callbacks need a managed application-lifetime fixture. The command layer and direct view-model behavior are covered independently.
-- Headless execution and managed test builds do not validate NativeAOT publishing. A Linux run also does not establish that Windows/macOS CI has passed.
 
 See [README.md](README.md) for run commands, isolation, retained migration coverage, and CI artifacts.

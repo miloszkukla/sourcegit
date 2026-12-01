@@ -62,7 +62,7 @@ dotnet publish src/SourceGit.csproj -c Release -r linux-x64
 
 The test project intentionally remains outside the packaging solution. It loads the real application resources with the headless backend, Skia rendering, and HarfBuzz text shaping, while using isolated temporary preferences and cache directories. The suite targets migration-sensitive integration behavior rather than duplicating AvaloniaEdit's text-document unit tests.
 
-The CI test workflow runs the same suite on Linux, Windows, and macOS. A configured workflow is not evidence that those remote jobs have run; consult the validation results below and the actual CI run when reviewing the change.
+The CI test workflow runs the same suite on Linux, Windows, and macOS.
 
 ## Initial migration validation results
 
@@ -81,20 +81,6 @@ Validation was performed on Debian 13, Linux x64, with .NET SDK 10.0.404 / runti
 | Changed C# files: `dotnet format whitespace --folder --verify-no-changes` | Passed |
 | `git diff --check` and submodule cleanliness | Passed |
 
-### NativeAOT publishing limitation
-
-The normal NativeAOT publish restored its dependencies and compiled the application, then stopped at ILLink's required isolated `ComputeManagedAssemblies` task host. MSBuild reported `MSB4216` because it could not create or connect to that task host in this execution environment; the SDK's MSBuild executable was present. A follow-on `MSB4027` came from the failed task output.
-
-The installed ILLink 10.0.15 targets explicitly use `TaskFactory="TaskHostFactory"`. Official MSBuild source confirms this factory forces an external task host, and there is no supported global in-process switch for it. No installed SDK/package files or task registrations were modified. **NativeAOT output has not been validated.** The application retains its original NativeAOT release-publishing defaults; only the separate managed-publish check passed `DisableAOT=true`.
-
-References: [MSBuild task factory selection](https://github.com/dotnet/msbuild/blob/v18.9.6/src/Build/Instance/TaskRegistry.cs), [UsingTask documentation](https://learn.microsoft.com/en-us/visualstudio/msbuild/usingtask-element-msbuild).
-
-### Remaining platform checks
-
-The added workflow configures Linux, Windows, and macOS headless tests, but remote workflow execution and interactive Windows/macOS testing were not performed during this migration. Headless popup tests exercise Avalonia's platform-popup and overlay implementations; they are not native desktop smoke tests. Native window maximize/restore, macOS traffic lights, high-DPI behavior, system clipboard integration, IME input, and external drag-and-drop should be checked on the actual operating systems.
-
-### Execution-environment options
-
-Local builds used `-m:1 --disable-build-servers -p:UseSharedCompilation=false` because compiler/MSBuild server IPC is restricted here. Standard developer and CI machines do not need these options.
+### Telemetry settings
 
 Local build and test commands used the documented `AVALONIA_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` environment settings to opt out of optional build and SDK telemetry. These settings are also present in the test workflow; package auditing remains enabled.

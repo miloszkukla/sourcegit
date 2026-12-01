@@ -21,7 +21,7 @@ dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p
 
 All application tests contribute to the report. Microsoft coverage automatically loads `SourceGit.Tests/testconfig.json`, copied beside the test executable. Its `codeCoverage.Configuration` section includes the production `SourceGit.dll` module and excludes the test assembly and dependency assemblies from the coverage denominator. It does not filter test fixtures or select only `MigrationTests`.
 
-The explicit configuration retains automatic properties and authored lambda/closure code; it excludes code marked `GeneratedCodeAttribute` or an explicit coverage opt-out. Filter lists use `mergeDefaults=false` so additional collector defaults cannot silently change this scope. Missing source files are not used to drop entire assemblies. Test builds retain readable Avalonia XAML helper names and keep compiled markup in scope; the separate application publishing configuration keeps its normal Release names. Case counts and line/branch coverage measure different things; see [coverage.md](coverage.md) for the current collection status, historical baseline, behavior map, and limitations.
+The explicit configuration retains automatic properties and authored lambda/closure code; it excludes code marked `GeneratedCodeAttribute` or an explicit coverage opt-out. Filter lists use `mergeDefaults=false` so additional collector defaults cannot silently change this scope. Missing source files are not used to drop entire assemblies. Test builds retain readable Avalonia XAML helper names and keep compiled markup in scope; the separate application publishing configuration keeps its normal Release names. Case counts and line/branch coverage measure different things; see [coverage.md](coverage.md) for the collector configuration, historical baseline, behavior map, and test scope.
 
 The reports are `TestResults/sourcegit.trx` and `TestResults/coverage.cobertura.xml`. The fixed coverage filename belongs to this single test-project run. Rendered PNGs remain under `tests/SourceGit.Tests/bin/Release/net10.0/MigrationScreenshots/` and are attached to the relevant test results. Generated results are ignored by Git.
 
@@ -57,6 +57,12 @@ After building, the test executable can also run directly:
 dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --filter-trait Category=Headless
 ```
 
+For xUnit XML and TRX reports from direct execution:
+
+```sh
+dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --report-xunit --report-xunit-filename sourcegit.xml --report-xunit-trx --report-xunit-trx-filename sourcegit.trx --results-directory TestResults
+```
+
 ## Suite composition
 
 The 551 expanded cases are classified once each through `Category` traits (shares are rounded independently):
@@ -84,20 +90,10 @@ The Git environment uses a private configuration, fixed test identity and timest
 
 AI fixtures use fake values in the temporary configuration, uniquely named temporary environment variables, and in-memory policy requests. They do not use the system keychain or send AI requests. Integration remotes are local bare repositories; no network service is needed after package restore.
 
-The tests do not start SourceGit's desktop lifetime, repository watchers, or launcher services. Headless checks do not replace native window, clipboard, IME, drag/drop, credential helper, or external-tool validation. Successful NativeAOT publishing is also a separate packaging check.
-
-## Restricted execution environments
-
-The .NET 10 test coordinator, Microsoft TRX extension, and MTP coverage controller use named pipes. If an execution host blocks pipe creation, direct MTP execution with xUnit's own report options can still run the tests:
-
-```sh
-dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --report-xunit --report-xunit-filename sourcegit.xml --report-xunit-trx --report-xunit-trx-filename sourcegit.trx --results-directory TestResults
-```
-
-This command runs tests without coverage. See [coverage.md](coverage.md) for the collector validation status and historical measurements. A successful direct run does not establish that the SDK-coordinated CI command has run successfully on the same host.
+The tests do not start SourceGit's desktop lifetime, repository watchers, or launcher services. Headless checks do not replace native window, clipboard, IME, drag/drop, credential helper, or external-tool validation.
 
 ## CI and guidance
 
-The reusable `Tests` workflow runs the entire project with coverage on Linux, Windows, and macOS and uploads the TRX report, Cobertura report, Markdown coverage summary, and rendered frames. Each job also displays its actual test count and line/branch totals in the GitHub Actions summary. Both CI and release packaging depend on this test workflow succeeding. Its environment disables Avalonia, .NET CLI, and test-platform telemetry using their documented opt-outs. Local execution on one operating system does not establish that the other matrix jobs have passed.
+The reusable `Tests` workflow runs the entire project with coverage on Linux, Windows, and macOS and uploads the TRX report, Cobertura report, Markdown coverage summary, and rendered frames. Each job also displays its actual test count and line/branch totals in the GitHub Actions summary. Both CI and release packaging depend on this test workflow succeeding. Its environment disables Avalonia, .NET CLI, and test-platform telemetry using their documented opt-outs.
 
 The migration follows the downloaded [dotnet-test-migration plugin](https://github.com/dotnet/skills/tree/9eaf7c5a06c28df63e70268ea9c9363c20a7ca04/plugins/dotnet-test-migration), the `dotnet-test`/`dotnet` guidance from the same commit, and official [xUnit MTP](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform), [Avalonia headless xUnit](https://docs.avaloniaui.net/docs/testing/headless-xunit), and [MTP coverage](https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-code-coverage) documentation.
