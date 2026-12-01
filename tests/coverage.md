@@ -55,16 +55,6 @@ The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/ac
 
 The tested commit precedes the `develop` merge. Its collector configuration, test project, and reusable test workflow match the current branch, but the subsequent source and test changes require a new measurement for the 551-case suite. These CI results cover all tests at the tested commit, including unit, Git integration, and headless tests.
 
-The [macOS test job](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142795898469) was cancelled without executing any steps, and no macOS coverage artifact was produced. The run's overall conclusion is failure, and [packaging was skipped](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142806889042). Linux and Windows coverage is verified; the complete three-platform CI gate has not passed in this run.
-
-## Review-fix validation
-
-The review fixes were validated on Linux with .NET SDK 10.0.404 on **2026-12-01**. The final non-incremental Release build completed with zero warnings and errors. The affected fixtures passed 160 cases before the additional binary-export regression; the final diff/patch fixture passed all 18 cases. The final unfiltered application run passed **539 cases, zero failed, zero skipped**. Both xUnit XML and TRX reports parsed successfully, and the TRX retained all four screenshot attachments. Report reconciliation confirmed 356 Unit, 110 Integration, and 73 Headless cases, with exactly one category per case.
-
-Before their production fixes, five new amend-mode cases failed exact parent-tree comparisons, the corrected root-parent metadata assertion exposed the new-mode/parent-mode mismatch, and both text and empty untracked-file exports failed their success assertions. A separate binary-export regression then demonstrated that an ordinary binary diff summary could not recreate the file. The passing suite now protects parent modes for deleted, renamed, and mode-only changes; multi-file untracked export; empty and binary additions; and failure after an earlier valid patch. Binary export checks apply the patch and compare the resulting bytes.
-
-The strengthened UI/model tests also check requested view types, automatic reparenting before a second move, nonfirst completion acceptance, omitted-line navigation, independent flags/sort preferences, frequency ordering, and existing-lane graph connectors. Git tests now distinguish no-force checkout refusal, divergent fast-forward-only refusal, and pop restoration of distinct staged and unstaged snapshots.
-
 ## Develop merge validation
 
 On **2026-12-01**, fork `develop` was refreshed to `db7c55832fc4fb4d1a07f803ccaa55fc21a36eb1`, matching `sourcegit-org/sourcegit` at verification, and merged into the migration branch. The amendment-query conflict was resolved by retaining both upstream's NUL-separated paths and the migration's parent-mode/parent-blob pairing. The upstream Unset Upstream action and the Avalonia popup-ownership fix both remain intact.
