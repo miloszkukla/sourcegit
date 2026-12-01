@@ -17,7 +17,7 @@ env:
 
 jobs:
   test:
-    name: Headless tests (${{ matrix.os }})
+    name: App tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -32,7 +32,7 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
-      - name: Run migration regression tests
+      - name: Run unit, Git integration, and headless tests
         run: dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj --configuration Release -p:DisableAOT=true --logger "trx;LogFileName=sourcegit.trx" --results-directory TestResults
       - name: Upload test results and rendered frames
         if: always()
