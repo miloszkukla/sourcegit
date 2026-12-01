@@ -16,12 +16,14 @@ The app test project remains outside the application's packaging solution, so us
 This is the same unfiltered test run used by CI, with production-code coverage enabled:
 
 ```sh
-dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults --coverlet
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
 ```
 
-All application tests contribute to the report. `SourceGit.Tests/testconfig.json` includes the production `SourceGit.dll` module and excludes the test assembly and dependency assemblies from the coverage denominator. It does not filter test fixtures or select only `MigrationTests`. The explicit configuration retains automatic properties and authored lambda/closure code; it excludes code marked `GeneratedCodeAttribute` or an explicit coverage opt-out. Missing source files are not used to drop entire assemblies. The test project uses readable Avalonia XAML helper names so compiled markup can remain in the Cobertura report; the separate application publishing configuration keeps its normal Release names. Case counts and line/branch coverage measure different things; see [coverage.md](coverage.md) for the latest measured results, behavior map, and limitations.
+All application tests contribute to the report. Microsoft coverage automatically loads `SourceGit.Tests/testconfig.json`, copied beside the test executable. Its `codeCoverage.Configuration` section includes the production `SourceGit.dll` module and excludes the test assembly and dependency assemblies from the coverage denominator. It does not filter test fixtures or select only `MigrationTests`.
 
-The reports are `TestResults/sourcegit.trx` and `TestResults/coverage.cobertura.<timestamp>.xml`. Rendered PNGs remain under `tests/SourceGit.Tests/bin/Release/net10.0/MigrationScreenshots/` and are attached to the relevant test results. Generated results are ignored by Git.
+The explicit configuration retains automatic properties and authored lambda/closure code; it excludes code marked `GeneratedCodeAttribute` or an explicit coverage opt-out. Filter lists use `mergeDefaults=false` so additional collector defaults cannot silently change this scope. Missing source files are not used to drop entire assemblies. Test builds retain readable Avalonia XAML helper names and keep compiled markup in scope; the separate application publishing configuration keeps its normal Release names. Case counts and line/branch coverage measure different things; see [coverage.md](coverage.md) for the current collection status, historical baseline, behavior map, and limitations.
+
+The reports are `TestResults/sourcegit.trx` and `TestResults/coverage.cobertura.xml`. The fixed coverage filename belongs to this single test-project run. Rendered PNGs remain under `tests/SourceGit.Tests/bin/Release/net10.0/MigrationScreenshots/` and are attached to the relevant test results. Generated results are ignored by Git.
 
 The test project references these runner/report packages:
 
@@ -30,7 +32,7 @@ The test project references these runner/report packages:
 | `Avalonia.Headless.XUnit` | 12.2.0, shared with the app | UI dispatcher and headless fact/theory integration |
 | `xunit.v3.mtp-v2` | 3.2.2 | xUnit v3 with native MTP v2 support; matches Avalonia 12.2's own test stack |
 | `Microsoft.Testing.Extensions.TrxReport` | 2.5.3 | Owns `--report-trx` and the TRX filename option |
-| `coverlet.MTP` | 10.1.1 | Owns `--coverlet` and produces the configured Cobertura coverage report |
+| `Microsoft.Testing.Extensions.CodeCoverage` | 18.12.0 | Owns `--coverage` and produces the configured Cobertura coverage report |
 
 ## Select or discover tests
 
@@ -90,7 +92,7 @@ The .NET 10 test coordinator, Microsoft TRX extension, and MTP coverage controll
 dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --report-xunit --report-xunit-filename sourcegit.xml --report-xunit-trx --report-xunit-trx-filename sourcegit.trx --results-directory TestResults
 ```
 
-The local validation used this supported entry point and `coverlet.console` 10.1.1 around the same complete run. See [coverage.md](coverage.md) for the measured report and matching instrumentation settings. This does not establish that the SDK-coordinated CI command has run successfully on this host.
+This command runs tests without coverage. See [coverage.md](coverage.md) for the collector validation status and historical measurements. A successful direct run does not establish that the SDK-coordinated CI command has run successfully on the same host.
 
 ## CI and guidance
 

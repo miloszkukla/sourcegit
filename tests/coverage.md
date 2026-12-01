@@ -6,7 +6,7 @@ The complete SourceGit application suite contains **519 cases across 257 test me
 
 The AvaloniaEdit submodule has its own document, undo, anchors, editing, search, highlighting, TextMate, rendering, and collection tests. Those are separate from these application metrics. SourceGit's tests exercise its own use of the editor without duplicating that internal suite.
 
-The work follows the downloaded `dotnet-test-migration`, `dotnet-test`, and `dotnet` plugin guidance from [dotnet/skills at 9eaf7c5](https://github.com/dotnet/skills/tree/9eaf7c5a06c28df63e70268ea9c9363c20a7ca04/plugins), checked against the actual xUnit, Avalonia, MTP, and Coverlet versions used here.
+The work follows the downloaded `dotnet-test-migration`, `dotnet-test`, and `dotnet` plugin guidance from [dotnet/skills at 9eaf7c5](https://github.com/dotnet/skills/tree/9eaf7c5a06c28df63e70268ea9c9363c20a7ca04/plugins), checked against the actual xUnit, Avalonia, MTP, and Microsoft coverage versions used here.
 
 ## Test composition
 
@@ -21,68 +21,57 @@ Each case has exactly one `Category` trait. Headless cases are counted separatel
 
 Unit/component includes some isolated temporary-file checks. The eight Git fixtures contribute 95 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and five UI-dependent view-model cases.
 
-## Measured whole-suite coverage
+## Microsoft coverage status
 
-A complete, unfiltered Release run on **2026-12-01** passed **519 / 519 cases**, with zero failures or skips, while collecting coverage of the production `SourceGit.dll` assembly. Environment: Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3; Coverlet 10.1.1.
-
-| Metric | Covered | Total coverable | Coverage |
-| --- | ---: | ---: | ---: |
-| Lines | 10,164 | 63,133 | **16.10%** |
-| Branches | 3,378 | 16,647 | **20.29%** |
-
-Percentages are calculated from the report's integer counts and rounded to two decimals. Coverlet's terminal table truncates line coverage to 16.09%; the covered/total counts are identical.
-
-These metrics include contributions from **all 519 tests**, not just the original 12 migration cases. The report contains one production module and source mappings for 507 C# documents and 172 XAML documents. Test/framework/dependency assemblies are excluded from the denominator. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. Its line and branch baseline is **pending a successful coverage run on a host that permits the required named pipes**. The fresh, unfiltered Release test run passed **519 / 519 cases**, with zero failures or skips, but this host could not start Microsoft coverage collection. The historical Coverlet measurements below are not Microsoft results.
 
 ### Instrumentation scope
 
-[SourceGit.Tests/testconfig.json](SourceGit.Tests/testconfig.json) defines the CI collector settings:
+[SourceGit.Tests/testconfig.json](SourceGit.Tests/testconfig.json) defines the Microsoft collector settings under `codeCoverage.Configuration`. The file is copied beside the test executable and loaded automatically:
 
 - Include the entire `SourceGit` production assembly, with no test-case or fixture filter.
 - Respect explicit coverage opt-outs and `GeneratedCodeAttribute`.
 - Retain automatic properties and authored lambda/closure code. Do not blanket-exclude `CompilerGeneratedAttribute`.
+- Replace the collector's default filter lists with explicit settings using `mergeDefaults=false`.
 - Do not discard an entire assembly because a source document is missing.
-- Include compiled XAML source mappings as well as C# and code-behind.
+- Keep compiled XAML source mappings in scope alongside C# and code-behind.
 
-Avalonia's Release compact XAML helper names can contain control characters that Cobertura XML cannot serialize. The test project's application reference sets `AvaloniaXamlIlCompactHelperNames=false`, using readable names for this test build. This allows markup to remain in the measured scope. The application build/publish workflow retains its normal Release settings.
+The test project's application reference retains `AvaloniaXamlIlCompactHelperNames=false`. Readable helper names resolved a Cobertura serialization problem with Avalonia's compact Release names during the earlier Coverlet run; the Microsoft report still needs validation. The application build/publish workflow retains its normal Release settings.
 
-### Collection and report validation
+### Collection and validation
 
-The normal CI command is documented in [README.md](README.md). It uses the native .NET 10 MTP runner, `Microsoft.Testing.Extensions.TrxReport` 2.5.3, and `coverlet.MTP` 10.1.1. Each OS job writes a Cobertura report, TRX report, Markdown coverage summary, and rendered frames; the job summary displays the actual executed count and line/branch totals. Both CI and release packaging depend on the complete reusable test workflow succeeding.
+The normal CI command is documented in [README.md](README.md). It uses the native .NET 10 MTP runner, `Microsoft.Testing.Extensions.TrxReport` 2.5.3, and `Microsoft.Testing.Extensions.CodeCoverage` 18.12.0. Each OS job is configured to write `TestResults/coverage.cobertura.xml`, a TRX report, a Markdown coverage summary, and rendered frames. The job summary derives the executed count and line/branch totals from the actual reports. Both CI and release packaging depend on the complete reusable test workflow succeeding.
 
-This execution host blocks named-pipe creation used by the SDK test coordinator and controller-based reporting/coverage extensions. Local validation therefore used the supported **direct MTP test executable**, xUnit's native XML/TRX report options, and **coverlet.console 10.1.1** around that full run. The standalone collector uses the same include, attribute, automatic-property, and missing-source settings as CI. It did not rebuild the target while instrumentation was active.
-
-With the pinned console collector installed, an equivalent standalone collection command after building the test project is:
-
-```sh
-coverlet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll \
-  --target dotnet \
-  --targetargs "tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --report-xunit --report-xunit-filename sourcegit.xml --report-xunit-trx --report-xunit-trx-filename sourcegit.trx --results-directory TestResults" \
-  --include "[SourceGit]*" \
-  --format cobertura \
-  --exclude-by-attribute ExcludeFromCodeCoverageAttribute GeneratedCodeAttribute \
-  --exclude-assemblies-without-sources None \
-  --output TestResults/coverage.cobertura.xml
-```
-
-Validation evidence:
+Local validation on **2026-12-01** used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3. No application code, test scenarios, or test data rows were changed for the collector switch.
 
 | Check | Result |
 | --- | --- |
-| Fresh NUnit baseline before conversion | 519 passed; 257 methods; 39 fixtures |
-| Nonincremental Release test-project build | Passed with zero warnings and errors |
-| Direct xUnit/MTP full-suite execution | 519 passed, zero failed/skipped |
-| Full-suite execution with instrumentation | 519 passed; valid Cobertura and JSON coverage reports produced |
-| Fresh discovery and result reconciliation | All 519 identities match after report string unescaping; per-method case counts match the NUnit baseline exactly |
+| Release test-project build | Passed with zero warnings and errors |
+| Direct xUnit/MTP full-suite execution without coverage | 519 passed, zero failed/skipped |
 | Category traits | Exactly 351 Unit, 98 Integration, and 70 Headless cases; no overlap |
 | TRX and screenshots | 519 results and all four PNG attachments retained |
-| Instrumentation cleanup | Application DLL and PDB hashes restored exactly after collection |
-| CI summary script | Executed the exact workflow PowerShell against the final TRX/Cobertura files; reported 519 / 519 and the counts above |
-| Formatting and patch integrity | Changed C# whitespace verification and `git diff --check` passed |
+| Coverage configuration | Generated test configuration matches the source file; MTP diagnostics confirm it was loaded |
+| SDK-coordinated execution and direct MTP coverage | Blocked before tests by named-pipe creation: `SocketException (13): Permission denied` |
+| Standalone `dotnet-coverage` 18.12.0 | Also unable to open the required pipe; no Microsoft coverage report produced |
 
-The native SDK-coordinated CI run and Windows/macOS matrix were not executed here. The earlier NativeAOT publishing restriction remains separate from this test-runner migration. No arbitrary coverage threshold or ignored empty-test exit code is introduced.
+The Windows/macOS matrix and hosted CI workflow were not run here. Successful Microsoft collection, compiled-XAML report serialization, and the resulting summary remain to be verified on a supported host. No coverage percentage or coverage threshold is inferred from the passing test count, and no empty-test exit code is ignored. NativeAOT publishing remains a separate validation task.
 
-The original 12-case and subsequent 503/519-case NUnit notes are historical snapshots. They did not collect numerical line or branch coverage; this page is the current full-suite metric baseline.
+## Historical Coverlet baseline
+
+The previous collector run, recorded in [commit 4f363166](https://github.com/miloszkukla/sourcegit/blob/4f36316648e739ab30c2cac83dd7a9c6a2538ee6/tests/coverage.md), used **Coverlet 10.1.1** on **2026-12-01**. Its complete, unfiltered Release run passed **519 / 519 cases**, with zero failures or skips, while collecting coverage of the production `SourceGit.dll` assembly through the standalone collector and direct MTP executable. Environment: Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3.
+
+| Metric | Covered | Total coverable | Historical Coverlet coverage |
+| --- | ---: | ---: | ---: |
+| Lines | 10,164 | 63,133 | **16.10%** |
+| Branches | 3,378 | 16,647 | **20.29%** |
+
+Percentages are calculated from the report's integer counts and rounded to two decimals. Coverlet's terminal table truncated line coverage to 16.09%; the covered/total counts were identical. The report contained one production module and source mappings for 507 C# documents and 172 XAML documents, excluding test/framework/dependency assemblies.
+
+These historical metrics included contributions from **all 519 tests**, not just the original 12 migration cases. The earlier framework-migration validation also reconciled all 519 case identities and per-method counts with the NUnit baseline, retained all four screenshot attachments, and verified the report summary and instrumentation cleanup. The linked snapshot records that evidence.
+
+The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. A new Microsoft report must establish its own baseline. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
+
+The original 12-case and subsequent 503/519-case NUnit notes are historical snapshots that did not collect numerical line or branch coverage.
 
 ## Behavior coverage by area
 

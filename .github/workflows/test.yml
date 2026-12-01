@@ -29,12 +29,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Run all application tests with coverage
-        run: dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj --configuration Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults --coverlet
+        run: dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj --configuration Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults --coverage --coverage-output-format cobertura --coverage-output coverage.cobertura.xml
       - name: Summarize full-suite coverage
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $reports = @(Get-ChildItem -LiteralPath TestResults -Filter 'coverage.cobertura*.xml' -File)
+          $reports = @(Get-ChildItem -LiteralPath TestResults -Filter 'coverage.cobertura.xml' -File)
           if ($reports.Count -ne 1) { throw "Expected one application coverage report, found $($reports.Count)." }
           [xml] $coverage = Get-Content -LiteralPath $reports[0].FullName -Raw
           [xml] $results = Get-Content -LiteralPath TestResults/sourcegit.trx -Raw
