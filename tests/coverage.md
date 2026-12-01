@@ -2,7 +2,7 @@
 
 ## Current scope
 
-The complete SourceGit application suite contains **539 cases across 269 test methods and 39 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It retains the original 12 Avalonia migration scenarios, the subsequent whole-app expansion, and the 16 recovered interaction/rendering cases. The later test-review fixes strengthen existing assertions and add 20 cases across 12 new methods.
+The complete SourceGit application suite contains **551 cases across 273 test methods and 41 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It retains the original 12 Avalonia migration scenarios, the subsequent whole-app expansion, and the 16 recovered interaction/rendering cases. The later test-review fixes strengthen existing assertions and add 20 cases across 12 new methods. Merging current `develop` replaces four obsolete `Change.Set` cases with five Git path-parsing cases and adds eleven pinned-branch cases.
 
 The AvaloniaEdit submodule has its own document, undo, anchors, editing, search, highlighting, TextMate, rendering, and collection tests. Those are separate from these application metrics. SourceGit's tests exercise its own use of the editor without duplicating that internal suite.
 
@@ -14,16 +14,16 @@ Each case has exactly one `Category` trait. Headless cases are counted separatel
 
 | Kind | Cases | Share of suite |
 | --- | ---: | ---: |
-| Unit/component | 356 | 66.0% |
-| Git integration | 110 | 20.4% |
-| Avalonia headless | 73 | 13.5% |
-| **Total** | **539** | **100.0%** |
+| Unit/component | 360 | 65.3% |
+| Git integration | 115 | 20.9% |
+| Avalonia headless | 76 | 13.8% |
+| **Total** | **551** | **100.0%** |
 
-Unit/component includes some isolated temporary-file checks. The eight Git fixtures contribute 107 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and five UI-dependent view-model cases.
+Unit/component includes some isolated temporary-file checks. The nine Git fixtures contribute 112 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and eight UI-dependent view-model cases.
 
 ## Microsoft coverage status
 
-The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. Its line and branch baseline is **pending a successful coverage run on a host that permits the required named pipes**. The latest unfiltered Release test run passed **539 / 539 cases**, with zero failures or skips, using direct xUnit/MTP execution without coverage. The collector validation below records the host's named-pipe restriction; no new Microsoft coverage metrics were collected for the review fixes. The historical Coverlet measurements below are not Microsoft results.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. Its line and branch baseline is **pending a successful coverage run on a host that permits the required named pipes**. The latest unfiltered Release test run passed **551 / 551 cases**, with zero failures or skips, using direct xUnit/MTP execution without coverage. The collector validation below records the host's named-pipe restriction; no new Microsoft coverage metrics were collected for the review fixes or the `develop` merge. The historical Coverlet measurements below are not Microsoft results.
 
 ### Instrumentation scope
 
@@ -64,6 +64,25 @@ Before their production fixes, five new amend-mode cases failed exact parent-tre
 
 The strengthened UI/model tests also check requested view types, automatic reparenting before a second move, nonfirst completion acceptance, omitted-line navigation, independent flags/sort preferences, frequency ordering, and existing-lane graph connectors. Git tests now distinguish no-force checkout refusal, divergent fast-forward-only refusal, and pop restoration of distinct staged and unstaged snapshots. Native platform behavior, NativeAOT publishing, and Microsoft coverage collection remain separate checks.
 
+## Develop merge validation
+
+On **2026-12-01**, fork `develop` was refreshed to `db7c55832fc4fb4d1a07f803ccaa55fc21a36eb1`, matching `sourcegit-org/sourcegit` at verification, and merged into the migration branch. The amendment-query conflict was resolved by retaining both upstream's NUL-separated paths and the migration's parent-mode/parent-blob pairing. The upstream Unset Upstream action and the Avalonia popup-ownership fix both remain intact.
+
+| Check | Result |
+| --- | --- |
+| Non-incremental Release solution build with normal application settings | Passed, zero warnings and errors |
+| Non-incremental Release test-project build with `DisableAOT=true` | Passed, zero warnings and errors |
+| Affected Git/model and pinned-branch fixtures | 139 passed, zero failed/skipped |
+| Unfiltered direct xUnit/MTP application suite | 551 passed, zero failed/skipped |
+| Discovery and report reconciliation | 551 discovered/executed cases; matching counts for all 273 methods across 41 fixtures; all 16 new case display names match |
+| Category traits | Exactly 360 Unit, 115 Integration, and 76 Headless cases; no overlap |
+| Report artifacts | xUnit XML and TRX parsed; all four TRX screenshot attachments exist as PNG files |
+| SDK-coordinated execution | Blocked before tests by named-pipe creation: `SocketException (13): Permission denied` |
+
+`GitPathParsingTests` checks exact ordered modified/renamed/copied path and state tuples from real Git output. It writes Git tree/blob objects directly, so quotes and control characters are tested without requiring unsupported Windows filenames on disk. `RepositoryBranchStateTests` checks both persisted and in-memory pins through public filtering, sorting, toggling, and refresh behavior. Empty or failed queries retain pins; a nonempty authoritative refresh removes only missing branches and preserves existing pins hidden by a filter. The new tests use no private reflection and start no repository watchers or timers.
+
+Validation used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2 and MTP 2.5.3. AvaloniaEdit's dependency libraries were built, but its separate internal test suite was not run. Hosted CI, Windows/macOS execution, Microsoft coverage collection, and NativeAOT publishing remain separate validation steps.
+
 ## Historical Coverlet baseline
 
 The previous collector run, recorded in [commit 4f363166](https://github.com/miloszkukla/sourcegit/blob/4f36316648e739ab30c2cac83dd7a9c6a2538ee6/tests/coverage.md), used **Coverlet 10.1.1** on **2026-12-01**. Its complete, unfiltered Release run passed **519 / 519 cases**, with zero failures or skips, while collecting coverage of the production `SourceGit.dll` assembly through the standalone collector and direct MTP executable. Environment: Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3.
@@ -91,7 +110,7 @@ Each fixture below has direct assertions on public behavior. Parameterized cases
 | --- | --- |
 | `RefNameTests` | Git reference-name rules, invalid characters/components, and the branch-only `HEAD` reservation. |
 | `RemoteTests` | Remote URL forms, SSH identity/port interpretation, visit URLs, host-specific pull-request routes, and escaping. |
-| `GitMetadataTests` | Commit parents/decorators, current-head and merged state, friendly names, rename/copy paths, users, and natural sorting. |
+| `GitMetadataTests` | Commit parents/decorators, current-head and merged state, friendly names, users, and natural sorting. |
 | `LfsObjectTests`, `SafeDirectoriesTests` | LFS pointer parsing and rejection; safe-directory normalization, wildcard and path-boundary behavior. |
 | `TemplateEngineTests`, `IssueTrackerTests` | Template tokens, slices, escaping and regex transforms; exact issue-match offsets, ordering, and overlap handling. |
 | `DiffOptionTests` | Staged/unstaged/amend/revision/root comparisons, SHA-1/SHA-256 empty-tree selection, renamed/deleted files, reversal, and file-history bases. |
@@ -112,6 +131,7 @@ Each fixture below has direct assertions on public behavior. Parameterized cases
 | `GitWorkingTreeTests` | Exact index/worktree state tuples, pathspec staging/reset, selected/all discard categories, move/remove, force-overwrite, and assume-unchanged state. |
 | `GitCommitAndRefsTests` | Commit messages/signoff, amend and author selection, empty commits, amend parent index/modes including executables and symlinks, branch lifecycle, force deletion, dirty checkout refusal/override, detached HEAD, and annotated/lightweight tags. |
 | `GitHistoryTests` | Commit order/parents/authors/decorators, timestamp boundaries, search modes, unmerged branches, renamed-file history, revision/blob lookups, exact stored bytes, and blame groups. |
+| `GitPathParsingTests` | Exact modified/renamed/copied path and state tuples from NUL-delimited output, including Unicode, spaces, literal arrows, quotes, tabs, and newlines. |
 | `GitStashTests` | Push/apply with index options, untracked and staged-only choices, selected paths, keep-index, pop restoration of distinct index/worktree snapshots, drop/clear, branch restoration, and no-change behavior. |
 | `GitDiffAndPatchTests` | Text bytes and line numbers, whitespace/CR flags, missing final newline, binary/LFS-pointer/gitlink results, new/deleted/untracked files, tracked/revision/mixed untracked patch application, empty/binary additions, and failures after earlier patch output. |
 | `GitConflictAndHistoryEditingTests` | Conflict classification, ours/theirs before staging, binary conflicts, fast-forward success/divergent refusal and no-commit merge, cherry-pick/revert, ancestry/patch equivalence, auto-stash rebase, and interactive-rebase messages. |
@@ -126,6 +146,7 @@ Raw Git seeds repository state and checks independent outcomes such as exact fil
 | `TreeStateTests` | Independent change/branch/tag/submodule tree implementations, folders, filtering, separate local/remote sort preferences, expansion, and selection invariants. |
 | `DiffNavigationTests` | Split-side padding, selection-to-combined coordinates, hunk boundaries, context identity, block/caret navigation, and navigation after applying a chunk. |
 | `RepositoryOrganizationTests` | Repository normalization/reuse/automatic move and idempotence, group sorting/removal, workspace activation/reordering/deletion, and welcome-page filtering/expansion. |
+| `RepositoryBranchStateTests` | Persisted pinned-branch preservation during incomplete filter/sort/toggle rebuilds and empty/failed refreshes; stale pruning only after an authoritative nonempty refresh, with filter-independent pin retention. |
 | `WorkflowTests` | Conventional commit validation/composition/prefill, remote form validation and conditional SSH keys, push-URL validation, custom-action filtering/sorting, and launcher-page dirty/popup state. |
 | `MergeConflictEditorTests` | Standard conflict parsing, four resolution orders, undo, invalid/repeated operations, unresolved-save refusal, and binary/missing files. The diff3 limitation below is separate. |
 | `ChangeCollectionControlTests` | Real tree/grid/list mode selection, displayed items, collapsed-state refresh, empty input, and tree keyboard navigation. |

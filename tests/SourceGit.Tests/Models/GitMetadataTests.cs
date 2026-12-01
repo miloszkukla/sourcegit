@@ -91,37 +91,6 @@ namespace SourceGit.Tests
         }
 
         [Theory]
-        [InlineData(ChangeState.Renamed, ChangeState.None)]
-        [InlineData(ChangeState.Copied, ChangeState.None)]
-        [InlineData(ChangeState.None, ChangeState.Renamed)]
-        public void ChangeSet_RenameAndCopyStates_SplitsAndUnquotesBothPaths(ChangeState index, ChangeState workTree)
-        {
-            var change = new Change { Path = "\"old name\"\t\"new name\"" };
-
-            change.Set(index, workTree);
-
-            Assert.Multiple(
-                () => Assert.Equal("old name", change.OriginalPath),
-                () => Assert.Equal("new name", change.Path),
-                () => Assert.Equal(index, change.Index),
-                () => Assert.Equal(workTree, change.WorkTree));
-        }
-
-        [Fact]
-        public void ChangeSet_ArrowSyntax_IsOnlySplitForRenameStates()
-        {
-            var rename = new Change { Path = "old -> new" };
-            var modified = new Change { Path = "old -> new" };
-
-            rename.Set(ChangeState.Renamed);
-            modified.Set(ChangeState.Modified);
-
-            Assert.Multiple(
-                () => Assert.Equal(("old", "new"), (rename.OriginalPath, rename.Path)),
-                () => Assert.Equal(("", "old -> new"), (modified.OriginalPath, modified.Path)));
-        }
-
-        [Theory]
         [InlineData("Ada±ada@example.org", "Ada", "ada@example.org", "Ada <ada@example.org>")]
         [InlineData("ada@example.org", "", "ada@example.org", " <ada@example.org>")]
         [InlineData("Ada±part±rest", "Ada", "part±rest", "Ada <part±rest>")]

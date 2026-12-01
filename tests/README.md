@@ -59,18 +59,20 @@ dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --filter-tr
 
 ## Suite composition
 
-The 539 expanded cases are classified once each through `Category` traits (shares are rounded independently):
+The 551 expanded cases are classified once each through `Category` traits (shares are rounded independently):
 
 | Kind | Cases | Share |
 | --- | ---: | ---: |
-| Unit/component | 356 | 66.0% |
-| Git integration | 110 | 20.4% |
-| Avalonia headless | 73 | 13.5% |
-| **Total** | **539** | **100.0%** |
+| Unit/component | 360 | 65.3% |
+| Git integration | 115 | 20.9% |
+| Avalonia headless | 76 | 13.8% |
+| **Total** | **551** | **100.0%** |
 
 Unit/component tests include pure calculations and isolated temporary-file component checks. Git integration tests invoke SourceGit's command classes against disposable local repositories. Headless tests load the real application resources, compiled XAML, fonts, and Skia renderer; some also use local Git, but are counted in Headless to avoid overlap.
 
 The original 12 Avalonia 12 migration cases remain, ported to xUnit. The expanded suite includes parsing, generated patches, diff coordinates, graphs, rebase files, binary reads, statistics, converters, preferences, validation, message composition, local AI configuration/tools, and Git workflows. The later recovered scenarios cover clipboard paste, typed repository drag-over, theme/font loading, synchronized split-diff scrolling, and keyboard variants.
+
+The latest `develop` integration replaces four tests for the removed `Change.Set` API with five Git command cases covering modified, renamed, and copied paths. These include literal arrows, quotes, tabs, newlines, Unicode, and spaces; Git objects are written directly so the cases do not require checking out Windows-incompatible filenames. Eleven further cases protect pinned branches during empty/incomplete view rebuilds, failed/empty refreshes, and successful refreshes that prune genuinely deleted branches.
 
 The AvaloniaEdit submodule already tests document storage and lines, anchors, undo, editing/read-only sections, search, highlighting, TextMate, rendering, and collections. SourceGit tests exercise its own use of those components rather than repeating the editor's internal suite.
 
