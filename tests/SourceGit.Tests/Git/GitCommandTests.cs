@@ -112,8 +112,8 @@ namespace SourceGit.Tests
             var root = new Commands.QueryRepositoryRootPath(nested).GetResult();
             Assert.True(root.IsSuccess);
             Assert.Equal(repo.Path, GitTestCommands.NormalizePath(root.StdOut));
-            Assert.Equal(Path.Combine(repo.Path, ".git"), new Commands.QueryGitDir(nested).GetResult());
-            Assert.Equal(Path.Combine(repo.Path, ".git"), await new Commands.QueryGitCommonDir(nested).GetResultAsync());
+            Assert.Equal(Path.Combine(repo.Path, ".git"), GitTestCommands.NormalizePath(new Commands.QueryGitDir(nested).GetResult()));
+            Assert.Equal(Path.Combine(repo.Path, ".git"), GitTestCommands.NormalizePath(await new Commands.QueryGitCommonDir(nested).GetResultAsync()));
         }
 
         [Fact]

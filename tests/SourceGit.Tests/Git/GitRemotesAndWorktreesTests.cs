@@ -12,30 +12,33 @@ namespace SourceGit.Tests
             using var firstRemote = new GitRepository(bare: true);
             using var secondRemote = new GitRepository(bare: true);
             var command = new Commands.Remote(repo.Path).ForTest();
+            // Forward slashes keep Windows paths usable as Git URL deletion patterns.
+            var firstUrl = firstRemote.Path.Replace(Path.DirectorySeparatorChar, '/');
+            var secondUrl = secondRemote.Path.Replace(Path.DirectorySeparatorChar, '/');
 
-            Assert.True(await command.AddAsync("zeta", firstRemote.Path));
-            Assert.True(await command.AddAsync("alpha", secondRemote.Path));
-            Assert.False(await command.AddAsync("alpha", firstRemote.Path));
-            Assert.True(await command.SetURLAsync("alpha", firstRemote.Path, false, true));
+            Assert.True(await command.AddAsync("zeta", firstUrl));
+            Assert.True(await command.AddAsync("alpha", secondUrl));
+            Assert.False(await command.AddAsync("alpha", firstUrl));
+            Assert.True(await command.SetURLAsync("alpha", firstUrl, false, true));
             await repo.GitAsync("config", "remote.alpha.sshkey", "inert-test-key");
             await repo.GitAsync("config", "remote.alpha.disableautofetch", "true");
             var remotes = await new Commands.QueryRemotes(repo.Path).GetResultAsync();
 
             Assert.Equal(new[] { "alpha", "zeta" }, remotes.Select(r => r.Name));
-            Assert.Equal(secondRemote.Path, remotes[0].URL);
-            Assert.Equal(firstRemote.Path, remotes[0].PushURL);
+            Assert.Equal(secondUrl, remotes[0].URL);
+            Assert.Equal(firstUrl, remotes[0].PushURL);
             Assert.Equal("inert-test-key", remotes[0].PrivateSSHKey);
             Assert.True(remotes[0].DisableAutoFetch);
-            Assert.Equal(firstRemote.Path, remotes[1].URL);
+            Assert.Equal(firstUrl, remotes[1].URL);
             Assert.Null(remotes[1].PushURL);
             Assert.False(remotes[1].DisableAutoFetch);
 
             Assert.True(await command.RenameAsync("alpha", "beta"));
-            Assert.True(await command.SetURLAsync("beta", firstRemote.Path, true, true));
+            Assert.True(await command.SetURLAsync("beta", firstUrl, true, true));
             Assert.True(await command.DeleteAsync("zeta"));
             var remaining = (await new Commands.QueryRemotes(repo.Path).GetResultAsync()).Single();
             Assert.Equal("beta", remaining.Name);
-            Assert.Equal(secondRemote.Path, remaining.URL);
+            Assert.Equal(secondUrl, remaining.URL);
             Assert.Null(remaining.PushURL);
             Assert.True(remaining.DisableAutoFetch);
         }
@@ -187,11 +190,11 @@ namespace SourceGit.Tests
             Assert.Equal(linked, GitTestCommands.NormalizePath((await new Commands.QueryRepositoryRootPath(linked).GetResultAsync()).StdOut));
             var rawGitDir = await GitRepository.RunAtAsync(linked, ["rev-parse", "--absolute-git-dir"]);
             Assert.Equal(0, rawGitDir.ExitCode);
-            var gitDir = new Commands.QueryGitDir(linked).GetResult();
-            Assert.Equal(GitTestCommands.NormalizePath(rawGitDir.StdOut), GitTestCommands.NormalizePath(gitDir));
+            var gitDir = GitTestCommands.NormalizePath(new Commands.QueryGitDir(linked).GetResult());
+            Assert.Equal(GitTestCommands.NormalizePath(rawGitDir.StdOut), gitDir);
             Assert.True(Directory.Exists(gitDir));
             Assert.NotEqual(Path.Combine(repo.Path, ".git"), gitDir);
-            Assert.Equal(Path.Combine(repo.Path, ".git"), await new Commands.QueryGitCommonDir(linked).GetResultAsync());
+            Assert.Equal(Path.Combine(repo.Path, ".git"), GitTestCommands.NormalizePath(await new Commands.QueryGitCommonDir(linked).GetResultAsync()));
             var branch = (await new Commands.QueryBranches(repo.Path).GetResultAsync()).Single(b => b.Name == "worktree-branch");
             Assert.Equal(linked, GitTestCommands.NormalizePath(branch.WorktreePath));
             Assert.True(branch.HasWorktree);
