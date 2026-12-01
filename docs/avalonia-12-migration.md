@@ -57,12 +57,28 @@ git submodule update --init --recursive
 dotnet build SourceGit.slnx -c Debug
 dotnet build SourceGit.slnx -c Release
 dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
-dotnet publish src/SourceGit.csproj -c Release -r linux-x64
+dotnet publish src/SourceGit.csproj -c Release -r linux-x64 -p:TrimmerSingleWarn=false
 ```
 
 The test project intentionally remains outside the packaging solution. It loads the real application resources with the headless backend, Skia rendering, and HarfBuzz text shaping, while using isolated temporary preferences and cache directories. The suite targets migration-sensitive integration behavior rather than duplicating AvaloniaEdit's text-document unit tests.
 
 The CI test workflow runs the same suite on Linux, Windows, and macOS.
+
+## DataGrid and Native AOT
+
+Use `-p:TrimmerSingleWarn=false` when publishing to expose individual dependency diagnostics, as the [build workflow](../.github/workflows/build.yml) does. [IL3050](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/warnings/il3050) identifies calls that may require runtime code generation, which Native AOT does not support.
+
+For DataGrid 12.1.2, source commit `1e12211eb0c52a09e314ca57a344147c37d0a26c`, review these three sites when investigating IL3050 diagnostics:
+
+| Dependency code site | Relevant path |
+| --- | --- |
+| `DataGrid.GenerateColumn` creates a reflection-based `Binding` in [DataGridColumns.cs](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/blob/1e12211eb0c52a09e314ca57a344147c37d0a26c/src/Avalonia.Controls.DataGrid/DataGridColumns.cs) | Automatic column generation. |
+| `TypeHelper.GetPropertyOrIndexer` constructs `IList<T>` with `MakeGenericType` in [ReflectionHelper.cs](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/blob/1e12211eb0c52a09e314ca57a344147c37d0a26c/src/Avalonia.Controls.DataGrid/Utils/ReflectionHelper.cs) | A bracketed indexer falls back to a generic collection interface after no default indexer is found and an element type is available. |
+| The same helper constructs `IReadOnlyList<T>` with `MakeGenericType` | The same bracketed-indexer fallback. |
+
+[HistoriesCommitList](../src/Views/Histories.axaml.cs) disables automatic column generation, user sorting, editing, and DataGrid clipboard copying. Its [five template columns](../src/Views/Histories.axaml) use model-typed compiled templates without sort/indexer paths, and the application configures no DataGrid sort/group descriptors. Ordinary property segments and empty paths return before the helper's dynamic generic construction. Selection batching uses constant-name reflection on `NoSelectionChangeCount`; that operation is separate from the indexer and generic-construction paths above.
+
+This configuration appears to avoid the three runtime paths, based on **source-level inference**. Confirm the emitted warning set with a completed Native AOT publish and validate the resulting binary. Reassess this reasoning if auto-generated or bound columns, editing, grouping, or sort/indexer paths are introduced.
 
 ## Initial migration validation results
 

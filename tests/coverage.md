@@ -2,7 +2,7 @@
 
 ## Current scope
 
-The complete SourceGit application suite contains **551 cases across 273 test methods and 41 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It retains the original 12 Avalonia migration scenarios, the subsequent whole-app expansion, and the 16 recovered interaction/rendering cases. The later test-review fixes strengthen existing assertions and add 20 cases across 12 new methods. Merging current `develop` replaces four obsolete `Change.Set` cases with five Git path-parsing cases and adds eleven pinned-branch cases.
+The complete SourceGit application suite contains **551 cases across 273 test methods and 41 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It covers Avalonia migration behavior, application models and workflows, Git integration, and headless interactions and rendering. The behavior map below describes the assertions protected by each fixture.
 
 The AvaloniaEdit submodule has its own document, undo, anchors, editing, search, highlighting, TextMate, rendering, and collection tests. Those are separate from these application metrics. SourceGit's tests exercise its own use of the editor without duplicating that internal suite.
 
@@ -147,8 +147,10 @@ Raw Git seeds repository state and checks independent outcomes such as exact fil
 | `ChangeCollectionControlTests` | Real tree/grid/list mode selection, displayed items, collapsed-state refresh, empty input, and tree keyboard navigation. |
 | `CommitMessageControlTests` | Subject-length guide boundaries, trailer suggestions/replacement/caret and key behavior, nonfirst suggestion acceptance with Tab/Enter, and built-in commit editor save/cancel callbacks. |
 | `NavigationControlTests` | Go-to-line preview/clamping/invalid input, Enter/Escape/focus behavior, and split/combined diff mapping for present/omitted lines across context replacement. |
-| `InputInteractionTests` | Headless clipboard paste with whitespace normalization and Unicode, typed repository drag-over acceptance/rejection, multiselection Enter/Space/Ctrl+Space bubbling, and focused Save activation with Space. |
-| `ApplicationRenderingControlTests` | Light/dark Welcome rendering, localized resources and embedded font glyphs, confirmation labels/caption controls, real diff text/visual lines, and split-diff wheel/shared-offset synchronization. |
+| [InputInteractionTests](SourceGit.Tests/Controls/InputInteractionTests.cs) | Headless clipboard paste normalizes spaces/tabs and preserves Unicode; typed repository drag-over yields `Move` while identical ordinary text yields `None`; Enter/Space/Ctrl+Space preserve both selected items and bubble once; focused Save activation with Space saves the exact message once and closes the window. |
+| [ApplicationRenderingControlTests](SourceGit.Tests/Controls/ApplicationRenderingControlTests.cs) | Light/dark Welcome content/search brushes and localized placeholder; embedded Inter and JetBrains Mono NL fonts with usable glyphs; localized confirmation labels and one close-only caption control; exact combined/split diff documents and valid visual lines; combined wheel updates and split synchronization driven by either editor or the shared offset. |
+
+These rendering assertions are smoke checks, not pixel baselines. Clipboard and drag tests exercise managed Avalonia paths; native OS clipboard integration and external drag/drop remain platform checks. The repository/text drag-over cases do not cover Welcome's separate file-drop behavior.
 
 ### AI configuration and local tools
 
