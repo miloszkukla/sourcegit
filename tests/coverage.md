@@ -2,7 +2,7 @@
 
 ## Current scope
 
-The complete SourceGit application suite contains **519 cases across 257 test methods and 39 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It retains the original 12 Avalonia migration scenarios, the subsequent whole-app expansion, and the 16 recovered interaction/rendering cases. The framework migration preserves all method names, data rows, and scenario assertions.
+The complete SourceGit application suite contains **539 cases across 269 test methods and 39 fixtures**, running on xUnit v3 and Microsoft.Testing.Platform (MTP). It retains the original 12 Avalonia migration scenarios, the subsequent whole-app expansion, and the 16 recovered interaction/rendering cases. The later test-review fixes strengthen existing assertions and add 20 cases across 12 new methods.
 
 The AvaloniaEdit submodule has its own document, undo, anchors, editing, search, highlighting, TextMate, rendering, and collection tests. Those are separate from these application metrics. SourceGit's tests exercise its own use of the editor without duplicating that internal suite.
 
@@ -10,20 +10,20 @@ The work follows the downloaded `dotnet-test-migration`, `dotnet-test`, and `dot
 
 ## Test composition
 
-Each case has exactly one `Category` trait. Headless cases are counted separately even when they also use a local Git repository.
+Each case has exactly one `Category` trait. Headless cases are counted separately even when they also use a local Git repository. Shares are rounded independently.
 
 | Kind | Cases | Share of suite |
 | --- | ---: | ---: |
-| Unit/component | 351 | 67.6% |
-| Git integration | 98 | 18.9% |
-| Avalonia headless | 70 | 13.5% |
-| **Total** | **519** | **100.0%** |
+| Unit/component | 356 | 66.0% |
+| Git integration | 110 | 20.4% |
+| Avalonia headless | 73 | 13.5% |
+| **Total** | **539** | **100.0%** |
 
-Unit/component includes some isolated temporary-file checks. The eight Git fixtures contribute 95 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and five UI-dependent view-model cases.
+Unit/component includes some isolated temporary-file checks. The eight Git fixtures contribute 107 integration cases, and `ChatToolsTests` contributes three more. Headless coverage includes the original migration fixture, control fixtures, commit-graph tests, and five UI-dependent view-model cases.
 
 ## Microsoft coverage status
 
-The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. Its line and branch baseline is **pending a successful coverage run on a host that permits the required named pipes**. The fresh, unfiltered Release test run passed **519 / 519 cases**, with zero failures or skips, but this host could not start Microsoft coverage collection. The historical Coverlet measurements below are not Microsoft results.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. Its line and branch baseline is **pending a successful coverage run on a host that permits the required named pipes**. The latest unfiltered Release test run passed **539 / 539 cases**, with zero failures or skips, using direct xUnit/MTP execution without coverage. The collector validation below records the host's named-pipe restriction; no new Microsoft coverage metrics were collected for the review fixes. The historical Coverlet measurements below are not Microsoft results.
 
 ### Instrumentation scope
 
@@ -42,7 +42,7 @@ The test project's application reference retains `AvaloniaXamlIlCompactHelperNam
 
 The normal CI command is documented in [README.md](README.md). It uses the native .NET 10 MTP runner, `Microsoft.Testing.Extensions.TrxReport` 2.5.3, and `Microsoft.Testing.Extensions.CodeCoverage` 18.12.0. Each OS job is configured to write `TestResults/coverage.cobertura.xml`, a TRX report, a Markdown coverage summary, and rendered frames. The job summary derives the executed count and line/branch totals from the actual reports. Both CI and release packaging depend on the complete reusable test workflow succeeding.
 
-Local validation on **2026-12-01** used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3. No application code, test scenarios, or test data rows were changed for the collector switch.
+Collector-switch validation on **2026-12-01**, before the later review fixes, used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3. No application code, test scenarios, or test data rows were changed for that collector switch.
 
 | Check | Result |
 | --- | --- |
@@ -55,6 +55,14 @@ Local validation on **2026-12-01** used Debian 13, Linux x64; .NET SDK 10.0.404 
 | Standalone `dotnet-coverage` 18.12.0 | Also unable to open the required pipe; no Microsoft coverage report produced |
 
 The Windows/macOS matrix and hosted CI workflow were not run here. Successful Microsoft collection, compiled-XAML report serialization, and the resulting summary remain to be verified on a supported host. No coverage percentage or coverage threshold is inferred from the passing test count, and no empty-test exit code is ignored. NativeAOT publishing remains a separate validation task.
+
+## Review-fix validation
+
+The review fixes were validated on the same Linux/.NET environment on **2026-12-01**. The final non-incremental Release build completed with zero warnings and errors. The affected fixtures passed 160 cases before the additional binary-export regression; the final diff/patch fixture passed all 18 cases. The final unfiltered application run passed **539 cases, zero failed, zero skipped**. Both xUnit XML and TRX reports parsed successfully, and the TRX retained all four screenshot attachments. Report reconciliation confirmed 356 Unit, 110 Integration, and 73 Headless cases, with exactly one category per case.
+
+Before their production fixes, five new amend-mode cases failed exact parent-tree comparisons, the corrected root-parent metadata assertion exposed the new-mode/parent-mode mismatch, and both text and empty untracked-file exports failed their success assertions. A separate binary-export regression then demonstrated that an ordinary binary diff summary could not recreate the file. The passing suite now protects parent modes for deleted, renamed, and mode-only changes; multi-file untracked export; empty and binary additions; and failure after an earlier valid patch. Binary export checks apply the patch and compare the resulting bytes.
+
+The strengthened UI/model tests also check requested view types, automatic reparenting before a second move, nonfirst completion acceptance, omitted-line navigation, independent flags/sort preferences, frequency ordering, and existing-lane graph connectors. Git tests now distinguish no-force checkout refusal, divergent fast-forward-only refusal, and pop restoration of distinct staged and unstaged snapshots. Native platform behavior, NativeAOT publishing, and Microsoft coverage collection remain separate checks.
 
 ## Historical Coverlet baseline
 
@@ -89,11 +97,11 @@ Each fixture below has direct assertions on public behavior. Parameterized cases
 | `DiffOptionTests` | Staged/unstaged/amend/revision/root comparisons, SHA-1/SHA-256 empty-tree selection, renamed/deleted files, reversal, and file-history bases. |
 | `PatchGeneratorTests` | Complete patch text and raw bytes, file modes, missing final newlines, partial selections, side/reverse choices, multiple hunks, and coordinate adjustments for omitted changes. |
 | `TextInlineChangeTests` | Empty/equal, word/Unicode, and merge-gap partitions for inline change ranges. |
-| `CommitGraphTests` | Merge/head dot classification, row and parent-lane placement, current/selected ancestry highlighting, first-parent path and highlight rules. |
+| `CommitGraphTests` | Merge/head dot classification, row and parent-lane placement, existing-lane connector geometry/color/highlighting, current/selected ancestry highlighting, first-parent path and highlight rules. |
 | `InteractiveRebaseTests` | Every todo action code and order; last completed commit selection, abbreviated/SHA-256 hashes, exact messages, and no-op malformed/unmatched input. |
 | `BinaryFileTests` | Buffer refills in both directions, 8192-byte request limit, EOF/empty/missing reads, and disposal/file ownership. |
-| `RepositoryStateTests` | History filter modes and path boundaries, history arguments, recent-message order/capacity, public save/load, and custom-action ordering. |
-| `StatisticsTests` | Fixed-date author/day aggregation, labels, empty samples, display-scale boundaries, and calendar transitions. |
+| `RepositoryStateTests` | History filter modes and path boundaries, independent history flags and arguments, recent-message order/capacity, public save/load, and custom-action ordering. |
+| `StatisticsTests` | Fixed-date author/day aggregation and frequency ordering, labels, empty samples, display-scale boundaries, and calendar transitions. |
 | `ConverterTests` | Public date serialization, file-size/SHA/title/badge formatting, and escaping boundaries. |
 
 ### Git integration in disposable repositories
@@ -102,11 +110,11 @@ Each fixture below has direct assertions on public behavior. Parameterized cases
 | --- | --- |
 | `GitCommandTests` | Command success/failure, logs and notifications, start failures, unborn/nonrepository queries, repository path resolution, bare repositories, and configuration values. |
 | `GitWorkingTreeTests` | Exact index/worktree state tuples, pathspec staging/reset, selected/all discard categories, move/remove, force-overwrite, and assume-unchanged state. |
-| `GitCommitAndRefsTests` | Commit messages/signoff, amend and author selection, empty commits, amend index bases, branch lifecycle, force deletion, detached HEAD, and annotated/lightweight tags. |
+| `GitCommitAndRefsTests` | Commit messages/signoff, amend and author selection, empty commits, amend parent index/modes including executables and symlinks, branch lifecycle, force deletion, dirty checkout refusal/override, detached HEAD, and annotated/lightweight tags. |
 | `GitHistoryTests` | Commit order/parents/authors/decorators, timestamp boundaries, search modes, unmerged branches, renamed-file history, revision/blob lookups, exact stored bytes, and blame groups. |
-| `GitStashTests` | Push/apply with index options, untracked and staged-only choices, selected paths, keep-index, pop/drop/clear, branch restoration, and no-change behavior. |
-| `GitDiffAndPatchTests` | Text bytes and line numbers, whitespace/CR flags, missing final newline, binary/LFS-pointer/gitlink results, new/deleted/untracked files, tracked/revision patch application, and patch failures. |
-| `GitConflictAndHistoryEditingTests` | Conflict classification, ours/theirs before staging, binary conflicts, fast-forward and no-commit merge, cherry-pick/revert, ancestry/patch equivalence, auto-stash rebase, and interactive-rebase messages. |
+| `GitStashTests` | Push/apply with index options, untracked and staged-only choices, selected paths, keep-index, pop restoration of distinct index/worktree snapshots, drop/clear, branch restoration, and no-change behavior. |
+| `GitDiffAndPatchTests` | Text bytes and line numbers, whitespace/CR flags, missing final newline, binary/LFS-pointer/gitlink results, new/deleted/untracked files, tracked/revision/mixed untracked patch application, empty/binary additions, and failures after earlier patch output. |
+| `GitConflictAndHistoryEditingTests` | Conflict classification, ours/theirs before staging, binary conflicts, fast-forward success/divergent refusal and no-commit merge, cherry-pick/revert, ancestry/patch equivalence, auto-stash rebase, and interactive-rebase messages. |
 | `GitRemotesAndWorktreesTests` | Local remote metadata, fetch/push tracking and tags, stale force-with-lease rejection, merge/rebase pull, clone into a spaced path, and worktree add/lock/remove/bare/detached behavior. |
 
 Raw Git seeds repository state and checks independent outcomes such as exact file/index contents, commit identities, reference targets, and clean/dirty status. Remotes use only local file transport. These fixtures do not test hosted-service authentication or network failure behavior.
@@ -115,14 +123,14 @@ Raw Git seeds repository state and checks independent outcomes such as exact fil
 
 | Fixture | Behavior protected |
 | --- | --- |
-| `TreeStateTests` | Independent change/branch/tag/submodule tree implementations, folders, filtering, sorting, expansion, and selection invariants. |
+| `TreeStateTests` | Independent change/branch/tag/submodule tree implementations, folders, filtering, separate local/remote sort preferences, expansion, and selection invariants. |
 | `DiffNavigationTests` | Split-side padding, selection-to-combined coordinates, hunk boundaries, context identity, block/caret navigation, and navigation after applying a chunk. |
-| `RepositoryOrganizationTests` | Repository normalization/reuse/move, group sorting/removal, workspace activation/reordering/deletion, and welcome-page filtering/expansion. |
+| `RepositoryOrganizationTests` | Repository normalization/reuse/automatic move and idempotence, group sorting/removal, workspace activation/reordering/deletion, and welcome-page filtering/expansion. |
 | `WorkflowTests` | Conventional commit validation/composition/prefill, remote form validation and conditional SSH keys, push-URL validation, custom-action filtering/sorting, and launcher-page dirty/popup state. |
 | `MergeConflictEditorTests` | Standard conflict parsing, four resolution orders, undo, invalid/repeated operations, unresolved-save refusal, and binary/missing files. The diff3 limitation below is separate. |
 | `ChangeCollectionControlTests` | Real tree/grid/list mode selection, displayed items, collapsed-state refresh, empty input, and tree keyboard navigation. |
-| `CommitMessageControlTests` | Subject-length guide boundaries, trailer suggestions/replacement/caret and key behavior, and built-in commit editor save/cancel callbacks. |
-| `NavigationControlTests` | Go-to-line preview/clamping/invalid input, Enter/Escape/focus behavior, and split/combined diff line mapping across context replacement. |
+| `CommitMessageControlTests` | Subject-length guide boundaries, trailer suggestions/replacement/caret and key behavior, nonfirst suggestion acceptance with Tab/Enter, and built-in commit editor save/cancel callbacks. |
+| `NavigationControlTests` | Go-to-line preview/clamping/invalid input, Enter/Escape/focus behavior, and split/combined diff mapping for present/omitted lines across context replacement. |
 | `InputInteractionTests` | Headless clipboard paste with whitespace normalization and Unicode, typed repository drag-over acceptance/rejection, multiselection Enter/Space/Ctrl+Space bubbling, and focused Save activation with Space. |
 | `ApplicationRenderingControlTests` | Light/dark Welcome rendering, localized resources and embedded font glyphs, confirmation labels/caption controls, real diff text/visual lines, and split-diff wheel/shared-offset synchronization. |
 
@@ -164,7 +172,6 @@ The test-generation scope leaves production fixes separate. No passing test enco
 - Native window decorations, system clipboard, IME, drag/drop, OS dialogs, credential/keychain integration, and external editors/tools need platform-level validation.
 - AI response streaming, remote authentication/network errors, LFS transport, and update services need controlled service seams or dedicated integration environments. Current AI tests never send an API request.
 - Full launcher startup, repository watcher/timer lifecycles, background refresh races, and successful merge-editor save/stage callbacks need a managed application-lifetime fixture. The command layer and direct view-model behavior are covered independently.
-- The tests cover tracked/revision patch export and untracked diff parsing. Untracked-file patch export is not included in the passing regression coverage.
 - Headless execution and managed test builds do not validate NativeAOT publishing. A Linux run also does not establish that Windows/macOS CI has passed.
 
 See [README.md](README.md) for run commands, isolation, retained migration coverage, and CI artifacts.

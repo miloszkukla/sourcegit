@@ -85,7 +85,7 @@ namespace SourceGit.Tests
             Assert.Equal("root.txt", changes[0].Path);
             Assert.Equal(Models.ChangeState.Added, changes[0].Index);
             Assert.Equal("4b825dc642cb6eb9a060e54bf8d69288fbee4904", changes[0].DataForAmend.ParentSHA);
-            Assert.Equal("100644", changes[0].DataForAmend.FileMode);
+            Assert.Equal("000000", changes[0].DataForAmend.FileMode);
             Assert.Equal(new string('0', 40), changes[0].DataForAmend.ObjectHash);
         }
 
@@ -123,6 +123,76 @@ namespace SourceGit.Tests
             Assert.Equal("parent renamed\n", repo.ReadFile("new name.txt"));
             Assert.False(File.Exists(Path.Combine(repo.Path, "old name.txt")));
             Assert.False(File.Exists(Path.Combine(repo.Path, "deleted.txt")));
+        }
+
+        [Theory]
+        [InlineData("100755", false, TestDisplayName = "AmendUnstage_DeletedExecutable_RestoresParentMode", Label = "")]
+        [InlineData("100755", true, TestDisplayName = "AmendUnstage_RenamedExecutable_RestoresParentMode", Label = "")]
+        [InlineData("120000", false, TestDisplayName = "AmendUnstage_DeletedSymlink_RestoresParentMode", Label = "")]
+        [InlineData("120000", true, TestDisplayName = "AmendUnstage_RenamedSymlink_RestoresParentMode", Label = "")]
+        public async Task UpdateIndexInfo_DeletedAndRenamedModes_RestoreParentIndexWithoutChangingWorktree(string mode, bool renamed)
+        {
+            using var repo = new GitRepository();
+            const string originalPath = "original entry";
+            const string renamedPath = "renamed entry";
+            const string content = "target.txt";
+            repo.WriteFile(originalPath, content);
+            repo.WriteFile("untouched.txt", "preserved worktree\n");
+            await repo.GitAsync("add", "--", "untouched.txt");
+            var blob = (await repo.GitAsync("hash-object", "-w", "--", originalPath)).Trim();
+            // Index plumbing keeps executable and symlink modes portable without OS symlink privileges.
+            await repo.GitAsync("update-index", "--add", "--cacheinfo", $"{mode},{blob},{originalPath}");
+            await repo.GitAsync("commit", "--quiet", "-m", "Parent mode");
+            var parent = await repo.HeadAsync();
+
+            await repo.GitAsync("update-index", "--force-remove", "--", originalPath);
+            File.Delete(Path.Combine(repo.Path, originalPath));
+            if (renamed)
+            {
+                repo.WriteFile(renamedPath, content);
+                await repo.GitAsync("update-index", "--add", "--cacheinfo", $"{mode},{blob},{renamedPath}");
+            }
+            // Commit the prepared index directly; add --all would replace the synthetic symlink mode.
+            await repo.GitAsync("commit", "--quiet", "-m", renamed ? "Rename entry" : "Delete entry");
+            var child = await repo.HeadAsync();
+            var changes = new Commands.QueryStagedChangesWithAmend(repo.Path).GetResult();
+            var change = Assert.Single(changes);
+            Assert.Equal(renamed ? Models.ChangeState.Renamed : Models.ChangeState.Deleted, change.Index);
+            Assert.Equal(renamed ? renamedPath : originalPath, change.Path);
+
+            Assert.True(await new Commands.UpdateIndexInfo(repo.Path, changes).ExecAsync());
+
+            Assert.Equal(await repo.RevParseAsync($"{parent}^{{tree}}"), (await repo.GitAsync("write-tree")).Trim());
+            Assert.Equal($"{mode} {blob} 0\t{originalPath}", (await repo.GitAsync("ls-files", "--stage", "--", originalPath)).Trim());
+            Assert.Equal(child, await repo.HeadAsync());
+            Assert.False(File.Exists(Path.Combine(repo.Path, originalPath)));
+            Assert.Equal("preserved worktree\n", repo.ReadFile("untouched.txt"));
+            if (renamed)
+                Assert.Equal(content, repo.ReadFile(renamedPath));
+            else
+                Assert.False(File.Exists(Path.Combine(repo.Path, renamedPath)));
+        }
+
+        [Fact]
+        public async Task UpdateIndexInfo_ModeOnlyAmend_RestoresParentModeWithoutChangingWorktree()
+        {
+            using var repo = new GitRepository();
+            repo.WriteFile("script.sh", "echo preserved\n");
+            await repo.GitAsync("add", "--", "script.sh");
+            await repo.GitAsync("update-index", "--chmod=+x", "--", "script.sh");
+            await repo.GitAsync("commit", "--quiet", "-m", "Executable parent");
+            var parent = await repo.HeadAsync();
+            await repo.GitAsync("update-index", "--chmod=-x", "--", "script.sh");
+            await repo.GitAsync("commit", "--quiet", "-m", "Remove executable mode");
+            var child = await repo.HeadAsync();
+            var changes = new Commands.QueryStagedChangesWithAmend(repo.Path).GetResult();
+            Assert.Equal(Models.ChangeState.Modified, Assert.Single(changes).Index);
+
+            Assert.True(await new Commands.UpdateIndexInfo(repo.Path, changes).ExecAsync());
+
+            Assert.Equal(await repo.RevParseAsync($"{parent}^{{tree}}"), (await repo.GitAsync("write-tree")).Trim());
+            Assert.Equal(child, await repo.HeadAsync());
+            Assert.Equal("echo preserved\n", repo.ReadFile("script.sh"));
         }
 
         [Fact]
@@ -197,6 +267,44 @@ namespace SourceGit.Tests
             Assert.True(current.IsDetachedHead);
             Assert.Equal(first, current.Head);
             Assert.Equal("first version\n", repo.ReadFile("file.txt"));
+        }
+
+        [Theory]
+        [InlineData(false, TestDisplayName = "Checkout_Branch_DirtyCollisionRequiresForce", Label = "")]
+        [InlineData(true, TestDisplayName = "Checkout_Detached_DirtyCollisionRequiresForce", Label = "")]
+        public async Task Checkout_DirtyFile_RequiresForceToOverwrite(bool detached)
+        {
+            using var repo = new GitRepository();
+            repo.WriteFile("file.txt", "older committed bytes\n");
+            var older = await repo.CommitAsync("Older version");
+            await repo.GitAsync("branch", "older", older);
+            repo.WriteFile("file.txt", "newer committed bytes\n");
+            var current = await repo.CommitAsync("Newer version");
+            repo.WriteFile("file.txt", "staged local bytes\n");
+            await repo.GitAsync("add", "--", "file.txt");
+            repo.WriteFile("file.txt", "unstaged local bytes\n");
+            var index = (await repo.GitAsync("write-tree")).Trim();
+            var checkout = new Commands.Checkout(repo.Path).ForTest();
+
+            Assert.False(detached
+                ? await checkout.CommitAsync(older, false)
+                : await checkout.BranchAsync("older", false));
+
+            Assert.Equal(current, await repo.HeadAsync());
+            Assert.Equal("main", await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
+            Assert.Equal(index, (await repo.GitAsync("write-tree")).Trim());
+            Assert.Equal("staged local bytes\n", await repo.GitAsync("show", ":file.txt"));
+            Assert.Equal("unstaged local bytes\n", repo.ReadFile("file.txt"));
+
+            Assert.True(detached
+                ? await checkout.CommitAsync(older, true)
+                : await checkout.BranchAsync("older", true));
+
+            Assert.Equal(older, await repo.HeadAsync());
+            Assert.Equal(detached ? string.Empty : "older", await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
+            Assert.Equal("older committed bytes\n", await repo.GitAsync("show", ":file.txt"));
+            Assert.Equal("older committed bytes\n", repo.ReadFile("file.txt"));
+            Assert.Empty(await repo.GitAsync("status", "--porcelain"));
         }
 
         [Fact]

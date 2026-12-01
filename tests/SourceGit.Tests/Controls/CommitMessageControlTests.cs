@@ -79,6 +79,37 @@ namespace SourceGit.Tests
             }
         }
 
+        [AvaloniaTheory]
+        [InlineData(Key.Tab, TestDisplayName = "CommitMessage_TrailerCompletionAcceptsHighlightedSuggestion_Tab", Label = "")]
+        [InlineData(Key.Enter, TestDisplayName = "CommitMessage_TrailerCompletionAcceptsHighlightedSuggestion_Enter", Label = "")]
+        public void CommitMessage_TrailerCompletionAcceptsHighlightedSuggestion(Key acceptKey)
+        {
+            var editor = new Views.CommitMessageTextBox();
+            var window = ControlTestHost.Create(editor);
+            try
+            {
+                ControlTestHost.Show(window);
+                Assert.True(editor.Focus());
+                editor.Text = "Subject\n\n";
+                editor.CaretIndex = editor.Text.Length;
+                window.KeyTextInput("Re");
+                ControlTestHost.Layout(window);
+                Assert.Equal(new[] { "Reference-to: ", "Refs: ", "Reviewed-by: " }, editor.Suggestions.Select(x => x.Text));
+                ControlTestHost.Press(window, Key.Down);
+                Assert.Equal(1, editor.SelectedSuggestionIndex);
+
+                ControlTestHost.Press(window, acceptKey);
+
+                Assert.Equal("Subject\n\nRefs: ", editor.Text);
+                Assert.Equal(15, editor.CaretIndex);
+                Assert.Null(editor.Suggestions);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
         [AvaloniaFact]
         public void CommitMessage_TrailerKeysWrapAndEscapeClearsWithoutChangingText()
         {

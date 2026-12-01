@@ -134,6 +134,14 @@ namespace SourceGit.Tests
                 ControlTestHost.Layout(window);
                 var bar = view.FindControl<Views.GotoLineBar>("GotoLineBar")!;
                 Assert.True(bar.IsVisible);
+                var input = bar.FindControl<TextBox>("TxtLine")!;
+                // Line 19 is outside the visible hunk; the next available new line is 20.
+                window.KeyTextInput("19");
+                ControlTestHost.Layout(window);
+                Assert.Equal(2, newSide.TextArea.Caret.Line);
+                Assert.Equal(2, oldSide.TextArea.Caret.Line);
+
+                input.SelectAll();
                 window.KeyTextInput("22");
                 ControlTestHost.Layout(window);
 
@@ -146,9 +154,14 @@ namespace SourceGit.Tests
                 Assert.False(bar.IsVisible);
                 view.ShowGotoLine();
                 ControlTestHost.Layout(window);
-                window.KeyTextInput("22");
+                window.KeyTextInput("19");
                 ControlTestHost.Layout(window);
                 var combined = view.GetVisualDescendants().OfType<Views.CombinedTextDiffPresenter>().Single();
+                Assert.Equal(2, combined.TextArea.Caret.Line);
+
+                input.SelectAll();
+                window.KeyTextInput("22");
+                ControlTestHost.Layout(window);
                 Assert.True(combined.TextArea.Caret.Line == 5, "Combined mode includes the deleted row before new line 22.");
                 ControlTestHost.Press(window, Key.Escape);
                 Assert.False(bar.IsVisible);

@@ -59,14 +59,14 @@ dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --filter-tr
 
 ## Suite composition
 
-The 519 expanded cases are classified once each through `Category` traits:
+The 539 expanded cases are classified once each through `Category` traits (shares are rounded independently):
 
 | Kind | Cases | Share |
 | --- | ---: | ---: |
-| Unit/component | 351 | 67.6% |
-| Git integration | 98 | 18.9% |
-| Avalonia headless | 70 | 13.5% |
-| **Total** | **519** | **100.0%** |
+| Unit/component | 356 | 66.0% |
+| Git integration | 110 | 20.4% |
+| Avalonia headless | 73 | 13.5% |
+| **Total** | **539** | **100.0%** |
 
 Unit/component tests include pure calculations and isolated temporary-file component checks. Git integration tests invoke SourceGit's command classes against disposable local repositories. Headless tests load the real application resources, compiled XAML, fonts, and Skia renderer; some also use local Git, but are counted in Headless to avoid overlap.
 

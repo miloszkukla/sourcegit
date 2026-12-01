@@ -32,11 +32,11 @@ namespace SourceGit.Tests
                 {
                     view.ViewMode = mode;
                     ControlTestHost.Layout(window);
-                    var selected = view.Content switch
+                    var selected = mode switch
                     {
-                        ViewModels.ChangeCollectionAsTree tree => tree.SelectedRows.Select(x => x.Change),
-                        ViewModels.ChangeCollectionAsGrid grid => grid.SelectedChanges,
-                        ViewModels.ChangeCollectionAsList list => list.SelectedChanges,
+                        Models.ChangeViewMode.Tree => Assert.IsType<ViewModels.ChangeCollectionAsTree>(view.Content).SelectedRows.Select(x => x.Change),
+                        Models.ChangeViewMode.Grid => Assert.IsType<ViewModels.ChangeCollectionAsGrid>(view.Content).SelectedChanges,
+                        Models.ChangeViewMode.List => Assert.IsType<ViewModels.ChangeCollectionAsList>(view.Content).SelectedChanges,
                         _ => throw new Xunit.Sdk.XunitException("Expected a change collection for the selected mode."),
                     };
                     Assert.True(selected.OrderBy(change => change.Path, StringComparer.Ordinal)

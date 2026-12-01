@@ -29,6 +29,9 @@ namespace SourceGit.Tests
             Assert.Empty(second.SubNodes);
 
             Assert.Same(node, preferences.FindOrAddNodeByRepositoryPath("C:/code/repo", second, true, false));
+            Assert.Empty(first.SubNodes);
+            Assert.Equal(new[] { node }, second.SubNodes);
+
             preferences.MoveNode(node, second, false);
             Assert.Empty(first.SubNodes);
             Assert.Equal(new[] { node }, second.SubNodes);

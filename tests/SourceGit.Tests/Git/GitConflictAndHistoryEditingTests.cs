@@ -83,6 +83,29 @@ namespace SourceGit.Tests
             Assert.Equal("topic content\n", repo.ReadFile("topic.txt"));
         }
 
+        [Fact]
+        public async Task Merge_FastForwardOnly_DivergedBranchesAreRejectedWithoutChanges()
+        {
+            using var repo = new GitRepository();
+            var root = await repo.CommitAsync("Root");
+            repo.WriteFile("main.txt", "main content\n");
+            var main = await repo.CommitAsync("Main work");
+            await repo.GitAsync("checkout", "-b", "topic", root);
+            repo.WriteFile("topic.txt", "topic content\n");
+            await repo.CommitAsync("Topic work");
+            await repo.GitAsync("checkout", "main");
+
+            Assert.False(await new Commands.Merge(repo.Path, "topic", "--ff-only", false).ForTest().ExecAsync());
+
+            Assert.Equal(main, await repo.HeadAsync());
+            Assert.Equal("main", await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
+            Assert.Equal(await repo.RevParseAsync($"{main}^{{tree}}"), (await repo.GitAsync("write-tree")).Trim());
+            Assert.Equal("main content\n", repo.ReadFile("main.txt"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "topic.txt")));
+            Assert.NotEqual(0, (await repo.RunAsync("rev-parse", "--verify", "MERGE_HEAD")).ExitCode);
+            Assert.Empty(await repo.GitAsync("status", "--porcelain"));
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]

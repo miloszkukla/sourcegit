@@ -16,9 +16,10 @@ namespace SourceGit.Tests
             var bob = new User("Bob±bob@example.org");
             var report = new StatisticsReport(StatisticsMode.ThisWeek, start);
 
+            // Introduce the less frequent author first so Complete must reorder authors.
+            report.AddCommit(start.AddHours(11), bob);
             report.AddCommit(start.AddHours(9), alice);
             report.AddCommit(start.AddHours(10), alice);
-            report.AddCommit(start.AddHours(11), bob);
             report.AddCommit(start.AddDays(1).AddHours(9), alice);
             report.Complete();
             var samples = report.GetSamples(new StatisticsAuthor(alice, 3));

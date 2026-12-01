@@ -148,6 +148,8 @@ namespace SourceGit.Tests
             var command = new Commands.Stash(repo.Path).ForTest();
             repo.WriteFile("file.txt", "first stash\n");
             Assert.True(await command.PushAsync("first"));
+            repo.WriteFile("file.txt", "second staged snapshot\n");
+            await repo.GitAsync("add", "--", "file.txt");
             repo.WriteFile("file.txt", "second stash\n");
             Assert.True(await command.PushAsync("second"));
 
@@ -158,6 +160,7 @@ namespace SourceGit.Tests
             Assert.Equal(new[] { beforeDrop[0].SHA }, (await new Commands.QueryStashes(repo.Path).GetResultAsync()).Select(s => s.SHA));
             Assert.True(await command.PopAsync("stash@{0}"));
             Assert.Equal("second stash\n", repo.ReadFile("file.txt"));
+            Assert.Equal("second staged snapshot\n", await repo.GitAsync("show", ":file.txt"));
             Assert.Empty(await new Commands.QueryStashes(repo.Path).GetResultAsync());
 
             await repo.GitAsync("reset", "--hard", "HEAD");

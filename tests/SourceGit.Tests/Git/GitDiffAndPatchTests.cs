@@ -193,6 +193,114 @@ namespace SourceGit.Tests
         }
 
         [Fact]
+        public async Task SaveChangesAsPatch_UntrackedThenTrackedChanges_ExportsBothWithoutChangingRepository()
+        {
+            using var repo = new GitRepository();
+            repo.WriteFile("tracked.txt", "tracked base\n");
+            repo.WriteFile("unrelated.txt", "unrelated base\n");
+            var head = await repo.CommitAsync("Patch base");
+            var index = await repo.GitAsync("write-tree");
+            repo.WriteFile("new café.txt", "new content\n");
+            repo.WriteFile("tracked.txt", "tracked edit\n");
+            repo.WriteFile("unrelated.txt", "unrelated edit\n");
+            var changes = new List<Models.Change>
+            {
+                new() { Path = "new café.txt", WorkTree = Models.ChangeState.Untracked },
+                new() { Path = "tracked.txt", WorkTree = Models.ChangeState.Modified },
+            };
+            var patch = repo.SiblingPath("mixed changes.diff");
+
+            Assert.True(await Commands.SaveChangesAsPatch.ProcessLocalChangesAsync(repo.Path, changes, true, patch));
+
+            Assert.Equal(head, await repo.HeadAsync());
+            Assert.Equal(index, await repo.GitAsync("write-tree"));
+            Assert.Equal("new content\n", repo.ReadFile("new café.txt"));
+            Assert.Equal("tracked edit\n", repo.ReadFile("tracked.txt"));
+            Assert.Equal("unrelated edit\n", repo.ReadFile("unrelated.txt"));
+            await repo.GitAsync("reset", "--hard", "HEAD");
+            File.Delete(Path.Combine(repo.Path, "new café.txt"));
+
+            Assert.True(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
+            Assert.Equal("new content\n", repo.ReadFile("new café.txt"));
+            Assert.Equal("tracked edit\n", repo.ReadFile("tracked.txt"));
+            Assert.Equal("unrelated base\n", repo.ReadFile("unrelated.txt"));
+            Assert.Equal(index, await repo.GitAsync("write-tree"));
+            Assert.Equal(head, await repo.HeadAsync());
+        }
+
+        [Fact]
+        public async Task SaveChangesAsPatch_EmptyUntrackedFile_RecreatesEmptyFile()
+        {
+            using var repo = new GitRepository();
+            var head = await repo.CommitAsync("Patch base");
+            repo.WriteFile("empty.txt", string.Empty);
+            var change = new Models.Change { Path = "empty.txt", WorkTree = Models.ChangeState.Untracked };
+            var patch = repo.SiblingPath("empty file.diff");
+
+            Assert.True(await Commands.SaveChangesAsPatch.ProcessLocalChangesAsync(repo.Path, [change], true, patch));
+            File.Delete(Path.Combine(repo.Path, "empty.txt"));
+            Assert.True(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
+
+            Assert.True(File.Exists(Path.Combine(repo.Path, "empty.txt")));
+            Assert.Empty(repo.ReadFile("empty.txt"));
+            Assert.Equal(head, await repo.HeadAsync());
+            Assert.Empty(await repo.GitAsync("diff", "--cached"));
+        }
+
+        [Fact]
+        public async Task SaveChangesAsPatch_UntrackedBinaryFile_RecreatesExactBytes()
+        {
+            using var repo = new GitRepository();
+            var head = await repo.CommitAsync("Binary patch base");
+            byte[] content = [0, 1, 2, 255, 0, 128, 42, 10];
+            repo.WriteBytes("new.bin", content);
+            var change = new Models.Change { Path = "new.bin", WorkTree = Models.ChangeState.Untracked };
+            var patch = repo.SiblingPath("binary file.diff");
+
+            Assert.True(await Commands.SaveChangesAsPatch.ProcessLocalChangesAsync(repo.Path, [change], true, patch));
+            File.Delete(Path.Combine(repo.Path, "new.bin"));
+            Assert.True(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
+
+            Assert.Equal(content, await File.ReadAllBytesAsync(Path.Combine(repo.Path, "new.bin"), TestContext.Current.CancellationToken));
+            Assert.Equal(head, await repo.HeadAsync());
+            Assert.Empty(await repo.GitAsync("diff", "--cached"));
+        }
+
+        [Fact]
+        public async Task SaveChangesAsPatch_MissingUntrackedFile_StopsAfterEarlierPatch()
+        {
+            using var repo = new GitRepository();
+            repo.WriteFile("earlier.txt", "earlier base\n");
+            repo.WriteFile("later.txt", "later base\n");
+            var head = await repo.CommitAsync("Patch base");
+            var index = await repo.GitAsync("write-tree");
+            repo.WriteFile("earlier.txt", "earlier edit\n");
+            repo.WriteFile("later.txt", "later edit\n");
+            var changes = new List<Models.Change>
+            {
+                new() { Path = "earlier.txt", WorkTree = Models.ChangeState.Modified },
+                new() { Path = "missing.txt", WorkTree = Models.ChangeState.Untracked },
+                new() { Path = "later.txt", WorkTree = Models.ChangeState.Modified },
+            };
+            var patch = repo.SiblingPath("missing file.diff");
+
+            Assert.False(await Commands.SaveChangesAsPatch.ProcessLocalChangesAsync(repo.Path, changes, true, patch));
+
+            Assert.Equal("earlier edit\n", repo.ReadFile("earlier.txt"));
+            Assert.Equal("later edit\n", repo.ReadFile("later.txt"));
+            Assert.Equal(index, await repo.GitAsync("write-tree"));
+            Assert.Equal(head, await repo.HeadAsync());
+            await repo.GitAsync("reset", "--hard", "HEAD");
+            Assert.True(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
+
+            Assert.Equal("earlier edit\n", repo.ReadFile("earlier.txt"));
+            Assert.Equal("later base\n", repo.ReadFile("later.txt"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "missing.txt")));
+            Assert.Equal(index, await repo.GitAsync("write-tree"));
+            Assert.Equal(head, await repo.HeadAsync());
+        }
+
+        [Fact]
         public async Task SaveChangesAsPatch_RevisionComparison_RecreatesTargetBytes()
         {
             using var repo = new GitRepository();

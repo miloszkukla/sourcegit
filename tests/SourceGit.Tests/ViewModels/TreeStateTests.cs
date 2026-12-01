@@ -126,6 +126,26 @@ namespace SourceGit.Tests
             Assert.Equal(new[] { "topic2", "topic10" }, tie.Locals.Select(x => x.Name));
         }
 
+        [Theory]
+        [InlineData(Models.BranchSortMode.Name, Models.BranchSortMode.CommitterDate,
+            new[] { "release2", "release10" }, new[] { "z", "a" },
+            TestDisplayName = "BranchTree_BuildSortsLocalAndRemoteBranchesIndependently_LocalNameRemoteDate", Label = "")]
+        [InlineData(Models.BranchSortMode.CommitterDate, Models.BranchSortMode.Name,
+            new[] { "release10", "release2" }, new[] { "a", "z" },
+            TestDisplayName = "BranchTree_BuildSortsLocalAndRemoteBranchesIndependently_LocalDateRemoteName", Label = "")]
+        public void BranchTree_BuildSortsLocalAndRemoteBranchesIndependently(Models.BranchSortMode localMode, Models.BranchSortMode remoteMode, string[] expectedLocals, string[] expectedRemotes)
+        {
+            var builder = new ViewModels.BranchTreeNode.Builder(localMode, remoteMode);
+
+            builder.Run([Branch("release10", 2), Branch("release2", 1), Branch("a", 1, "origin"), Branch("z", 2, "origin")],
+                [new Models.Remote { Name = "origin" }], false);
+
+            var remote = Assert.Single(builder.Remotes);
+            Assert.Multiple(
+                () => Assert.Equal(expectedLocals, builder.Locals.Select(x => x.Name)),
+                () => Assert.Equal(expectedRemotes, remote.Children.Select(x => x.Name)));
+        }
+
         [Fact]
         public void BranchTree_BuildAttachesOnlyConfiguredRemoteBranches()
         {

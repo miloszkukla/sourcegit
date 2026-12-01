@@ -85,6 +85,29 @@ namespace SourceGit.Tests
                 () => Assert.Equal(firstParent.Dots[1].Center, firstParent.Paths[0].Points.Last()));
         }
 
+        [AvaloniaFact]
+        public void Generate_SecondaryParentInExistingLane_EmitsConnectorUnlessFirstParentOnly()
+        {
+            List<Commit> CreateHistory() =>
+            [
+                new() { SHA = "top", Parents = ["merge", "side"] },
+                new() { SHA = "merge", Parents = ["root", "side"] },
+                new() { SHA = "side", Parents = ["root"] },
+                new() { SHA = "root" },
+            ];
+            var allParents = CommitGraph.Generate(CreateHistory(), false, CommitGraphHighlighting.All, []);
+            var firstParent = CommitGraph.Generate(CreateHistory(), true, CommitGraphHighlighting.All, []);
+
+            var link = Assert.Single(allParents.Links);
+            Assert.Multiple(
+                () => Assert.Equal(new Avalonia.Point(10, 1.5), link.Start),
+                () => Assert.Equal(new Avalonia.Point(22, 1.5), link.Control),
+                () => Assert.Equal(new Avalonia.Point(22, 2), link.End),
+                () => Assert.Equal(allParents.Dots[2].Color, link.Color),
+                () => Assert.True(link.IsHighlighted),
+                () => Assert.Empty(firstParent.Links));
+        }
+
         private static List<Commit> MergeHistory() =>
         [
             new() { SHA = "merge", Parents = ["left", "right"] },
