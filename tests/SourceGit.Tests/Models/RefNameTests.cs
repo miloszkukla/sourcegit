@@ -1,50 +1,46 @@
-using NUnit.Framework;
+using Xunit;
 
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
+    [Trait("Category", "Unit")]
     public class RefNameTests
     {
-        [TestCase("main")]
-        [TestCase("feature/topic")]
-        [TestCase("release/v1.2")]
-        [TestCase("topic@user")]
-        [TestCase("head")]
-        [TestCase("feature/naïve")]
-        [TestCase("topic.locked")]
-        [TestCase("topic/child.LOCK")]
+        [Theory]
+        [InlineData("main")]
+        [InlineData("feature/topic")]
+        [InlineData("release/v1.2")]
+        [InlineData("topic@user")]
+        [InlineData("head")]
+        [InlineData("feature/naïve")]
+        [InlineData("topic.locked")]
+        [InlineData("topic/child.LOCK")]
         public void IsValidBranchAndTagName_ValidNames_AcceptsGitReferencePartitions(string name)
         {
-            Assert.Multiple(() =>
-            {
-                Assert.That(RefName.IsValidBranchName(name), Is.True);
-                Assert.That(RefName.IsValidTagName(name), Is.True);
-            });
+            Assert.Multiple(
+                () => Assert.True(RefName.IsValidBranchName(name)),
+                () => Assert.True(RefName.IsValidTagName(name)));
         }
 
-        [TestCaseSource(nameof(InvalidNames))]
+        [Theory]
+        [MemberData(nameof(InvalidNames))]
         public void IsValidBranchAndTagName_InvalidNames_RejectsEachGitRule(string? name)
         {
-            Assert.Multiple(() =>
-            {
-                Assert.That(RefName.IsValidBranchName(name!), Is.False);
-                Assert.That(RefName.IsValidTagName(name!), Is.False);
-            });
+            Assert.Multiple(
+                () => Assert.False(RefName.IsValidBranchName(name!)),
+                () => Assert.False(RefName.IsValidTagName(name!)));
         }
 
-        [Test]
+        [Fact]
         public void IsValidBranchName_Head_IsReservedOnlyForBranches()
         {
-            Assert.Multiple(() =>
-            {
-                Assert.That(RefName.IsValidBranchName("HEAD"), Is.False);
-                Assert.That(RefName.IsValidTagName("HEAD"), Is.True);
-            });
+            Assert.Multiple(
+                () => Assert.False(RefName.IsValidBranchName("HEAD")),
+                () => Assert.True(RefName.IsValidTagName("HEAD")));
         }
 
-        private static IEnumerable<TestCaseData> InvalidNames()
+        public static IEnumerable<TheoryDataRow<string?>> InvalidNames()
         {
             (string Id, string? Value)[] cases =
             [
@@ -75,7 +71,11 @@ namespace SourceGit.Tests
             ];
 
             foreach (var (id, value) in cases)
-                yield return new TestCaseData(value).SetName($"IsValidBranchAndTagName_InvalidNames_RejectsEachGitRule_{id}");
+                yield return new TheoryDataRow<string?>(value)
+                {
+                    TestDisplayName = $"IsValidBranchAndTagName_InvalidNames_RejectsEachGitRule_{id}",
+                    Label = "",
+                };
         }
     }
 }

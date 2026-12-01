@@ -4,7 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
 using Avalonia.Interactivity;
@@ -12,17 +12,16 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Headless")]
     public class MigrationTests
     {
-        [AvaloniaTest]
-        [TestCase(false)]
-        [TestCase(true)]
+        [AvaloniaTheory]
+        [InlineData(false)]
+        [InlineData(true)]
         public void WindowTemplatesRenderContentAndOverlayPopups(bool customFrame)
         {
             var target = new TextBlock { Text = "SourceGit migration smoke test" };
@@ -42,19 +41,19 @@ namespace SourceGit.Tests
             try
             {
                 ShowAndLayout(window);
-                Assert.That(target.Bounds.Width, Is.GreaterThan(0));
-                Assert.That(target.Bounds.Height, Is.GreaterThan(0));
+                Assert.True(target.Bounds.Width > 0);
+                Assert.True(target.Bounds.Height > 0);
 
                 popup.IsOpen = true;
                 window.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.That(popup.IsUsingOverlayLayer, Is.True);
-                Assert.That(TopLevel.GetTopLevel(popupContent), Is.SameAs(window));
-                Assert.That(popupContent.Bounds.Width, Is.GreaterThan(0));
+                Assert.True(popup.IsUsingOverlayLayer);
+                Assert.Same(window, TopLevel.GetTopLevel(popupContent));
+                Assert.True(popupContent.Bounds.Width > 0);
                 using var frame = window.CaptureRenderedFrame();
-                Assert.That(frame, Is.Not.Null);
-                Assert.That(frame!.PixelSize.Width, Is.GreaterThan(0));
+                Assert.NotNull(frame);
+                Assert.True(frame!.PixelSize.Width > 0);
                 SaveScreenshot(frame, customFrame ? "window-custom.png" : "window-default.png");
             }
             finally
@@ -64,9 +63,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase("BtnYes", true)]
-        [TestCase("BtnNo", false)]
+        [AvaloniaTheory]
+        [InlineData("BtnYes", true)]
+        [InlineData("BtnNo", false)]
         public async Task ConfirmationDialogReturnsTheClickedChoice(string buttonName, bool expected)
         {
             var owner = CreateWindow(new TextBlock { Text = "Owner" });
@@ -79,14 +78,14 @@ namespace SourceGit.Tests
                 dialog.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.That(dialog.FindControl<TextBlock>("Message")!.Text, Is.EqualTo("Continue migration?"));
+                Assert.Equal("Continue migration?", dialog.FindControl<TextBlock>("Message")!.Text);
                 var button = dialog.FindControl<Button>(buttonName)!;
                 var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), dialog);
-                Assert.That(center, Is.Not.Null);
+                Assert.NotNull(center);
                 dialog.MouseDown(center!.Value, MouseButton.Left);
                 dialog.MouseUp(center.Value, MouseButton.Left);
 
-                Assert.That(await result.WaitAsync(TimeSpan.FromSeconds(5)), Is.EqualTo(expected));
+                Assert.Equal(expected, await result.WaitAsync(TimeSpan.FromSeconds(5)));
             }
             finally
             {
@@ -95,9 +94,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(Key.Enter)]
-        [TestCase(Key.Space)]
+        [AvaloniaTheory]
+        [InlineData(Key.Enter)]
+        [InlineData(Key.Space)]
         public void ListActionsDoNotChangeSelectionBeforeTheParentHandlesTheKey(Key key)
         {
             var list = new Views.ListBoxEx
@@ -110,7 +109,7 @@ namespace SourceGit.Tests
             {
                 ShowAndLayout(window);
                 var second = list.ContainerFromIndex(1)!;
-                Assert.That(second.Focus(), Is.True);
+                Assert.True(second.Focus());
                 list.SelectedIndex = 0;
                 var parentReceivedKey = false;
                 window.AddHandler(InputElement.KeyDownEvent, (_, e) =>
@@ -122,8 +121,8 @@ namespace SourceGit.Tests
                 window.KeyPress(key, RawInputModifiers.None, PhysicalKey.None, null);
                 window.KeyRelease(key, RawInputModifiers.None, PhysicalKey.None, null);
 
-                Assert.That(list.SelectedItems, Is.EquivalentTo(new[] { "first" }));
-                Assert.That(parentReceivedKey, Is.True, "SourceGit's parent actions must receive Enter and Space.");
+                Assert.Equal(new[] { "first" }, list.SelectedItems!.Cast<string>().Order(StringComparer.Ordinal));
+                Assert.True(parentReceivedKey, "SourceGit's parent actions must receive Enter and Space.");
             }
             finally
             {
@@ -131,7 +130,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void ListArrowNavigationAndShiftSelectionStillWork()
         {
             var list = new Views.ListBoxEx
@@ -147,11 +146,11 @@ namespace SourceGit.Tests
                 list.ContainerFromIndex(0)!.Focus();
                 window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
                 window.KeyReleaseQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
-                Assert.That(list.SelectedItem, Is.EqualTo("second"));
+                Assert.Equal("second", list.SelectedItem);
 
                 window.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.Shift);
                 window.KeyReleaseQwerty(PhysicalKey.ArrowDown, RawInputModifiers.Shift);
-                Assert.That(list.SelectedItems, Is.EquivalentTo(new[] { "second", "third" }));
+                Assert.Equal(new[] { "second", "third" }, list.SelectedItems!.Cast<string>().Order(StringComparer.Ordinal));
             }
             finally
             {
@@ -159,7 +158,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void CompiledBranchNameBindingPropagatesValidationAndRecovery()
         {
             var repository = CreateRepositoryDirectory();
@@ -176,21 +175,21 @@ namespace SourceGit.Tests
             {
                 ShowAndLayout(window);
                 var textBox = view.GetVisualDescendants().OfType<Views.BranchOrTagNameTextBox>().Single();
-                Assert.That(textBox.Focus(), Is.True);
+                Assert.True(textBox.Focus());
                 window.KeyTextInput("invalid..name");
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.That(viewModel.Name, Is.EqualTo("invalid..name"));
-                Assert.That(viewModel.HasErrors, Is.True);
-                Assert.That(DataValidationErrors.GetHasErrors(textBox), Is.True);
+                Assert.Equal("invalid..name", viewModel.Name);
+                Assert.True(viewModel.HasErrors);
+                Assert.True(DataValidationErrors.GetHasErrors(textBox));
 
                 textBox.SelectAll();
                 window.KeyTextInput("feature/new branch");
                 Dispatcher.UIThread.RunJobs();
 
-                Assert.That(viewModel.Name, Is.EqualTo("feature/new-branch"));
-                Assert.That(viewModel.HasErrors, Is.False);
-                Assert.That(DataValidationErrors.GetHasErrors(textBox), Is.False);
+                Assert.Equal("feature/new-branch", viewModel.Name);
+                Assert.False(viewModel.HasErrors);
+                Assert.False(DataValidationErrors.GetHasErrors(textBox));
             }
             finally
             {
@@ -198,7 +197,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void RevisionEditorLoadsAndShapesTextWhileRemainingReadOnly()
         {
             const string text = "class Example\n{\n    string Name = \"Hello\";\n}\n";
@@ -211,14 +210,14 @@ namespace SourceGit.Tests
             {
                 ShowAndLayout(window);
                 editor.TextArea.TextView.EnsureVisualLines();
-                Assert.That(editor.Text, Is.EqualTo(text));
-                Assert.That(editor.TextArea.TextView.VisualLines, Is.Not.Empty);
-                Assert.That(editor.TextArea.Focus(), Is.True);
+                Assert.Equal(text, editor.Text);
+                Assert.NotEmpty(editor.TextArea.TextView.VisualLines);
+                Assert.True(editor.TextArea.Focus());
                 window.KeyTextInput("must not replace the revision");
-                Assert.That(editor.Text, Is.EqualTo(text));
+                Assert.Equal(text, editor.Text);
 
                 using var frame = window.CaptureRenderedFrame();
-                Assert.That(frame, Is.Not.Null);
+                Assert.NotNull(frame);
                 SaveScreenshot(frame!, "revision-editor.png");
             }
             finally
@@ -227,7 +226,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void DiffScrollBindingTracksTheCurrentContextInBothDirections()
         {
             var diff = new Models.TextDiff
@@ -253,12 +252,12 @@ namespace SourceGit.Tests
                 firstContext.ScrollOffset = new Vector(0, 100);
                 window.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
-                Assert.That(scroll.Offset.Y, Is.EqualTo(100).Within(1));
+                Assert.Equal(100, scroll.Offset.Y, tolerance: 1);
 
                 scroll.SetCurrentValue(ScrollViewer.OffsetProperty, new Vector(0, 200));
                 window.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
-                Assert.That(firstContext.ScrollOffset.Y, Is.EqualTo(200).Within(1));
+                Assert.Equal(200, firstContext.ScrollOffset.Y, tolerance: 1);
 
                 var nextContext = new ViewModels.CombinedTextDiff(option, diff);
                 view.DataContext = nextContext;
@@ -269,14 +268,14 @@ namespace SourceGit.Tests
                 nextContext.ScrollOffset = new Vector(0, 140);
                 window.UpdateLayout();
                 Dispatcher.UIThread.RunJobs();
-                Assert.That(scroll.Offset.Y, Is.EqualTo(140).Within(1));
+                Assert.Equal(140, scroll.Offset.Y, tolerance: 1);
 
                 firstContext.ScrollOffset = new Vector(0, 300);
                 Dispatcher.UIThread.RunJobs();
-                Assert.That(scroll.Offset.Y, Is.EqualTo(140).Within(1), "The old context must no longer drive this editor.");
+                Assert.True(Math.Abs(scroll.Offset.Y - 140) <= 1, "The old context must no longer drive this editor.");
 
                 using var frame = window.CaptureRenderedFrame();
-                Assert.That(frame, Is.Not.Null);
+                Assert.NotNull(frame);
                 SaveScreenshot(frame!, "diff-editor.png");
             }
             finally
@@ -285,9 +284,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(false)]
-        [TestCase(true)]
+        [AvaloniaTheory]
+        [InlineData(false)]
+        [InlineData(true)]
         public async Task BranchDescriptionSurvivesNativeAndOverlayPopupHosts(bool overlay)
         {
             var repository = CreateRepositoryDirectory();
@@ -321,8 +320,8 @@ namespace SourceGit.Tests
 
                 await WaitUntil(() => description.IsVisible);
 
-                Assert.That(description.Text, Is.EqualTo("Migration branch description"));
-                Assert.That(popup.IsUsingOverlayLayer, Is.EqualTo(overlay));
+                Assert.Equal("Migration branch description", description.Text);
+                Assert.Equal(overlay, popup.IsUsingOverlayLayer);
             }
             finally
             {
@@ -366,7 +365,7 @@ namespace SourceGit.Tests
             var error = process.StandardError.ReadToEndAsync();
             var output = process.StandardOutput.ReadToEndAsync();
             await process.WaitForExitAsync();
-            Assert.That(process.ExitCode, Is.Zero, await error);
+            Assert.True(process.ExitCode == 0, await error);
             await output;
         }
 
@@ -375,16 +374,16 @@ namespace SourceGit.Tests
             var timeout = Stopwatch.StartNew();
             while (!condition() && timeout.Elapsed < TimeSpan.FromSeconds(5))
                 await Task.Delay(10);
-            Assert.That(condition(), Is.True, "The asynchronous UI update did not complete.");
+            Assert.True(condition(), "The asynchronous UI update did not complete.");
         }
 
         private static void SaveScreenshot(Bitmap frame, string name)
         {
-            var directory = Path.Combine(TestContext.CurrentContext.TestDirectory, "MigrationScreenshots");
+            var directory = Path.Combine(AppContext.BaseDirectory, "MigrationScreenshots");
             Directory.CreateDirectory(directory);
             var path = Path.Combine(directory, name);
             frame.Save(path, PngBitmapEncoderOptions.Default);
-            TestContext.AddTestAttachment(path, "SourceGit rendered with Avalonia 12 on the headless Skia platform.");
+            TestContext.Current.AddAttachment(name, File.ReadAllBytes(path), "image/png");
         }
     }
 }

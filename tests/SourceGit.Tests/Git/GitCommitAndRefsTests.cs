@@ -1,12 +1,11 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Integration")]
     public class GitCommitAndRefsTests
     {
-        [Test]
+        [Fact]
         public async Task Commit_MultilineMessageAndSignoff_PersistExactMetadata()
         {
             using var repo = new GitRepository();
@@ -16,25 +15,25 @@ namespace SourceGit.Tests
             await repo.GitAsync("add", "--", "file.txt");
             var command = new Commands.Commit(repo.Path, "Résumé subject\n\nBody with \"quotes\".\n", true, false, false, false).ForTest();
 
-            Assert.That(await command.RunAsync(), Is.True);
+            Assert.True(await command.RunAsync());
 
             var head = await repo.HeadAsync();
             var commit = await new Commands.QuerySingleCommit(repo.Path, head).GetResultAsync();
-            Assert.That(commit.SHA, Is.Not.EqualTo(parent));
-            Assert.That(commit.Parents, Is.EqualTo(new[] { parent }));
-            Assert.That(commit.Subject, Is.EqualTo("Résumé subject"));
-            Assert.That(commit.Author.Name, Is.EqualTo(GitTestEnvironment.UserName));
-            Assert.That(commit.Author.Email, Is.EqualTo(GitTestEnvironment.UserEmail));
-            Assert.That(commit.AuthorTime, Is.EqualTo(GitTestEnvironment.Timestamp));
-            Assert.That(commit.CommitterTime, Is.EqualTo(GitTestEnvironment.Timestamp));
-            Assert.That(new Commands.QueryCommitFullMessage(repo.Path, head).GetResult(), Is.EqualTo(
-                "Résumé subject\n\nBody with \"quotes\".\n\nSigned-off-by: Fixture User <fixture@example.invalid>"));
-            Assert.That(await repo.GitAsync("show", "HEAD:file.txt"), Is.EqualTo("committed bytes\n"));
-            Assert.That(await repo.GitAsync("status", "--porcelain"), Is.Empty);
+            Assert.NotEqual(parent, commit.SHA);
+            Assert.Equal(new[] { parent }, commit.Parents);
+            Assert.Equal("Résumé subject", commit.Subject);
+            Assert.Equal(GitTestEnvironment.UserName, commit.Author.Name);
+            Assert.Equal(GitTestEnvironment.UserEmail, commit.Author.Email);
+            Assert.Equal(GitTestEnvironment.Timestamp, commit.AuthorTime);
+            Assert.Equal(GitTestEnvironment.Timestamp, commit.CommitterTime);
+            Assert.Equal("Résumé subject\n\nBody with \"quotes\".\n\nSigned-off-by: Fixture User <fixture@example.invalid>", new Commands.QueryCommitFullMessage(repo.Path, head).GetResult());
+            Assert.Equal("committed bytes\n", await repo.GitAsync("show", "HEAD:file.txt"));
+            Assert.Empty(await repo.GitAsync("status", "--porcelain"));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public async Task Commit_Amend_ReplacesHeadAndHonorsAuthorSelection(bool resetAuthor)
         {
             using var repo = new GitRepository();
@@ -44,19 +43,19 @@ namespace SourceGit.Tests
             repo.WriteFile("amend.txt", "after amend\n");
             await repo.GitAsync("add", "--", "amend.txt");
 
-            Assert.That(await new Commands.Commit(repo.Path, "Amended message", false, true, true, resetAuthor).ForTest().RunAsync(), Is.True);
+            Assert.True(await new Commands.Commit(repo.Path, "Amended message", false, true, true, resetAuthor).ForTest().RunAsync());
 
             var commit = await new Commands.QuerySingleCommit(repo.Path, "HEAD").GetResultAsync();
-            Assert.That(commit.SHA, Is.Not.EqualTo(previous));
-            Assert.That(commit.Parents, Is.EqualTo(new[] { parent }));
-            Assert.That(commit.Subject, Is.EqualTo("Amended message"));
-            Assert.That(commit.Author.Name, Is.EqualTo(resetAuthor ? GitTestEnvironment.UserName : "Original Author"));
-            Assert.That(commit.Author.Email, Is.EqualTo(resetAuthor ? GitTestEnvironment.UserEmail : "original@example.invalid"));
-            Assert.That(commit.AuthorTime, Is.EqualTo(resetAuthor ? GitTestEnvironment.Timestamp : GitTestEnvironment.Timestamp + 2));
-            Assert.That(await repo.GitAsync("show", "HEAD:amend.txt"), Is.EqualTo("after amend\n"));
+            Assert.NotEqual(previous, commit.SHA);
+            Assert.Equal(new[] { parent }, commit.Parents);
+            Assert.Equal("Amended message", commit.Subject);
+            Assert.Equal(resetAuthor ? GitTestEnvironment.UserName : "Original Author", commit.Author.Name);
+            Assert.Equal(resetAuthor ? GitTestEnvironment.UserEmail : "original@example.invalid", commit.Author.Email);
+            Assert.Equal(resetAuthor ? GitTestEnvironment.Timestamp : GitTestEnvironment.Timestamp + 2, commit.AuthorTime);
+            Assert.Equal("after amend\n", await repo.GitAsync("show", "HEAD:amend.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task Commit_EmptyIndex_CreatesAllowedEmptyChild()
         {
             using var repo = new GitRepository();
@@ -64,16 +63,16 @@ namespace SourceGit.Tests
             var parent = await repo.CommitAsync("Parent");
             var originalTree = await repo.RevParseAsync("HEAD^{tree}");
 
-            Assert.That(await new Commands.Commit(repo.Path, "Empty child", false, false, false, false).ForTest().RunAsync(), Is.True);
+            Assert.True(await new Commands.Commit(repo.Path, "Empty child", false, false, false, false).ForTest().RunAsync());
 
             var head = await repo.HeadAsync();
-            Assert.That(head, Is.Not.EqualTo(parent));
-            Assert.That(await repo.RevParseAsync("HEAD^"), Is.EqualTo(parent));
-            Assert.That(await repo.RevParseAsync("HEAD^{tree}"), Is.EqualTo(originalTree));
-            Assert.That(new Commands.QueryCommitFullMessage(repo.Path, head).GetResult(), Is.EqualTo("Empty child"));
+            Assert.NotEqual(parent, head);
+            Assert.Equal(parent, await repo.RevParseAsync("HEAD^"));
+            Assert.Equal(originalTree, await repo.RevParseAsync("HEAD^{tree}"));
+            Assert.Equal("Empty child", new Commands.QueryCommitFullMessage(repo.Path, head).GetResult());
         }
 
-        [Test]
+        [Fact]
         public async Task QueryStagedChangesWithAmend_RootCommit_UsesEmptyTreeBase()
         {
             using var repo = new GitRepository();
@@ -82,15 +81,15 @@ namespace SourceGit.Tests
 
             var changes = new Commands.QueryStagedChangesWithAmend(repo.Path).GetResult();
 
-            Assert.That(changes, Has.Count.EqualTo(1));
-            Assert.That(changes[0].Path, Is.EqualTo("root.txt"));
-            Assert.That(changes[0].Index, Is.EqualTo(Models.ChangeState.Added));
-            Assert.That(changes[0].DataForAmend.ParentSHA, Is.EqualTo("4b825dc642cb6eb9a060e54bf8d69288fbee4904"));
-            Assert.That(changes[0].DataForAmend.FileMode, Is.EqualTo("100644"));
-            Assert.That(changes[0].DataForAmend.ObjectHash, Is.EqualTo(new string('0', 40)));
+            Assert.Single(changes);
+            Assert.Equal("root.txt", changes[0].Path);
+            Assert.Equal(Models.ChangeState.Added, changes[0].Index);
+            Assert.Equal("4b825dc642cb6eb9a060e54bf8d69288fbee4904", changes[0].DataForAmend.ParentSHA);
+            Assert.Equal("100644", changes[0].DataForAmend.FileMode);
+            Assert.Equal(new string('0', 40), changes[0].DataForAmend.ObjectHash);
         }
 
-        [Test]
+        [Fact]
         public async Task UpdateIndexInfo_AmendChanges_RestoresParentIndexWithoutChangingWorktree()
         {
             using var repo = new GitRepository();
@@ -106,26 +105,27 @@ namespace SourceGit.Tests
             var child = await repo.CommitAsync("Child tree");
 
             var changes = new Commands.QueryStagedChangesWithAmend(repo.Path).GetResult();
-            Assert.That(changes.Select(c => (c.Path, c.Index)), Is.EquivalentTo(new[]
-            {
-                ("modified.txt", Models.ChangeState.Modified), ("deleted.txt", Models.ChangeState.Deleted),
-                ("new name.txt", Models.ChangeState.Renamed), ("added.txt", Models.ChangeState.Added),
-            }));
-            Assert.That(changes.All(c => c.DataForAmend.ParentSHA == parent), Is.True);
-            Assert.That(changes.Single(c => c.Path == "modified.txt").DataForAmend.ObjectHash,
-                Is.EqualTo(await repo.RevParseAsync($"{parent}:modified.txt")));
-            Assert.That(await new Commands.UpdateIndexInfo(repo.Path, changes).ExecAsync(), Is.True);
+            Assert.Equal(
+                new[]
+                {
+                    ("modified.txt", Models.ChangeState.Modified), ("deleted.txt", Models.ChangeState.Deleted),
+                    ("new name.txt", Models.ChangeState.Renamed), ("added.txt", Models.ChangeState.Added),
+                }.OrderBy(c => c.Item1, StringComparer.Ordinal).ThenBy(c => c.Item2),
+                changes.Select(c => (c.Path, c.Index)).OrderBy(c => c.Path, StringComparer.Ordinal).ThenBy(c => c.Index));
+            Assert.True(changes.All(c => c.DataForAmend.ParentSHA == parent));
+            Assert.Equal(await repo.RevParseAsync($"{parent}:modified.txt"), changes.Single(c => c.Path == "modified.txt").DataForAmend.ObjectHash);
+            Assert.True(await new Commands.UpdateIndexInfo(repo.Path, changes).ExecAsync());
 
-            Assert.That((await repo.GitAsync("write-tree")).Trim(), Is.EqualTo(await repo.RevParseAsync($"{parent}^{{tree}}")));
-            Assert.That(await repo.HeadAsync(), Is.EqualTo(child));
-            Assert.That(repo.ReadFile("modified.txt"), Is.EqualTo("child modified\n"));
-            Assert.That(repo.ReadFile("added.txt"), Is.EqualTo("child added\n"));
-            Assert.That(repo.ReadFile("new name.txt"), Is.EqualTo("parent renamed\n"));
-            Assert.That(File.Exists(Path.Combine(repo.Path, "old name.txt")), Is.False);
-            Assert.That(File.Exists(Path.Combine(repo.Path, "deleted.txt")), Is.False);
+            Assert.Equal(await repo.RevParseAsync($"{parent}^{{tree}}"), (await repo.GitAsync("write-tree")).Trim());
+            Assert.Equal(child, await repo.HeadAsync());
+            Assert.Equal("child modified\n", repo.ReadFile("modified.txt"));
+            Assert.Equal("child added\n", repo.ReadFile("added.txt"));
+            Assert.Equal("parent renamed\n", repo.ReadFile("new name.txt"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "old name.txt")));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "deleted.txt")));
         }
 
-        [Test]
+        [Fact]
         public async Task Branches_CreateRenameCheckoutAndDelete_ManageRefs()
         {
             using var repo = new GitRepository();
@@ -133,34 +133,37 @@ namespace SourceGit.Tests
             var second = await repo.CommitAsync("Second");
             var branch = new Commands.Branch(repo.Path, "topic").ForTest();
 
-            Assert.That(await branch.CreateAsync(first, false), Is.True);
-            Assert.That(await repo.RevParseAsync("topic"), Is.EqualTo(first));
-            Assert.That(await branch.CreateAsync(second, false), Is.False);
-            Assert.That(await repo.RevParseAsync("topic"), Is.EqualTo(first));
-            Assert.That(await branch.CreateAsync(second, true), Is.True);
-            Assert.That(await repo.RevParseAsync("topic"), Is.EqualTo(second));
-            Assert.That(await branch.RenameAsync("feature/renamed"), Is.True);
-            Assert.That((await repo.RunAsync("show-ref", "--verify", "refs/heads/topic")).ExitCode, Is.Not.Zero);
-            Assert.That(await new Commands.Checkout(repo.Path).ForTest().BranchAsync("feature/renamed", false), Is.True);
+            Assert.True(await branch.CreateAsync(first, false));
+            Assert.Equal(first, await repo.RevParseAsync("topic"));
+            Assert.False(await branch.CreateAsync(second, false));
+            Assert.Equal(first, await repo.RevParseAsync("topic"));
+            Assert.True(await branch.CreateAsync(second, true));
+            Assert.Equal(second, await repo.RevParseAsync("topic"));
+            Assert.True(await branch.RenameAsync("feature/renamed"));
+            Assert.NotEqual(0, (await repo.RunAsync("show-ref", "--verify", "refs/heads/topic")).ExitCode);
+            Assert.True(await new Commands.Checkout(repo.Path).ForTest().BranchAsync("feature/renamed", false));
 
             var branches = await new Commands.QueryBranches(repo.Path).GetResultAsync();
-            Assert.That(branches.Select(b => (b.Name, b.IsCurrent, b.IsLocal)), Is.EquivalentTo(new[]
-            {
-                ("main", false, true), ("feature/renamed", true, true),
-            }));
-            Assert.That(branches.Select(b => (b.Head, b.CommitterDate)), Is.EqualTo(new[]
+            Assert.Equal(
+                new[]
+                {
+                    ("main", false, true), ("feature/renamed", true, true),
+                }.OrderBy(b => b.Item1, StringComparer.Ordinal).ThenBy(b => b.Item2).ThenBy(b => b.Item3),
+                branches.Select(b => (b.Name, b.IsCurrent, b.IsLocal))
+                    .OrderBy(b => b.Name, StringComparer.Ordinal).ThenBy(b => b.IsCurrent).ThenBy(b => b.IsLocal));
+            Assert.Equal(new[]
             {
                 (second, GitTestEnvironment.Timestamp + 2), (second, GitTestEnvironment.Timestamp + 2),
-            }));
-            Assert.That(await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync(), Is.EqualTo("feature/renamed"));
+            }, branches.Select(b => (b.Head, b.CommitterDate)));
+            Assert.Equal("feature/renamed", await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
             var renamed = new Commands.Branch(repo.Path, "feature/renamed").ForTest();
-            Assert.That(await renamed.DeleteLocalAsync(false), Is.False, "Git must preserve the checked-out branch.");
-            Assert.That(await new Commands.Checkout(repo.Path).ForTest().BranchAsync("main", false), Is.True);
-            Assert.That(await renamed.DeleteLocalAsync(false), Is.True);
-            Assert.That((await new Commands.QueryBranches(repo.Path).GetResultAsync()).Select(b => b.Name), Is.EqualTo(new[] { "main" }));
+            Assert.False(await renamed.DeleteLocalAsync(false), "Git must preserve the checked-out branch.");
+            Assert.True(await new Commands.Checkout(repo.Path).ForTest().BranchAsync("main", false));
+            Assert.True(await renamed.DeleteLocalAsync(false));
+            Assert.Equal(new[] { "main" }, (await new Commands.QueryBranches(repo.Path).GetResultAsync()).Select(b => b.Name));
         }
 
-        [Test]
+        [Fact]
         public async Task Branches_UnmergedDeletion_RequiresForce()
         {
             using var repo = new GitRepository();
@@ -171,13 +174,13 @@ namespace SourceGit.Tests
             await repo.GitAsync("checkout", "main");
             var branch = new Commands.Branch(repo.Path, "unmerged").ForTest();
 
-            Assert.That(await branch.DeleteLocalAsync(false), Is.False);
-            Assert.That(await repo.RevParseAsync("unmerged"), Is.EqualTo(side));
-            Assert.That(await branch.DeleteLocalAsync(true), Is.True);
-            Assert.That((await repo.RunAsync("show-ref", "--verify", "refs/heads/unmerged")).ExitCode, Is.Not.Zero);
+            Assert.False(await branch.DeleteLocalAsync(false));
+            Assert.Equal(side, await repo.RevParseAsync("unmerged"));
+            Assert.True(await branch.DeleteLocalAsync(true));
+            Assert.NotEqual(0, (await repo.RunAsync("show-ref", "--verify", "refs/heads/unmerged")).ExitCode);
         }
 
-        [Test]
+        [Fact]
         public async Task Checkout_DetachedCommit_UpdatesStatusAndRefClassification()
         {
             using var repo = new GitRepository();
@@ -186,45 +189,47 @@ namespace SourceGit.Tests
             repo.WriteFile("file.txt", "second version\n");
             await repo.CommitAsync("Second");
 
-            Assert.That(await new Commands.Checkout(repo.Path).ForTest().CommitAsync(first, false), Is.True);
+            Assert.True(await new Commands.Checkout(repo.Path).ForTest().CommitAsync(first, false));
 
-            Assert.That(await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync(), Is.Empty);
-            Assert.That((await new Commands.QueryRepositoryStatus(repo.Path).GetResultAsync()).CurrentBranch, Is.EqualTo($"({first[..10]})"));
+            Assert.Empty(await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
+            Assert.Equal($"({first[..10]})", (await new Commands.QueryRepositoryStatus(repo.Path).GetResultAsync()).CurrentBranch);
             var current = (await new Commands.QueryBranches(repo.Path).GetResultAsync()).Single(b => b.IsCurrent);
-            Assert.That(current.IsDetachedHead, Is.True);
-            Assert.That(current.Head, Is.EqualTo(first));
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("first version\n"));
+            Assert.True(current.IsDetachedHead);
+            Assert.Equal(first, current.Head);
+            Assert.Equal("first version\n", repo.ReadFile("file.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task Tags_LightweightAndAnnotated_PreserveTargetsAndMessages()
         {
             using var repo = new GitRepository();
             var first = await repo.CommitAsync("Root subject");
-            Assert.That(await new Commands.Tag(repo.Path, "v1").ForTest().AddAsync(first), Is.True);
-            Assert.That(await new Commands.Tag(repo.Path, "v2").ForTest().AddAsync(first, "Release café\n\nBody with = punctuation.", false), Is.True);
-            Assert.That(await new Commands.Tag(repo.Path, "v3").ForTest().AddAsync(first, string.Empty, false), Is.True);
+            Assert.True(await new Commands.Tag(repo.Path, "v1").ForTest().AddAsync(first));
+            Assert.True(await new Commands.Tag(repo.Path, "v2").ForTest().AddAsync(first, "Release café\n\nBody with = punctuation.", false));
+            Assert.True(await new Commands.Tag(repo.Path, "v3").ForTest().AddAsync(first, string.Empty, false));
             var second = await repo.CommitAsync("Later subject");
 
-            Assert.That(await new Commands.Tag(repo.Path, "v1").ForTest().AddAsync(second), Is.False);
+            Assert.False(await new Commands.Tag(repo.Path, "v1").ForTest().AddAsync(second));
             var tags = await new Commands.QueryTags(repo.Path).GetResultAsync();
-            Assert.That(tags.Select(t => (t.Name, t.SHA, t.IsAnnotated)), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("v1", first, false), ("v2", first, true), ("v3", first, true),
-            }));
-            Assert.That(tags[1].Message, Is.EqualTo("Release café\n\nBody with = punctuation."));
-            Assert.That(tags[1].Creator.Name, Is.EqualTo(GitTestEnvironment.UserName));
-            Assert.That(tags[1].CreatorDate, Is.EqualTo(GitTestEnvironment.Timestamp));
-            Assert.That(tags[2].Message, Is.Null);
+            }, tags.Select(t => (t.Name, t.SHA, t.IsAnnotated)));
+            Assert.Equal("Release café\n\nBody with = punctuation.", tags[1].Message);
+            Assert.Equal(GitTestEnvironment.UserName, tags[1].Creator.Name);
+            Assert.Equal(GitTestEnvironment.Timestamp, tags[1].CreatorDate);
+            Assert.Null(tags[2].Message);
             var refs = await new Commands.QueryRefsContainsCommit(repo.Path, first).GetResultAsync();
-            Assert.That(refs.Select(d => (d.Type, d.Name)), Is.EquivalentTo(new[]
-            {
-                (Models.DecoratorType.LocalBranchHead, "main"), (Models.DecoratorType.Tag, "v1"),
-                (Models.DecoratorType.Tag, "v2"), (Models.DecoratorType.Tag, "v3"),
-            }));
+            Assert.Equal(
+                new[]
+                {
+                    (Models.DecoratorType.LocalBranchHead, "main"), (Models.DecoratorType.Tag, "v1"),
+                    (Models.DecoratorType.Tag, "v2"), (Models.DecoratorType.Tag, "v3"),
+                }.OrderBy(d => d.Item1).ThenBy(d => d.Item2, StringComparer.Ordinal),
+                refs.Select(d => (d.Type, d.Name)).OrderBy(d => d.Type).ThenBy(d => d.Name, StringComparer.Ordinal));
 
-            Assert.That(await new Commands.Tag(repo.Path, "v2").ForTest().DeleteAsync(), Is.True);
-            Assert.That((await new Commands.QueryTags(repo.Path).GetResultAsync()).Select(t => t.Name), Is.EqualTo(new[] { "v1", "v3" }));
+            Assert.True(await new Commands.Tag(repo.Path, "v2").ForTest().DeleteAsync());
+            Assert.Equal(new[] { "v1", "v3" }, (await new Commands.QueryTags(repo.Path).GetResultAsync()).Select(t => t.Name));
         }
     }
 }

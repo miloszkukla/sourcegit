@@ -1,34 +1,34 @@
-using NUnit.Framework;
+using Xunit;
 
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
+    [Trait("Category", "Unit")]
     public class LfsObjectTests
     {
         private const string Oid = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
-        [TestCaseSource(nameof(ValidPointers))]
+        [Theory]
+        [MemberData(nameof(ValidPointers))]
         public void Parse_ValidPointer_ExtractsOidAndSize(string pointer, long expectedSize)
         {
             var result = LFSObject.Parse(pointer);
 
-            Assert.That(result, Is.Not.Null);
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.Oid, Is.EqualTo(Oid));
-                Assert.That(result.Size, Is.EqualTo(expectedSize));
-            });
+            Assert.NotNull(result);
+            Assert.Multiple(
+                () => Assert.Equal(Oid, result.Oid),
+                () => Assert.Equal(expectedSize, result.Size));
         }
 
-        [TestCaseSource(nameof(InvalidPointers))]
+        [Theory]
+        [MemberData(nameof(InvalidPointers))]
         public void Parse_MalformedPointer_ReturnsNull(string pointer)
         {
-            Assert.That(LFSObject.Parse(pointer), Is.Null);
+            Assert.Null(LFSObject.Parse(pointer));
         }
 
-        [Test]
+        [Fact]
         public void Parse_SizeBeyondInt64_ThrowsOverflowException()
         {
             var pointer = $"version https://git-lfs.github.com/spec/v1\noid sha256:{Oid}\nsize 9223372036854775808\n";
@@ -36,17 +36,26 @@ namespace SourceGit.Tests
             Assert.Throws<OverflowException>(() => LFSObject.Parse(pointer));
         }
 
-        private static IEnumerable<TestCaseData> ValidPointers()
+        public static IEnumerable<TheoryDataRow<string, long>> ValidPointers()
         {
-            yield return new TestCaseData($"version https://git-lfs.github.com/spec/v1\noid sha256:{Oid}\nsize 0", 0L)
-                .SetName("Parse_ValidPointer_ExtractsOidAndSize_EmptyFileWithoutFinalNewline");
-            yield return new TestCaseData($"version https://git-lfs.github.com/spec/v1\noid sha256:{Oid}\nsize 4294967296\n", 4294967296L)
-                .SetName("Parse_ValidPointer_ExtractsOidAndSize_LargeFileWithLf");
-            yield return new TestCaseData($"version https://git-lfs.github.com/spec/v1\r\noid sha256:{Oid}\r\nsize 42\r\n", 42L)
-                .SetName("Parse_ValidPointer_ExtractsOidAndSize_WindowsLineEndings");
+            yield return new TheoryDataRow<string, long>($"version https://git-lfs.github.com/spec/v1\noid sha256:{Oid}\nsize 0", 0L)
+            {
+                TestDisplayName = "Parse_ValidPointer_ExtractsOidAndSize_EmptyFileWithoutFinalNewline",
+                Label = "",
+            };
+            yield return new TheoryDataRow<string, long>($"version https://git-lfs.github.com/spec/v1\noid sha256:{Oid}\nsize 4294967296\n", 4294967296L)
+            {
+                TestDisplayName = "Parse_ValidPointer_ExtractsOidAndSize_LargeFileWithLf",
+                Label = "",
+            };
+            yield return new TheoryDataRow<string, long>($"version https://git-lfs.github.com/spec/v1\r\noid sha256:{Oid}\r\nsize 42\r\n", 42L)
+            {
+                TestDisplayName = "Parse_ValidPointer_ExtractsOidAndSize_WindowsLineEndings",
+                Label = "",
+            };
         }
 
-        private static IEnumerable<TestCaseData> InvalidPointers()
+        public static IEnumerable<TheoryDataRow<string>> InvalidPointers()
         {
             (string Id, string Value)[] cases =
             [
@@ -61,7 +70,11 @@ namespace SourceGit.Tests
             ];
 
             foreach (var (id, value) in cases)
-                yield return new TestCaseData(value).SetName($"Parse_MalformedPointer_ReturnsNull_{id}");
+                yield return new TheoryDataRow<string>(value)
+                {
+                    TestDisplayName = $"Parse_MalformedPointer_ReturnsNull_{id}",
+                    Label = "",
+                };
         }
     }
 }

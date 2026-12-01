@@ -1,55 +1,50 @@
 using System.Text.Json;
 
-using NUnit.Framework;
+using Xunit;
 
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Unit")]
     public class RepositoryStateTests
     {
-        [Test]
+        [Fact]
         public void UpdateHistoryFilters_AddDuplicateSwitchModeAndRemove_PreservesModeInvariant()
         {
             var state = new RepositoryUIStates();
-            Assert.That(state.GetHistoryFilterMode(), Is.EqualTo(FilterMode.None));
+            Assert.Equal(FilterMode.None, state.GetHistoryFilterMode());
 
-            Assert.That(state.UpdateHistoryFilters("refs/heads/main", FilterType.LocalBranch, FilterMode.Included), Is.True);
-            Assert.That(state.UpdateHistoryFilters("refs/heads/main", FilterType.LocalBranch, FilterMode.Included), Is.False);
-            Assert.That(state.UpdateHistoryFilters("v1", FilterType.Tag, FilterMode.Included), Is.True);
-            Assert.Multiple(() =>
-            {
-                Assert.That(Filters(state), Is.EqualTo(new[]
+            Assert.True(state.UpdateHistoryFilters("refs/heads/main", FilterType.LocalBranch, FilterMode.Included));
+            Assert.False(state.UpdateHistoryFilters("refs/heads/main", FilterType.LocalBranch, FilterMode.Included));
+            Assert.True(state.UpdateHistoryFilters("v1", FilterType.Tag, FilterMode.Included));
+            Assert.Multiple(
+                () => Assert.Equal(new[]
                 {
                     ("refs/heads/main", FilterType.LocalBranch, FilterMode.Included),
                     ("v1", FilterType.Tag, FilterMode.Included),
-                }));
-                Assert.That(state.GetHistoryFilterMode("v1"), Is.EqualTo(FilterMode.Included));
-                Assert.That(state.GetHistoryFiltersMap(), Is.EquivalentTo(new Dictionary<string, FilterMode>
+                }, Filters(state)),
+                () => Assert.Equal(FilterMode.Included, state.GetHistoryFilterMode("v1")),
+                () => Assert.Equal(new Dictionary<string, FilterMode>
                 {
                     ["refs/heads/main"] = FilterMode.Included,
                     ["v1"] = FilterMode.Included,
-                }));
-            });
+                }.OrderBy(pair => pair.Key, StringComparer.Ordinal), state.GetHistoryFiltersMap().OrderBy(pair => pair.Key, StringComparer.Ordinal)));
 
-            Assert.That(state.UpdateHistoryFilters("refs/remotes/origin/old", FilterType.RemoteBranch, FilterMode.Excluded), Is.True);
-            Assert.That(Filters(state), Is.EqualTo(new[] { ("refs/remotes/origin/old", FilterType.RemoteBranch, FilterMode.Excluded) }));
-            Assert.That(state.GetHistoryFilterMode(), Is.EqualTo(FilterMode.Excluded));
+            Assert.True(state.UpdateHistoryFilters("refs/remotes/origin/old", FilterType.RemoteBranch, FilterMode.Excluded));
+            Assert.Equal(new[] { ("refs/remotes/origin/old", FilterType.RemoteBranch, FilterMode.Excluded) }, Filters(state));
+            Assert.Equal(FilterMode.Excluded, state.GetHistoryFilterMode());
 
-            Assert.That(state.UpdateHistoryFilters("refs/remotes/origin/old", FilterType.LocalBranch, FilterMode.None), Is.False);
-            Assert.That(state.UpdateHistoryFilters("refs/remotes/origin/old", FilterType.RemoteBranch, FilterMode.None), Is.True);
-            Assert.That(state.UpdateHistoryFilters("missing", FilterType.Tag, FilterMode.None), Is.False);
-            Assert.Multiple(() =>
-            {
-                Assert.That(state.HistoryFilters, Is.Empty);
-                Assert.That(state.GetHistoryFilterMode(), Is.EqualTo(FilterMode.None));
-                Assert.That(state.GetHistoryFilterMode("missing"), Is.EqualTo(FilterMode.None));
-            });
+            Assert.False(state.UpdateHistoryFilters("refs/remotes/origin/old", FilterType.LocalBranch, FilterMode.None));
+            Assert.True(state.UpdateHistoryFilters("refs/remotes/origin/old", FilterType.RemoteBranch, FilterMode.None));
+            Assert.False(state.UpdateHistoryFilters("missing", FilterType.Tag, FilterMode.None));
+            Assert.Multiple(
+                () => Assert.Empty(state.HistoryFilters),
+                () => Assert.Equal(FilterMode.None, state.GetHistoryFilterMode()),
+                () => Assert.Equal(FilterMode.None, state.GetHistoryFilterMode("missing")));
         }
 
-        [Test]
+        [Fact]
         public void HistoryFilters_FolderCoverageAndRemoval_RespectTypeAndPathBoundaries()
         {
             var state = new RepositoryUIStates
@@ -63,33 +58,31 @@ namespace SourceGit.Tests
                 ],
             };
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(state.IsCoveredByFolderFilter("refs/heads/feature/a", FilterType.LocalBranchFolder), Is.True);
-                Assert.That(state.IsCoveredByFolderFilter("refs/heads/features/a", FilterType.LocalBranchFolder), Is.False);
-                Assert.That(state.IsCoveredByFolderFilter("refs/heads/feature", FilterType.LocalBranchFolder), Is.False);
-                Assert.That(state.IsCoveredByFolderFilter("refs/heads/feature/a", FilterType.RemoteBranchFolder), Is.False);
-            });
+            Assert.Multiple(
+                () => Assert.True(state.IsCoveredByFolderFilter("refs/heads/feature/a", FilterType.LocalBranchFolder)),
+                () => Assert.False(state.IsCoveredByFolderFilter("refs/heads/features/a", FilterType.LocalBranchFolder)),
+                () => Assert.False(state.IsCoveredByFolderFilter("refs/heads/feature", FilterType.LocalBranchFolder)),
+                () => Assert.False(state.IsCoveredByFolderFilter("refs/heads/feature/a", FilterType.RemoteBranchFolder)));
 
             state.RemoveBranchFiltersByPrefix("refs/heads/feature");
-            Assert.That(Filters(state), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("refs/heads/feature", FilterType.LocalBranchFolder, FilterMode.Included),
                 ("refs/heads/features/a", FilterType.LocalBranch, FilterMode.Included),
                 ("refs/heads/feature/tag", FilterType.Tag, FilterMode.Included),
-            }));
+            }, Filters(state));
 
             state.RemoveHistoryFilter("refs/heads/feature", FilterType.LocalBranch);
-            Assert.That(state.HistoryFilters.Count, Is.EqualTo(3));
+            Assert.Equal(3, state.HistoryFilters.Count);
             state.RemoveHistoryFilter("refs/heads/feature", FilterType.LocalBranchFolder);
-            Assert.That(Filters(state), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("refs/heads/features/a", FilterType.LocalBranch, FilterMode.Included),
                 ("refs/heads/feature/tag", FilterType.Tag, FilterMode.Included),
-            }));
+            }, Filters(state));
         }
 
-        [Test]
+        [Fact]
         public void RenameBranchFilter_IdenticalNamesAcrossTypes_RenamesOnlyLocalBranch()
         {
             var state = new RepositoryUIStates
@@ -105,34 +98,32 @@ namespace SourceGit.Tests
 
             state.RenameBranchFilter("refs/heads/old", "refs/heads/new");
 
-            Assert.That(Filters(state), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("refs/heads/old", FilterType.Tag, FilterMode.Included),
                 ("refs/heads/old", FilterType.RemoteBranch, FilterMode.Included),
                 ("refs/heads/new", FilterType.LocalBranch, FilterMode.Included),
                 ("refs/heads/older", FilterType.LocalBranch, FilterMode.Included),
-            }));
+            }, Filters(state));
         }
 
-        [Test]
+        [Fact]
         public void BuildHistoryParams_NormalAndFocusedModes_EmitFlagsAndReferenceScopes()
         {
             var state = new RepositoryUIStates();
 
-            Assert.That(state.BuildHistoryParams_NormalMode(""), Is.EqualTo("--date-order --branches --remotes --tags HEAD"));
-            Assert.That(state.BuildHistoryParams_FocusOnCurrentBranchMode(""), Is.EqualTo("--date-order HEAD "));
+            Assert.Equal("--date-order --branches --remotes --tags HEAD", state.BuildHistoryParams_NormalMode(""));
+            Assert.Equal("--date-order HEAD ", state.BuildHistoryParams_FocusOnCurrentBranchMode(""));
 
             state.EnableTopoOrderInHistory = true;
             state.HistoryShowFlags = HistoryShowFlags.Reflog | HistoryShowFlags.FirstParentOnly | HistoryShowFlags.SimplifyByDecoration;
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(state.BuildHistoryParams_NormalMode(""), Is.EqualTo("--topo-order --reflog --first-parent --simplify-by-decoration --branches --remotes --tags HEAD"));
-                Assert.That(state.BuildHistoryParams_FocusOnCurrentBranchMode("refs/remotes/origin/main"), Is.EqualTo("--topo-order --first-parent --simplify-by-decoration HEAD refs/remotes/origin/main"));
-            });
+            Assert.Multiple(
+                () => Assert.Equal("--topo-order --reflog --first-parent --simplify-by-decoration --branches --remotes --tags HEAD", state.BuildHistoryParams_NormalMode("")),
+                () => Assert.Equal("--topo-order --first-parent --simplify-by-decoration HEAD refs/remotes/origin/main", state.BuildHistoryParams_FocusOnCurrentBranchMode("refs/remotes/origin/main")));
         }
 
-        [Test]
+        [Fact]
         public void BuildHistoryParams_IncludedFilters_UsesEachReferenceKindInOrder()
         {
             var state = new RepositoryUIStates
@@ -147,15 +138,16 @@ namespace SourceGit.Tests
                 ],
             };
 
-            Assert.That(state.BuildHistoryParams_NormalMode(""), Is.EqualTo("--date-order refs/heads/main --branches=feature/* refs/remotes/origin/main --remotes=origin/topic/* refs/tags/v1 "));
+            Assert.Equal("--date-order refs/heads/main --branches=feature/* refs/remotes/origin/main --remotes=origin/topic/* refs/tags/v1 ", state.BuildHistoryParams_NormalMode(""));
         }
 
-        [TestCase(null, false, TestName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_NoOperation")]
-        [TestCase("MERGE_HEAD", false, TestName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_Merge")]
-        [TestCase("CHERRY_PICK_HEAD", false, TestName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_CherryPick")]
-        [TestCase("REVERT_HEAD", false, TestName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_Revert")]
-        [TestCase("rebase-merge", true, TestName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_RebaseMerge")]
-        [TestCase("rebase-apply", true, TestName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_RebaseApply")]
+        [Theory]
+        [InlineData(null, false, TestDisplayName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_NoOperation", Label = "")]
+        [InlineData("MERGE_HEAD", false, TestDisplayName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_Merge", Label = "")]
+        [InlineData("CHERRY_PICK_HEAD", false, TestDisplayName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_CherryPick", Label = "")]
+        [InlineData("REVERT_HEAD", false, TestDisplayName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_Revert", Label = "")]
+        [InlineData("rebase-merge", true, TestDisplayName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_RebaseMerge", Label = "")]
+        [InlineData("rebase-apply", true, TestDisplayName = "BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead_RebaseApply", Label = "")]
         public void BuildHistoryParams_ExcludedFilters_GroupScopesAndPreserveInProgressHead(string? marker, bool markerIsDirectory)
         {
             using var directory = new TestDirectory();
@@ -185,43 +177,43 @@ namespace SourceGit.Tests
                 "--exclude=\"origin/main\" --decorate-refs-exclude=\"refs/remotes/origin/main\" " +
                 "--exclude=origin/HEAD --remotes --exclude=\"v1\" --decorate-refs-exclude=\"refs/tags/v1\" --tags ";
 
-            Assert.That(state.BuildHistoryParams_NormalMode(directory.Path), Is.EqualTo(expected));
+            Assert.Equal(expected, state.BuildHistoryParams_NormalMode(directory.Path));
         }
 
-        [Test]
+        [Fact]
         public void AddRecentCommitMessage_NormalizesPromotesAndBoundsHistory()
         {
             var state = new RepositoryUIStates();
             state.AddRecentCommitMessage("  subject\r\nbody  ");
-            Assert.That(state.RecentCommitMessages, Is.EqualTo(new[] { "subject\nbody" }));
+            Assert.Equal(new[] { "subject\nbody" }, state.RecentCommitMessages);
 
             for (var index = 1; index <= 8; index++)
                 state.AddRecentCommitMessage($"message-{index}");
-            Assert.That(state.RecentCommitMessages, Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 "message-8", "message-7", "message-6", "message-5", "message-4", "message-3", "message-2", "message-1", "subject\nbody",
-            }));
+            }, state.RecentCommitMessages);
 
             state.AddRecentCommitMessage("message-9");
-            Assert.That(state.RecentCommitMessages, Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 "message-9", "message-8", "message-7", "message-6", "message-5", "message-4", "message-3", "message-2", "message-1", "subject\nbody",
-            }));
+            }, state.RecentCommitMessages);
 
             state.AddRecentCommitMessage("message-10");
-            Assert.That(state.RecentCommitMessages, Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 "message-10", "message-9", "message-8", "message-7", "message-6", "message-5", "message-4", "message-3", "message-2", "message-1",
-            }));
+            }, state.RecentCommitMessages);
 
             state.AddRecentCommitMessage(" message-3 ");
             string[] promoted = ["message-3", "message-10", "message-9", "message-8", "message-7", "message-6", "message-5", "message-4", "message-2", "message-1"];
-            Assert.That(state.RecentCommitMessages, Is.EqualTo(promoted));
+            Assert.Equal(promoted, state.RecentCommitMessages);
             state.AddRecentCommitMessage("message-3");
-            Assert.That(state.RecentCommitMessages, Is.EqualTo(promoted));
+            Assert.Equal(promoted, state.RecentCommitMessages);
         }
 
-        [Test]
+        [Fact]
         public void RepositoryUIStates_SaveThenLoad_RoundTripsUserChoicesAndHistory()
         {
             using var directory = new TestDirectory();
@@ -239,24 +231,23 @@ namespace SourceGit.Tests
             var file = Path.Combine(directory.Path, "sourcegit.uistates");
             using var json = JsonDocument.Parse(File.ReadAllText(file));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(loaded.HistoryShowFlags, Is.EqualTo(HistoryShowFlags.Reflog | HistoryShowFlags.FirstParentOnly));
-                Assert.That(loaded.AuthorColumnWidth, Is.EqualTo(173.5));
-                Assert.That(loaded.PreferRebaseInsteadOfMerge, Is.False);
-                Assert.That(loaded.PinnedBranches, Is.EqualTo(new[] { "refs/heads/feature" }));
-                Assert.That(Filters(loaded), Is.EqualTo(new[] { ("v1", FilterType.Tag, FilterMode.Excluded) }));
-                Assert.That(loaded.HistoryFilters[0].IsValid, Is.True);
-                Assert.That(loaded.LastCommitMessage, Is.EqualTo("summary\nbody"));
-                Assert.That(loaded.RecentCommitMessages, Is.EqualTo(new[] { "first", "second" }));
-                Assert.That(json.RootElement.GetProperty("HistoryFilters")[0].TryGetProperty("IsValid", out _), Is.False);
-                Assert.That(json.RootElement.GetProperty("LastCommitMessage").GetString(), Is.EqualTo("summary\nbody"));
-                Assert.That(File.Exists(file + ".tmp"), Is.False);
-            });
+            Assert.Multiple(
+                () => Assert.Equal(HistoryShowFlags.Reflog | HistoryShowFlags.FirstParentOnly, loaded.HistoryShowFlags),
+                () => Assert.Equal(173.5, loaded.AuthorColumnWidth),
+                () => Assert.False(loaded.PreferRebaseInsteadOfMerge),
+                () => Assert.Equal(new[] { "refs/heads/feature" }, loaded.PinnedBranches),
+                () => Assert.Equal(new[] { ("v1", FilterType.Tag, FilterMode.Excluded) }, Filters(loaded)),
+                () => Assert.True(loaded.HistoryFilters[0].IsValid),
+                () => Assert.Equal("summary\nbody", loaded.LastCommitMessage),
+                () => Assert.Equal(new[] { "first", "second" }, loaded.RecentCommitMessages),
+                () => Assert.False(json.RootElement.GetProperty("HistoryFilters")[0].TryGetProperty("IsValid", out _)),
+                () => Assert.Equal("summary\nbody", json.RootElement.GetProperty("LastCommitMessage").GetString()),
+                () => Assert.False(File.Exists(file + ".tmp")));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public void RepositoryUIStates_Load_MissingOrMalformedContent_UsesDefaults(bool corruptFile)
         {
             using var directory = new TestDirectory();
@@ -265,25 +256,21 @@ namespace SourceGit.Tests
 
             var state = RepositoryUIStates.Load(directory.Path);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(state.PreferRebaseInsteadOfMerge, Is.True);
-                Assert.That(state.HistoryShowFlags, Is.EqualTo(HistoryShowFlags.None));
-                Assert.That(state.HistoryFilters, Is.Empty);
-                Assert.That(state.RecentCommitMessages, Is.Empty);
-            });
+            Assert.Multiple(
+                () => Assert.True(state.PreferRebaseInsteadOfMerge),
+                () => Assert.Equal(HistoryShowFlags.None, state.HistoryShowFlags),
+                () => Assert.Empty(state.HistoryFilters),
+                () => Assert.Empty(state.RecentCommitMessages));
         }
 
-        [Test]
+        [Fact]
         public void RepositorySettings_CustomActions_MoveAndRemovePreserveRelativeOrder()
         {
             var settings = new RepositorySettings();
             var first = settings.AddNewCustomAction();
-            Assert.Multiple(() =>
-            {
-                Assert.That(first.Name, Is.EqualTo("Unnamed Action"));
-                Assert.That(settings.CustomActions, Is.EqualTo(new[] { first }));
-            });
+            Assert.Multiple(
+                () => Assert.Equal("Unnamed Action", first.Name),
+                () => Assert.Equal(new[] { first }, settings.CustomActions));
             first.Name = "A";
             var second = settings.AddNewCustomAction();
             second.Name = "B";
@@ -291,18 +278,18 @@ namespace SourceGit.Tests
             third.Name = "C";
 
             settings.MoveCustomActionUp(second);
-            Assert.That(settings.CustomActions.Select(action => action.Name), Is.EqualTo(new[] { "B", "A", "C" }));
+            Assert.Equal(new[] { "B", "A", "C" }, settings.CustomActions.Select(action => action.Name));
             settings.MoveCustomActionUp(second);
-            Assert.That(settings.CustomActions.Select(action => action.Name), Is.EqualTo(new[] { "B", "A", "C" }));
+            Assert.Equal(new[] { "B", "A", "C" }, settings.CustomActions.Select(action => action.Name));
 
             settings.MoveCustomActionDown(second);
-            Assert.That(settings.CustomActions.Select(action => action.Name), Is.EqualTo(new[] { "A", "B", "C" }));
+            Assert.Equal(new[] { "A", "B", "C" }, settings.CustomActions.Select(action => action.Name));
             settings.MoveCustomActionDown(third);
             settings.RemoveCustomAction(null!);
-            Assert.That(settings.CustomActions.Select(action => action.Name), Is.EqualTo(new[] { "A", "B", "C" }));
+            Assert.Equal(new[] { "A", "B", "C" }, settings.CustomActions.Select(action => action.Name));
 
             settings.RemoveCustomAction(second);
-            Assert.That(settings.CustomActions.Select(action => action.Name), Is.EqualTo(new[] { "A", "C" }));
+            Assert.Equal(new[] { "A", "C" }, settings.CustomActions.Select(action => action.Name));
         }
 
         private static (string, FilterType, FilterMode)[] Filters(RepositoryUIStates state) =>

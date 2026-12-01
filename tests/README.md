@@ -1,35 +1,80 @@
 # SourceGit application tests
 
-Run the suite with .NET 10, Git, and the checked-out AvaloniaEdit submodule:
+Run the suite from the repository root with .NET 10, Git, and the checked-out AvaloniaEdit submodule:
 
 ```sh
 git submodule update --init --recursive
-dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --logger "trx;LogFileName=sourcegit.trx" --results-directory TestResults
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults
 ```
 
-The project uses the existing NUnit 4 / VSTest runner. It remains outside the application's packaging solution. `DisableAOT=true` applies to the app reference as well as the tests, keeping test compilation separate from native release publishing. No mocking framework or coverage collector is required.
+The project uses **xUnit v3 and Microsoft.Testing.Platform (MTP)**. Root `global.json` selects .NET 10 native MTP integration; the test project sets `OutputType=Exe` and `UseMicrosoftTestingPlatformRunner=true`. Pass MTP options directly, without the older `--` bridge separator. VSTest options such as `--logger`, `--collect`, and `--filter` no longer apply.
 
-To run one fixture, append a filter such as `--filter FullyQualifiedName~GitWorkingTreeTests`. To inspect discovered cases, use the same command with `--list-tests` instead of the logger/result arguments. A successful discovery run does not replace execution.
+The app test project remains outside the application's packaging solution, so use the explicit `--project` entry point above. `DisableAOT=true` applies to the app reference as well as the tests, keeping test compilation separate from native release publishing. The AvaloniaEdit submodule has its own test project and runner configuration; these commands run SourceGit's application tests.
 
-## Coverage
+## Run with full-suite coverage
 
-The suite combines three kinds of tests:
+This is the same unfiltered test run used by CI, with production-code coverage enabled:
 
-- **Unit tests** exercise parsing, generated patches, diff options and coordinates, commit graphs, rebase files, binary reads, statistics, converters, preferences, validation, message composition, and AI configuration.
-- **Git integration tests** create disposable local repositories and call SourceGit's command classes. They check command errors, index/worktree state, commits and history, branches/tags, stashes, diffs and patches, conflict resolution, local remotes, and worktrees. Raw Git seeds fixtures and provides independent state checks.
-- **Headless Avalonia tests** load the real application resources, compiled XAML, fonts, and Skia renderer. They exercise SourceGit controls and view-model composition with actual keyboard/pointer input where appropriate.
+```sh
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults --coverlet
+```
 
-See [coverage.md](coverage.md) for the behavior map and coverage boundaries. These are behavioral regression tests; their case count is not a line-coverage percentage.
+All application tests contribute to the report. `SourceGit.Tests/testconfig.json` includes the production `SourceGit.dll` module and excludes the test assembly and dependency assemblies from the coverage denominator. It does not filter test fixtures or select only `MigrationTests`. The explicit configuration retains automatic properties and authored lambda/closure code; it excludes code marked `GeneratedCodeAttribute` or an explicit coverage opt-out. Missing source files are not used to drop entire assemblies. The test project uses readable Avalonia XAML helper names so compiled markup can remain in the Cobertura report; the separate application publishing configuration keeps its normal Release names. Case counts and line/branch coverage measure different things; see [coverage.md](coverage.md) for the latest measured results, behavior map, and limitations.
 
-### Existing coverage retained
+The reports are `TestResults/sourcegit.trx` and `TestResults/coverage.cobertura.<timestamp>.xml`. Rendered PNGs remain under `tests/SourceGit.Tests/bin/Release/net10.0/MigrationScreenshots/` and are attached to the relevant test results. Generated results are ignored by Git.
 
-The original 12 Avalonia 12 migration cases in `MigrationTests.cs` remain intact. They cover both window templates and overlay placement, confirmation dialog choices, Enter/Space and arrow/Shift selection in `ListBoxEx`, compiled branch-form binding/validation, the read-only revision editor, diff scroll binding and context replacement, and branch descriptions in platform/overlay popup hosts. Four rendered PNGs remain attached to results and saved in `MigrationScreenshots` under the test output directory.
+The test project references these runner/report packages:
 
-The AvaloniaEdit submodule already has tests for document storage and lines, anchors, undo, editing/read-only sections, search, highlighting, TextMate, rendering, and collections. SourceGit tests exercise its own use of those components rather than repeating the editor's internal suite. The command above does not run AvaloniaEdit's separate test project.
+| Package | Version | Purpose |
+| --- | --- | --- |
+| `Avalonia.Headless.XUnit` | 12.2.0, shared with the app | UI dispatcher and headless fact/theory integration |
+| `xunit.v3.mtp-v2` | 3.2.2 | xUnit v3 with native MTP v2 support; matches Avalonia 12.2's own test stack |
+| `Microsoft.Testing.Extensions.TrxReport` | 2.5.3 | Owns `--report-trx` and the TRX filename option |
+| `coverlet.MTP` | 10.1.1 | Owns `--coverlet` and produces the configured Cobertura coverage report |
+
+## Select or discover tests
+
+Examples using xUnit's native MTP filters:
+
+```sh
+# One fixture.
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --filter-class SourceGit.Tests.GitWorkingTreeTests
+
+# One mutually exclusive test category: Unit, Integration, or Headless.
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --filter-trait Category=Headless
+
+# Discover the entire suite without executing it.
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --list-tests
+```
+
+`--filter-method` accepts a fully qualified method name. Different filter types combine with AND; do not combine filters unless their intersection is intended. xUnit also supports [query filters](https://xunit.net/docs/query-filter-language) via `--filter-query` for more complex selections. A successful discovery run does not replace execution, and an accidental empty test selection remains an error.
+
+After building, the test executable can also run directly:
+
+```sh
+dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --filter-trait Category=Headless
+```
+
+## Suite composition
+
+The 519 expanded cases are classified once each through `Category` traits:
+
+| Kind | Cases | Share |
+| --- | ---: | ---: |
+| Unit/component | 351 | 67.6% |
+| Git integration | 98 | 18.9% |
+| Avalonia headless | 70 | 13.5% |
+| **Total** | **519** | **100.0%** |
+
+Unit/component tests include pure calculations and isolated temporary-file component checks. Git integration tests invoke SourceGit's command classes against disposable local repositories. Headless tests load the real application resources, compiled XAML, fonts, and Skia renderer; some also use local Git, but are counted in Headless to avoid overlap.
+
+The original 12 Avalonia 12 migration cases remain, ported to xUnit. The expanded suite includes parsing, generated patches, diff coordinates, graphs, rebase files, binary reads, statistics, converters, preferences, validation, message composition, local AI configuration/tools, and Git workflows. The later recovered scenarios cover clipboard paste, typed repository drag-over, theme/font loading, synchronized split-diff scrolling, and keyboard variants.
+
+The AvaloniaEdit submodule already tests document storage and lines, anchors, undo, editing/read-only sections, search, highlighting, TextMate, rendering, and collections. SourceGit tests exercise its own use of those components rather than repeating the editor's internal suite.
 
 ## Isolation and repeatability
 
-An assembly setup configures unique temporary config/cache directories before either ordinary NUnit fixtures or headless tests run. Cleanup removes only directories owned by the current test process. Fixtures that touch shared application state run without parallel execution and restore changed preferences.
+An xUnit assembly fixture configures unique temporary config/cache directories and the isolated Git environment before ordinary or headless tests run. All application tests run serially because preferences, environment variables, and Avalonia state are shared. The fixture stops the shared headless dispatcher before restoring the environment and deleting owned temporary files. Culture-specific fixtures restore their original formatting culture; individual tests restore changed preferences and close their windows.
 
 The Git environment uses a private configuration, fixed test identity and timestamps, empty hooks/templates, disabled signing and interactive prompts, and file-only transport. It clears inherited Git overrides for the duration of the suite and restores them afterward. Git objects marked read-only on Windows are made writable during cleanup. No test uses an existing user repository.
 
@@ -37,6 +82,18 @@ AI fixtures use fake values in the temporary configuration, uniquely named tempo
 
 The tests do not start SourceGit's desktop lifetime, repository watchers, or launcher services. Headless checks do not replace native window, clipboard, IME, drag/drop, credential helper, or external-tool validation. Successful NativeAOT publishing is also a separate packaging check.
 
-## CI
+## Restricted execution environments
 
-The `Tests` workflow runs this project on Linux, Windows, and macOS and uploads the TRX report and migration screenshots. Its environment disables Avalonia, .NET CLI, and test-platform telemetry using their documented opt-outs. Local execution on one operating system does not establish that the other matrix jobs have passed.
+The .NET 10 test coordinator, Microsoft TRX extension, and MTP coverage controller use named pipes. If an execution host blocks pipe creation, direct MTP execution with xUnit's own report options can still run the tests:
+
+```sh
+dotnet tests/SourceGit.Tests/bin/Release/net10.0/SourceGit.Tests.dll --report-xunit --report-xunit-filename sourcegit.xml --report-xunit-trx --report-xunit-trx-filename sourcegit.trx --results-directory TestResults
+```
+
+The local validation used this supported entry point and `coverlet.console` 10.1.1 around the same complete run. See [coverage.md](coverage.md) for the measured report and matching instrumentation settings. This does not establish that the SDK-coordinated CI command has run successfully on this host.
+
+## CI and guidance
+
+The reusable `Tests` workflow runs the entire project with coverage on Linux, Windows, and macOS and uploads the TRX report, Cobertura report, Markdown coverage summary, and rendered frames. Each job also displays its actual test count and line/branch totals in the GitHub Actions summary. Both CI and release packaging depend on this test workflow succeeding. Its environment disables Avalonia, .NET CLI, and test-platform telemetry using their documented opt-outs. Local execution on one operating system does not establish that the other matrix jobs have passed.
+
+The migration follows the downloaded [dotnet-test-migration plugin](https://github.com/dotnet/skills/tree/9eaf7c5a06c28df63e70268ea9c9363c20a7ca04/plugins/dotnet-test-migration), the `dotnet-test`/`dotnet` guidance from the same commit, and official [xUnit MTP](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform), [Avalonia headless xUnit](https://docs.avaloniaui.net/docs/testing/headless-xunit), and [MTP coverage](https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-code-coverage) documentation.

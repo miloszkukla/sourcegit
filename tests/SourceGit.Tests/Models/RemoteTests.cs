@@ -1,77 +1,72 @@
-using NUnit.Framework;
+using Xunit;
 
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Unit")]
     public class RemoteTests
     {
-        [TestCase("https://host.example/group/repo", false)]
-        [TestCase("http://host.example/group/repo.git", false)]
-        [TestCase("git://host.example/group/repo", false)]
-        [TestCase("git@host.example:group/repo.git", true)]
-        [TestCase("ssh://user@host.example:2222/group/repo.git", true)]
-        [TestCase("ssh://host.example/group/repo", true)]
-        [TestCase("file:///repo", false)]
-        [TestCase("./repo", false)]
-        [TestCase("../repo", false)]
+        [Theory]
+        [InlineData("https://host.example/group/repo", false)]
+        [InlineData("http://host.example/group/repo.git", false)]
+        [InlineData("git://host.example/group/repo", false)]
+        [InlineData("git@host.example:group/repo.git", true)]
+        [InlineData("ssh://user@host.example:2222/group/repo.git", true)]
+        [InlineData("ssh://host.example/group/repo", true)]
+        [InlineData("file:///repo", false)]
+        [InlineData("./repo", false)]
+        [InlineData("../repo", false)]
         public void IsValidUrl_SupportedForms_RecognizesTransport(string value, bool isSsh)
         {
-            Assert.Multiple(() =>
-            {
-                Assert.That(Remote.IsValidURL(value), Is.True);
-                Assert.That(Remote.IsSSH(value), Is.EqualTo(isSsh));
-            });
+            Assert.Multiple(
+                () => Assert.True(Remote.IsValidURL(value)),
+                () => Assert.Equal(isSsh, Remote.IsSSH(value)));
         }
 
-        [TestCase(null)]
-        [TestCase("")]
-        [TestCase(" ")]
-        [TestCase("https://host.example/")]
-        [TestCase("https://host.example/repo.")]
-        [TestCase("ftp://host.example/group/repo")]
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData(" ")]
+        [InlineData("https://host.example/")]
+        [InlineData("https://host.example/repo.")]
+        [InlineData("ftp://host.example/group/repo")]
         public void IsValidUrl_InvalidForms_RejectsInput(string? value)
         {
-            Assert.Multiple(() =>
-            {
-                Assert.That(Remote.IsValidURL(value!), Is.False);
-                Assert.That(Remote.IsSSH(value!), Is.False);
-            });
+            Assert.Multiple(
+                () => Assert.False(Remote.IsValidURL(value!)),
+                () => Assert.False(Remote.IsSSH(value!)));
         }
 
-        [Test]
+        [Fact]
         public void IsValidUrl_LocalDirectory_AcceptsOnlyExistingAbsolutePath()
         {
             using var directory = new TestDirectory();
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(Remote.IsValidURL(directory.Path), Is.True);
-                Assert.That(Remote.IsValidURL(Path.Combine(directory.Path, "missing")), Is.False);
-            });
+            Assert.Multiple(
+                () => Assert.True(Remote.IsValidURL(directory.Path)),
+                () => Assert.False(Remote.IsValidURL(Path.Combine(directory.Path, "missing"))));
         }
 
-        [TestCase("https://user:password@gitlab.example:8443/group/repo.git", "https://gitlab.example:8443/group/repo")]
-        [TestCase("https://user:password@github.com:443/org/repo.git", "https://github.com/org/repo")]
-        [TestCase("http://user:password@forge.example:80/org/repo.git", "http://forge.example/org/repo")]
-        [TestCase("https://forge.example/org/repo?secret=discard#fragment", "https://forge.example/org/repo")]
+        [Theory]
+        [InlineData("https://user:password@gitlab.example:8443/group/repo.git", "https://gitlab.example:8443/group/repo")]
+        [InlineData("https://user:password@github.com:443/org/repo.git", "https://github.com/org/repo")]
+        [InlineData("http://user:password@forge.example:80/org/repo.git", "http://forge.example/org/repo")]
+        [InlineData("https://forge.example/org/repo?secret=discard#fragment", "https://forge.example/org/repo")]
         public void TryGetVisitUrl_Http_RemovesPrivatePartsAndPreservesNonDefaultPort(string remoteUrl, string expected)
         {
             var remote = new Remote { URL = remoteUrl };
 
             var result = remote.TryGetVisitURL(out var visitUrl);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result, Is.True);
-                Assert.That(visitUrl, Is.EqualTo(expected));
-            });
+            Assert.Multiple(
+                () => Assert.True(result),
+                () => Assert.Equal(expected, visitUrl));
         }
 
-        [TestCase("git@github.com:org/repo.git", "github.com", "https://github.com/org/repo")]
-        [TestCase("git@ssh.bitbucket.org:org/repo.git", "bitbucket.org", "https://bitbucket.org/org/repo")]
+        [Theory]
+        [InlineData("git@github.com:org/repo.git", "github.com", "https://github.com/org/repo")]
+        [InlineData("git@ssh.bitbucket.org:org/repo.git", "bitbucket.org", "https://bitbucket.org/org/repo")]
         public void TryGetVisitUrl_Ssh_UsesKnownHttpsAndBitbucketWebHosts(string remoteUrl, string httpsHost, string expected)
         {
             // These built-in host branches seed the cache without starting a network check.
@@ -80,73 +75,69 @@ namespace SourceGit.Tests
 
             var result = remote.TryGetVisitURL(out var visitUrl);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result, Is.True);
-                Assert.That(visitUrl, Is.EqualTo(expected));
-            });
+            Assert.Multiple(
+                () => Assert.True(result),
+                () => Assert.Equal(expected, visitUrl));
         }
 
-        [Test]
+        [Fact]
         public void TryGetVisitUrl_UnsupportedTransport_ReturnsNoLink()
         {
             var remote = new Remote { URL = "file:///repo" };
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(remote.TryGetVisitURL(out var url), Is.False);
-                Assert.That(url, Is.Null);
-            });
+            var result = remote.TryGetVisitURL(out var url);
+
+            Assert.Multiple(
+                () => Assert.False(result),
+                () => Assert.Null(url));
         }
 
-        [Test]
+        [Fact]
         public void TryGetVisitUrl_UncachedSshHost_UsesHttpWithoutCheckingNetwork()
         {
             var remote = new Remote { URL = "git@sourcegit-uncached-tests.invalid:team/repo.git" };
 
             var result = remote.TryGetVisitURL(out var url);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result, Is.True);
-                Assert.That(url, Is.EqualTo("http://sourcegit-uncached-tests.invalid/team/repo"));
-            });
+            Assert.Multiple(
+                () => Assert.True(result),
+                () => Assert.Equal("http://sourcegit-uncached-tests.invalid/team/repo", url));
         }
 
-        [TestCase("github.com", "/compare/feature%2fa+b?expand=1")]
-        [TestCase("gitlab.example", "/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature%2fa+b")]
-        [TestCase("gitee.com", "/pulls/new?source=feature%2fa+b")]
-        [TestCase("bitbucket.org", "/pull-requests/new?source=feature%2fa+b")]
-        [TestCase("gitea.org", "/compare/feature%2fa+b")]
-        [TestCase("dev.azure.com", "/pullrequestcreate?sourceRef=feature%2fa+b")]
-        [TestCase("team.visualstudio.com", "/pullrequestcreate?sourceRef=feature%2fa+b")]
+        [Theory]
+        [InlineData("github.com", "/compare/feature%2fa+b?expand=1")]
+        [InlineData("gitlab.example", "/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature%2fa+b")]
+        [InlineData("gitee.com", "/pulls/new?source=feature%2fa+b")]
+        [InlineData("bitbucket.org", "/pull-requests/new?source=feature%2fa+b")]
+        [InlineData("gitea.org", "/compare/feature%2fa+b")]
+        [InlineData("dev.azure.com", "/pullrequestcreate?sourceRef=feature%2fa+b")]
+        [InlineData("team.visualstudio.com", "/pullrequestcreate?sourceRef=feature%2fa+b")]
         public void TryGetCreatePullRequestUrl_SupportedHost_EncodesBranchInServiceRoute(string host, string suffix)
         {
             var remote = new Remote { URL = $"https://{host}/org/repo.git" };
 
             var result = remote.TryGetCreatePullRequestURL(out var url, "feature/a b");
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result, Is.True);
-                Assert.That(url, Is.EqualTo($"https://{host}/org/repo{suffix}"));
-            });
+            Assert.Multiple(
+                () => Assert.True(result),
+                () => Assert.Equal($"https://{host}/org/repo{suffix}", url));
         }
 
-        [TestCase("https://unknown.example/org/repo")]
-        [TestCase("file:///repo")]
+        [Theory]
+        [InlineData("https://unknown.example/org/repo")]
+        [InlineData("file:///repo")]
         public void TryGetCreatePullRequestUrl_UnsupportedRemote_ReturnsNoLink(string remoteUrl)
         {
             var remote = new Remote { URL = remoteUrl };
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(remote.TryGetCreatePullRequestURL(out var url, "topic"), Is.False);
-                Assert.That(url, Is.Null);
-            });
+            var result = remote.TryGetCreatePullRequestURL(out var url, "topic");
+
+            Assert.Multiple(
+                () => Assert.False(result),
+                () => Assert.Null(url));
         }
 
-        [Test]
+        [Fact]
         public void CommitLinks_MixedHosts_PreservesOrderAndSelectsDistinctCommitRoutes()
         {
             var remotes = new List<Remote>
@@ -162,14 +153,14 @@ namespace SourceGit.Tests
 
             var links = CommitLink.Get(remotes);
 
-            Assert.That(links.Select(link => (link.Name, link.URLPrefix)), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("GitHub (org/one)", "https://github.com/org/one/commit/"),
                 ("GitLab (team/two)", "https://gitlab.example/team/two/-/commit/"),
                 ("BitBucket (team/three)", "https://bitbucket.org/team/three/commits/"),
                 ("Codeberg (team/four)", "https://codeberg.org/team/four/commit/"),
                 ("sourcehut (~team/five)", "https://git.sr.ht/~team/five/commit/"),
-            }));
+            }, links.Select(link => (link.Name, link.URLPrefix)));
         }
     }
 }

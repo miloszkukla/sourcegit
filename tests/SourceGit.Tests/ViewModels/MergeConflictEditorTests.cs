@@ -1,12 +1,11 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Unit")]
     public class MergeConflictEditorTests
     {
-        [Test]
+        [Fact]
         public void MergeEditor_ParsesStandardConflictsAndRetainsCommonLines()
         {
             using var directory = new TestDirectory();
@@ -17,36 +16,37 @@ namespace SourceGit.Tests
             });
             var editor = CreateEditor(directory, content);
 
-            Assert.That(editor.ConflictRegions.Select(x => (x.StartLineInOriginal, x.EndLineInOriginal)), Is.EqualTo(new[] { (1, 6), (8, 12) }));
-            Assert.That(editor.ConflictRegions[0].OursContent, Is.EqualTo(new[] { "ours-one", "ours-two" }));
-            Assert.That(editor.ConflictRegions[0].TheirsContent, Is.EqualTo(new[] { "theirs-one" }));
-            Assert.That(editor.ConflictRegions[1].OursContent, Is.EqualTo(new[] { "ours-last" }));
-            Assert.That(editor.ConflictRegions[1].TheirsContent, Is.EqualTo(new[] { "theirs-last" }));
-            Assert.That(editor.ConflictRegions.Select(x => (x.StartMarker, x.EndMarker)), Is.EqualTo(new[]
+            Assert.Equal(new[] { (1, 6), (8, 12) }, editor.ConflictRegions.Select(x => (x.StartLineInOriginal, x.EndLineInOriginal)));
+            Assert.Equal(new[] { "ours-one", "ours-two" }, editor.ConflictRegions[0].OursContent);
+            Assert.Equal(new[] { "theirs-one" }, editor.ConflictRegions[0].TheirsContent);
+            Assert.Equal(new[] { "ours-last" }, editor.ConflictRegions[1].OursContent);
+            Assert.Equal(new[] { "theirs-last" }, editor.ConflictRegions[1].TheirsContent);
+            Assert.Equal(new[]
             {
                 ("<<<<<<< ours", ">>>>>>> theirs"), ("<<<<<<< ours-second", ">>>>>>> theirs-second"),
-            }));
-            Assert.That(editor.ResultLines.Select(x => x.Content), Is.EqualTo(content.Split('\n')));
-            Assert.That(editor.OursLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => (x.Content, x.LineNumber)), Is.EqualTo(new[]
+            }, editor.ConflictRegions.Select(x => (x.StartMarker, x.EndMarker)));
+            Assert.Equal(content.Split('\n'), editor.ResultLines.Select(x => x.Content));
+            Assert.Equal(new[]
             {
                 ("prefix", "1"), ("ours-one", "2"), ("ours-two", "3"), ("between", "4"), ("ours-last", "5"), ("suffix", "6"),
-            }));
-            Assert.That(editor.TheirsLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => (x.Content, x.LineNumber)), Is.EqualTo(new[]
+            }, editor.OursLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => (x.Content, x.LineNumber)));
+            Assert.Equal(new[]
             {
                 ("prefix", "1"), ("theirs-one", "2"), ("between", "3"), ("theirs-last", "4"), ("suffix", "5"),
-            }));
-            Assert.That(editor.UnsolvedCount, Is.EqualTo(2));
-            Assert.That(editor.MaxLineNumber, Is.EqualTo(7));
-            Assert.That(new[] { 0, 7, 13, -1, 14 }.Select(editor.GetLineState), Is.All.EqualTo(Models.ConflictLineState.Normal));
-            Assert.That(new[] { 1, 8 }.Select(editor.GetLineState), Is.All.EqualTo(Models.ConflictLineState.ConflictBlockStart));
-            Assert.That(new[] { 6, 12 }.Select(editor.GetLineState), Is.All.EqualTo(Models.ConflictLineState.ConflictBlockEnd));
-            Assert.That(new[] { 2, 3, 4, 5, 9, 10, 11 }.Select(editor.GetLineState), Is.All.EqualTo(Models.ConflictLineState.ConflictBlock));
+            }, editor.TheirsLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => (x.Content, x.LineNumber)));
+            Assert.Equal(2, editor.UnsolvedCount);
+            Assert.Equal(7, editor.MaxLineNumber);
+            Assert.All(new[] { 0, 7, 13, -1, 14 }.Select(editor.GetLineState), item => Assert.Equal(Models.ConflictLineState.Normal, item));
+            Assert.All(new[] { 1, 8 }.Select(editor.GetLineState), item => Assert.Equal(Models.ConflictLineState.ConflictBlockStart, item));
+            Assert.All(new[] { 6, 12 }.Select(editor.GetLineState), item => Assert.Equal(Models.ConflictLineState.ConflictBlockEnd, item));
+            Assert.All(new[] { 2, 3, 4, 5, 9, 10, 11 }.Select(editor.GetLineState), item => Assert.Equal(Models.ConflictLineState.ConflictBlock, item));
         }
 
-        [TestCase(Models.ConflictResolution.UseOurs, TestName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_Ours")]
-        [TestCase(Models.ConflictResolution.UseTheirs, TestName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_Theirs")]
-        [TestCase(Models.ConflictResolution.UseBothMineFirst, TestName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_OursFirst")]
-        [TestCase(Models.ConflictResolution.UseBothTheirsFirst, TestName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_TheirsFirst")]
+        [Theory]
+        [InlineData(Models.ConflictResolution.UseOurs, TestDisplayName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_Ours", Label = "")]
+        [InlineData(Models.ConflictResolution.UseTheirs, TestDisplayName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_Theirs", Label = "")]
+        [InlineData(Models.ConflictResolution.UseBothMineFirst, TestDisplayName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_OursFirst", Label = "")]
+        [InlineData(Models.ConflictResolution.UseBothTheirsFirst, TestDisplayName = "MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers_TheirsFirst", Label = "")]
         public void MergeEditor_ResolveUsesRequestedOrderAndUndoRestoresMarkers(Models.ConflictResolution resolution)
         {
             using var directory = new TestDirectory();
@@ -62,52 +62,50 @@ namespace SourceGit.Tests
                 Models.ConflictResolution.UseBothMineFirst => new[] { "prefix", "ours1", "ours2", "theirs", "suffix" },
                 _ => new[] { "prefix", "theirs", "ours1", "ours2", "suffix" },
             };
-            Assert.That(editor.ResultLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => x.Content), Is.EqualTo(expected));
-            Assert.That(editor.ResultLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => x.LineNumber),
-                Is.EqualTo(Enumerable.Range(1, expected.Length).Select(x => x.ToString())));
-            Assert.That(editor.ResultLines.Count, Is.EqualTo(8), "Resolution preserves aligned panel height through padding.");
-            Assert.That(editor.UnsolvedCount, Is.Zero);
-            Assert.That(editor.ConflictRegions[0].IsResolved, Is.True);
-            Assert.That(editor.ConflictRegions[0].ResolutionType, Is.EqualTo(resolution));
-            Assert.That(editor.SelectedChunk, Is.Null);
-            Assert.That(editor.GetLineState(1), Is.EqualTo(Models.ConflictLineState.ResolvedBlockStart));
-            Assert.That(editor.GetLineState(6), Is.EqualTo(Models.ConflictLineState.ResolvedBlockEnd));
-            Assert.That(editor.GetLineState(7), Is.EqualTo(Models.ConflictLineState.Normal));
+            Assert.Equal(expected, editor.ResultLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => x.Content));
+            Assert.Equal(Enumerable.Range(1, expected.Length).Select(x => x.ToString()), editor.ResultLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => x.LineNumber));
+            Assert.True(editor.ResultLines.Count == 8, "Resolution preserves aligned panel height through padding.");
+            Assert.Equal(0, editor.UnsolvedCount);
+            Assert.True(editor.ConflictRegions[0].IsResolved);
+            Assert.Equal(resolution, editor.ConflictRegions[0].ResolutionType);
+            Assert.Null(editor.SelectedChunk);
+            Assert.Equal(Models.ConflictLineState.ResolvedBlockStart, editor.GetLineState(1));
+            Assert.Equal(Models.ConflictLineState.ResolvedBlockEnd, editor.GetLineState(6));
+            Assert.Equal(Models.ConflictLineState.Normal, editor.GetLineState(7));
 
             SelectFirst(editor);
             editor.Resolve(Models.ConflictResolution.None);
-            Assert.That(editor.ResultLines.Select(x => x.Content), Is.EqualTo(StandardConflict.Split('\n')));
-            Assert.That(editor.UnsolvedCount, Is.EqualTo(1));
-            Assert.That(editor.ConflictRegions[0].IsResolved, Is.False);
-            Assert.That(editor.ConflictRegions[0].ResolutionType, Is.EqualTo(Models.ConflictResolution.None));
-            Assert.That(editor.GetLineState(1), Is.EqualTo(Models.ConflictLineState.ConflictBlockStart));
-            Assert.That(editor.GetLineState(6), Is.EqualTo(Models.ConflictLineState.ConflictBlockEnd));
-            Assert.That(editor.SelectedChunk, Is.Null);
+            Assert.Equal(StandardConflict.Split('\n'), editor.ResultLines.Select(x => x.Content));
+            Assert.Equal(1, editor.UnsolvedCount);
+            Assert.False(editor.ConflictRegions[0].IsResolved);
+            Assert.Equal(Models.ConflictResolution.None, editor.ConflictRegions[0].ResolutionType);
+            Assert.Equal(Models.ConflictLineState.ConflictBlockStart, editor.GetLineState(1));
+            Assert.Equal(Models.ConflictLineState.ConflictBlockEnd, editor.GetLineState(6));
+            Assert.Null(editor.SelectedChunk);
         }
 
-        [Test]
+        [Fact]
         public void MergeEditor_InvalidOrRepeatedResolutionLeavesContentUnchanged()
         {
             using var directory = new TestDirectory();
             var editor = CreateEditor(directory, StandardConflict);
             editor.Resolve(Models.ConflictResolution.UseOurs);
-            Assert.That(editor.ResultLines.Select(x => x.Content), Is.EqualTo(StandardConflict.Split('\n')));
+            Assert.Equal(StandardConflict.Split('\n'), editor.ResultLines.Select(x => x.Content));
             SelectFirst(editor);
             editor.Resolve("not a resolution");
             editor.Resolve(Models.ConflictResolution.None);
-            Assert.That(editor.UnsolvedCount, Is.EqualTo(1));
-            Assert.That(editor.ResultLines.Select(x => x.Content), Is.EqualTo(StandardConflict.Split('\n')));
+            Assert.Equal(1, editor.UnsolvedCount);
+            Assert.Equal(StandardConflict.Split('\n'), editor.ResultLines.Select(x => x.Content));
 
             editor.Resolve(Models.ConflictResolution.UseOurs);
             SelectFirst(editor);
             editor.Resolve(Models.ConflictResolution.UseTheirs);
-            Assert.That(editor.ConflictRegions[0].ResolutionType, Is.EqualTo(Models.ConflictResolution.UseOurs));
-            Assert.That(editor.ResultLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => x.Content),
-                Is.EqualTo(new[] { "prefix", "ours1", "ours2", "suffix" }));
-            Assert.That(editor.UnsolvedCount, Is.Zero);
+            Assert.Equal(Models.ConflictResolution.UseOurs, editor.ConflictRegions[0].ResolutionType);
+            Assert.Equal(new[] { "prefix", "ours1", "ours2", "suffix" }, editor.ResultLines.Where(x => x.Type != Models.ConflictLineType.None).Select(x => x.Content));
+            Assert.Equal(0, editor.UnsolvedCount);
         }
 
-        [Test]
+        [Fact]
         public async Task MergeEditor_UnresolvedSaveReportsErrorWithoutChangingFile()
         {
             using var directory = new TestDirectory();
@@ -115,41 +113,41 @@ namespace SourceGit.Tests
             var file = System.IO.Path.Combine(directory.Path, "conflict.txt");
             var before = File.ReadAllBytes(file);
 
-            Assert.That(await editor.SaveAndStageAsync(), Is.False);
+            Assert.False(await editor.SaveAndStageAsync());
 
-            Assert.That(editor.Error, Is.EqualTo("Cannot save: there are still unresolved conflicts."));
-            Assert.That(File.ReadAllBytes(file), Is.EqualTo(before));
-            Assert.That(editor.UnsolvedCount, Is.EqualTo(1));
+            Assert.Equal("Cannot save: there are still unresolved conflicts.", editor.Error);
+            Assert.Equal(before, File.ReadAllBytes(file));
+            Assert.Equal(1, editor.UnsolvedCount);
             editor.ClearErrorMessage();
-            Assert.That(editor.Error, Is.Empty);
+            Assert.Empty(editor.Error);
         }
 
-        [Test]
+        [Fact]
         public void MergeEditor_BinaryInputReportsUnsupported()
         {
             using var directory = new TestDirectory();
             var editor = CreateEditor(directory, "before\0after");
 
-            Assert.That(editor.Error, Is.EqualTo("Binary file is not supported."));
-            Assert.That(editor.ConflictRegions, Is.Empty);
-            Assert.That(editor.OursLines, Is.Empty);
-            Assert.That(editor.TheirsLines, Is.Empty);
-            Assert.That(editor.ResultLines, Is.Empty);
+            Assert.Equal("Binary file is not supported.", editor.Error);
+            Assert.Empty(editor.ConflictRegions);
+            Assert.Empty(editor.OursLines);
+            Assert.Empty(editor.TheirsLines);
+            Assert.Empty(editor.ResultLines);
         }
 
-        [Test]
+        [Fact]
         public async Task MergeEditor_MissingFileHasNoConflictsAndSaveCompletesWithoutWriting()
         {
             using var directory = new TestDirectory();
             var repo = new ViewModels.Repository(false, directory.Path, directory.CreateDirectory(".git"));
             var editor = new ViewModels.MergeConflictEditor(repo, new Models.Commit { SHA = new string('1', 40) }, "missing.txt");
 
-            Assert.That(editor.ConflictRegions, Is.Empty);
-            Assert.That(editor.ResultLines, Is.Empty);
-            Assert.That(editor.UnsolvedCount, Is.Zero);
-            Assert.That(editor.Error, Is.Empty);
-            Assert.That(await editor.SaveAndStageAsync(), Is.True);
-            Assert.That(File.Exists(System.IO.Path.Combine(directory.Path, "missing.txt")), Is.False);
+            Assert.Empty(editor.ConflictRegions);
+            Assert.Empty(editor.ResultLines);
+            Assert.Equal(0, editor.UnsolvedCount);
+            Assert.Empty(editor.Error);
+            Assert.True(await editor.SaveAndStageAsync());
+            Assert.False(File.Exists(System.IO.Path.Combine(directory.Path, "missing.txt")));
         }
 
         private static ViewModels.MergeConflictEditor CreateEditor(TestDirectory directory, string content)

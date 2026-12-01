@@ -1,18 +1,17 @@
 using System.Text;
 
-using NUnit.Framework;
+using Xunit;
 
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Unit")]
     public class PatchGeneratorTests
     {
         private const string Header = "diff --git \"a/file.txt\" \"b/file.txt\"\n--- a/file.txt\n+++ b/file.txt\n";
 
-        [Test]
+        [Fact]
         public void Generate_CombinedReplacement_WritesCompletePatchWithContext()
         {
             using var directory = new TestDirectory();
@@ -21,14 +20,13 @@ namespace SourceGit.Tests
 
             generator.Generate(path, false);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(generator.IsValid, Is.True);
-                Assert.That(File.ReadAllText(path), Is.EqualTo(Header + "@@ -1,3 +1,3 @@\n alpha\n-old\n+new\n omega\n"));
-            });
+            Assert.Multiple(
+                () => Assert.True(generator.IsValid),
+                () => Assert.Equal(Header + "@@ -1,3 +1,3 @@\n alpha\n-old\n+new\n omega\n", File.ReadAllText(path)));
         }
 
-        [TestCaseSource(nameof(SingleSideCases))]
+        [Theory]
+        [MemberData(nameof(SingleSideCases))]
         public void Generate_SingleSideSelection_UsesOnlyThatSidesChanges(bool oldSide, bool revert, string hunkAndBody)
         {
             using var directory = new TestDirectory();
@@ -37,10 +35,11 @@ namespace SourceGit.Tests
 
             generator.Generate(path, revert);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(Header + hunkAndBody));
+            Assert.Equal(Header + hunkAndBody, File.ReadAllText(path));
         }
 
-        [TestCaseSource(nameof(CombinedAdditionCases))]
+        [Theory]
+        [MemberData(nameof(CombinedAdditionCases))]
         public void Generate_CombinedAdditionOnly_SelectsContextForForwardOrReverseApplication(bool revert, string hunkAndBody)
         {
             using var directory = new TestDirectory();
@@ -49,11 +48,12 @@ namespace SourceGit.Tests
 
             generator.Generate(path, revert);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(Header + hunkAndBody));
+            Assert.Equal(Header + hunkAndBody, File.ReadAllText(path));
         }
 
-        [TestCase(false, "omega")]
-        [TestCase(true, "new")]
+        [Theory]
+        [InlineData(false, "omega")]
+        [InlineData(true, "new")]
         public void Generate_CombinedDeletionOnly_SelectsTailFromTheApplicationSide(bool revert, string tail)
         {
             using var directory = new TestDirectory();
@@ -62,12 +62,13 @@ namespace SourceGit.Tests
 
             generator.Generate(path, revert);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(Header + "@@ -1,3 +1,2 @@\n alpha\n-old\n " + tail + "\n"));
+            Assert.Equal(Header + "@@ -1,3 +1,2 @@\n alpha\n-old\n " + tail + "\n", File.ReadAllText(path));
         }
 
-        [TestCase(2, false, TestName = "Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks_FirstHunk")]
-        [TestCase(3, false, TestName = "Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks_TrailingIndicator")]
-        [TestCase(5, true, TestName = "Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks_BothHunks")]
+        [Theory]
+        [InlineData(2, false, TestDisplayName = "Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks_FirstHunk", Label = "")]
+        [InlineData(3, false, TestDisplayName = "Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks_TrailingIndicator", Label = "")]
+        [InlineData(5, true, TestDisplayName = "Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks_BothHunks", Label = "")]
         public void Generate_SelectionAcrossHunks_WritesOnlySelectedNonemptyHunks(int lastLine, bool includesSecondHunk)
         {
             using var directory = new TestDirectory();
@@ -92,10 +93,11 @@ namespace SourceGit.Tests
             var expected = Header + "@@ -1,1 +1,2 @@\n a\n+first\n";
             if (includesSecondHunk)
                 expected += "@@ -5,1 +6,2 @@\n b\n+second\n";
-            Assert.That(File.ReadAllText(path), Is.EqualTo(expected));
+            Assert.Equal(expected, File.ReadAllText(path));
         }
 
-        [TestCaseSource(nameof(SingleSideMultiHunkCases))]
+        [Theory]
+        [MemberData(nameof(SingleSideMultiHunkCases))]
         public void Generate_SingleSideAcrossHunks_AdjustsForChangesOmittedFromEarlierHunk(bool oldSide, bool revert, string hunkAndBody)
         {
             using var directory = new TestDirectory();
@@ -117,11 +119,12 @@ namespace SourceGit.Tests
 
             new PatchGenerator(Option(), diff, 0, 5, false, oldSide).Generate(path, revert);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(Header + hunkAndBody));
+            Assert.Equal(Header + hunkAndBody, File.ReadAllText(path));
         }
 
-        [TestCase(TextDiffLineType.Added, "@@ -1,1 +1,2 @@", "@@ -5,1 +6,2 @@", "@@ -5,1 +5,2 @@")]
-        [TestCase(TextDiffLineType.Deleted, "@@ -1,2 +1,1 @@", "@@ -6,1 +5,2 @@", "@@ -6,1 +6,2 @@")]
+        [Theory]
+        [InlineData(TextDiffLineType.Added, "@@ -1,1 +1,2 @@", "@@ -5,1 +6,2 @@", "@@ -5,1 +5,2 @@")]
+        [InlineData(TextDiffLineType.Deleted, "@@ -1,2 +1,1 @@", "@@ -6,1 +5,2 @@", "@@ -6,1 +6,2 @@")]
         public void Generate_LaterHunk_AdjustsNewStartForIgnoredChanges(TextDiffLineType earlierChange, string firstIndicator, string nextIndicator, string expectedIndicator)
         {
             using var directory = new TestDirectory();
@@ -144,10 +147,11 @@ namespace SourceGit.Tests
 
             generator.Generate(path, false);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(Header + expectedIndicator + "\n b\n+second\n"));
+            Assert.Equal(Header + expectedIndicator + "\n b\n+second\n", File.ReadAllText(path));
         }
 
-        [TestCaseSource(nameof(FileModeCases))]
+        [Theory]
+        [MemberData(nameof(FileModeCases))]
         public void Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker(int oldMode, int newMode, bool revert, string expected)
         {
             using var directory = new TestDirectory();
@@ -170,10 +174,10 @@ namespace SourceGit.Tests
 
             new PatchGenerator(Option(), diff, 0, 1, true, false).Generate(path, revert);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(expected));
+            Assert.Equal(expected, File.ReadAllText(path));
         }
 
-        [Test]
+        [Fact]
         public void Generate_RawContent_PreservesBytesInsteadOfDisplayText()
         {
             using var directory = new TestDirectory();
@@ -192,12 +196,13 @@ namespace SourceGit.Tests
             new PatchGenerator(Option(), diff, 0, 1, true, false).Generate(path, false);
 
             var expected = Encoding.UTF8.GetBytes(Header + "@@ -0,0 +1,1 @@\n+").Concat(new byte[] { 0xe9, 0x0a }).ToArray();
-            Assert.That(File.ReadAllBytes(path), Is.EqualTo(expected));
+            Assert.Equal(expected, File.ReadAllBytes(path));
         }
 
-        [TestCase(1, true, false, TestName = "Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile_NormalContext")]
-        [TestCase(3, false, true, TestName = "Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile_AdditionOnOldSide")]
-        [TestCase(2, false, false, TestName = "Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile_DeletionOnNewSide")]
+        [Theory]
+        [InlineData(1, true, false, TestDisplayName = "Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile_NormalContext", Label = "")]
+        [InlineData(3, false, true, TestDisplayName = "Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile_AdditionOnOldSide", Label = "")]
+        [InlineData(2, false, false, TestDisplayName = "Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile_DeletionOnNewSide", Label = "")]
         public void Generate_SelectionWithoutApplicableChanges_DoesNotCreateFile(int selectedLine, bool combined, bool oldSide)
         {
             using var directory = new TestDirectory();
@@ -206,53 +211,87 @@ namespace SourceGit.Tests
 
             generator.Generate(path, false);
 
-            Assert.Multiple(() =>
+            Assert.Multiple(
+                () => Assert.False(generator.IsValid),
+                () => Assert.False(File.Exists(path)));
+        }
+
+        public static IEnumerable<TheoryDataRow<bool, bool, string>> SingleSideCases()
+        {
+            yield return new TheoryDataRow<bool, bool, string>(true, false, "@@ -1,3 +1,2 @@\n alpha\n-old\n omega\n")
             {
-                Assert.That(generator.IsValid, Is.False);
-                Assert.That(File.Exists(path), Is.False);
-            });
+                TestDisplayName = "Generate_SingleSideSelection_UsesOnlyThatSidesChanges_OldSideForward",
+                Label = "",
+            };
+            yield return new TheoryDataRow<bool, bool, string>(false, false, "@@ -1,3 +1,4 @@\n alpha\n old\n+new\n omega\n")
+            {
+                TestDisplayName = "Generate_SingleSideSelection_UsesOnlyThatSidesChanges_NewSideForward",
+                Label = "",
+            };
+            yield return new TheoryDataRow<bool, bool, string>(true, true, "@@ -1,4 +1,3 @@\n alpha\n-old\n new\n omega\n")
+            {
+                TestDisplayName = "Generate_SingleSideSelection_UsesOnlyThatSidesChanges_OldSideReverse",
+                Label = "",
+            };
+            yield return new TheoryDataRow<bool, bool, string>(false, true, "@@ -1,2 +1,3 @@\n alpha\n+new\n omega\n")
+            {
+                TestDisplayName = "Generate_SingleSideSelection_UsesOnlyThatSidesChanges_NewSideReverse",
+                Label = "",
+            };
         }
 
-        private static IEnumerable<TestCaseData> SingleSideCases()
+        public static IEnumerable<TheoryDataRow<bool, string>> CombinedAdditionCases()
         {
-            yield return new TestCaseData(true, false, "@@ -1,3 +1,2 @@\n alpha\n-old\n omega\n")
-                .SetName("Generate_SingleSideSelection_UsesOnlyThatSidesChanges_OldSideForward");
-            yield return new TestCaseData(false, false, "@@ -1,3 +1,4 @@\n alpha\n old\n+new\n omega\n")
-                .SetName("Generate_SingleSideSelection_UsesOnlyThatSidesChanges_NewSideForward");
-            yield return new TestCaseData(true, true, "@@ -1,4 +1,3 @@\n alpha\n-old\n new\n omega\n")
-                .SetName("Generate_SingleSideSelection_UsesOnlyThatSidesChanges_OldSideReverse");
-            yield return new TestCaseData(false, true, "@@ -1,2 +1,3 @@\n alpha\n+new\n omega\n")
-                .SetName("Generate_SingleSideSelection_UsesOnlyThatSidesChanges_NewSideReverse");
+            yield return new TheoryDataRow<bool, string>(false, "@@ -1,3 +1,4 @@\n alpha\n old\n+new\n omega\n")
+            {
+                TestDisplayName = "Generate_CombinedAdditionOnly_SelectsContextForForwardOrReverseApplication_Forward",
+                Label = "",
+            };
+            yield return new TheoryDataRow<bool, string>(true, "@@ -1,2 +1,3 @@\n alpha\n+new\n omega\n")
+            {
+                TestDisplayName = "Generate_CombinedAdditionOnly_SelectsContextForForwardOrReverseApplication_Reverse",
+                Label = "",
+            };
         }
 
-        private static IEnumerable<TestCaseData> CombinedAdditionCases()
+        public static IEnumerable<TheoryDataRow<bool, bool, string>> SingleSideMultiHunkCases()
         {
-            yield return new TestCaseData(false, "@@ -1,3 +1,4 @@\n alpha\n old\n+new\n omega\n")
-                .SetName("Generate_CombinedAdditionOnly_SelectsContextForForwardOrReverseApplication_Forward");
-            yield return new TestCaseData(true, "@@ -1,2 +1,3 @@\n alpha\n+new\n omega\n")
-                .SetName("Generate_CombinedAdditionOnly_SelectsContextForForwardOrReverseApplication_Reverse");
+            yield return new TheoryDataRow<bool, bool, string>(true, false, "@@ -1,1 +1,0 @@\n-old-a\n@@ -5,1 +4,0 @@\n-old-b\n")
+            {
+                TestDisplayName = "Generate_SingleSideAcrossHunks_AdjustsForChangesOmittedFromEarlierHunk_OldSideForward",
+                Label = "",
+            };
+            yield return new TheoryDataRow<bool, bool, string>(false, true, "@@ -1,0 +1,1 @@\n+new-a\n@@ -5,0 +6,1 @@\n+new-b\n")
+            {
+                TestDisplayName = "Generate_SingleSideAcrossHunks_AdjustsForChangesOmittedFromEarlierHunk_NewSideReverse",
+                Label = "",
+            };
         }
 
-        private static IEnumerable<TestCaseData> SingleSideMultiHunkCases()
-        {
-            yield return new TestCaseData(true, false, "@@ -1,1 +1,0 @@\n-old-a\n@@ -5,1 +4,0 @@\n-old-b\n")
-                .SetName("Generate_SingleSideAcrossHunks_AdjustsForChangesOmittedFromEarlierHunk_OldSideForward");
-            yield return new TestCaseData(false, true, "@@ -1,0 +1,1 @@\n+new-a\n@@ -5,0 +6,1 @@\n+new-b\n")
-                .SetName("Generate_SingleSideAcrossHunks_AdjustsForChangesOmittedFromEarlierHunk_NewSideReverse");
-        }
-
-        private static IEnumerable<TestCaseData> FileModeCases()
+        public static IEnumerable<TheoryDataRow<int, int, bool, string>> FileModeCases()
         {
             const string opening = "diff --git \"a/file.txt\" \"b/file.txt\"\n";
             const string add = "+++ b/file.txt\n@@ -0,0 +1,1 @@\n+content\n\\ No newline at end of file\n";
-            yield return new TestCaseData(0, 100644, false, opening + "new file mode 100644\n--- /dev/null\n" + add)
-                .SetName("Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_NewFile");
-            yield return new TestCaseData(0, 100644, true, opening + "index aaaa..bbbb\n--- a/file.txt\n" + add)
-                .SetName("Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_RevertingNewFile");
-            yield return new TestCaseData(0, 0, false, opening + "index aaaa..bbbb\n--- a/file.txt\n" + add)
-                .SetName("Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_UnknownModes");
-            yield return new TestCaseData(100644, 0, false, opening + "index aaaa..bbbb 100644\n--- a/file.txt\n+++ b/file.txt\n@@ -1,1 +0,0 @@\n-content\n\\ No newline at end of file\n")
-                .SetName("Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_DeletedFile");
+            yield return new TheoryDataRow<int, int, bool, string>(0, 100644, false, opening + "new file mode 100644\n--- /dev/null\n" + add)
+            {
+                TestDisplayName = "Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_NewFile",
+                Label = "",
+            };
+            yield return new TheoryDataRow<int, int, bool, string>(0, 100644, true, opening + "index aaaa..bbbb\n--- a/file.txt\n" + add)
+            {
+                TestDisplayName = "Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_RevertingNewFile",
+                Label = "",
+            };
+            yield return new TheoryDataRow<int, int, bool, string>(0, 0, false, opening + "index aaaa..bbbb\n--- a/file.txt\n" + add)
+            {
+                TestDisplayName = "Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_UnknownModes",
+                Label = "",
+            };
+            yield return new TheoryDataRow<int, int, bool, string>(100644, 0, false, opening + "index aaaa..bbbb 100644\n--- a/file.txt\n+++ b/file.txt\n@@ -1,1 +0,0 @@\n-content\n\\ No newline at end of file\n")
+            {
+                TestDisplayName = "Generate_FileModes_EmitsExactHeaderAndNoNewlineMarker_DeletedFile",
+                Label = "",
+            };
         }
 
         private static DiffOption Option() => new(new Change { Path = "file.txt", WorkTree = ChangeState.Modified }, true);

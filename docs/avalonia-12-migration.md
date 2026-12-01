@@ -1,12 +1,17 @@
 # Avalonia 12 migration
 
+This document records the initial migration and its original 12-case validation
+snapshot. The application suite has since expanded and migrated to xUnit v3 /
+Microsoft.Testing.Platform. See [the current test instructions](../tests/README.md)
+and [whole-suite coverage metrics](../tests/coverage.md) for current evidence.
+
 ## Baseline and dependencies
 
 This migration starts from SourceGit `197646fd4e4cdd344bc9baa21aaedfbb4de53865` (the `v2026.25` release on `master`), which uses Avalonia 11.3.22 and .NET 10. The target framework remains `net10.0`.
 
 | Component | Migrated version |
 | --- | --- |
-| Avalonia, Desktop, Fonts.Inter, Themes.Fluent, Headless.NUnit | 12.2.0 |
+| Avalonia, Desktop, Fonts.Inter, Themes.Fluent, Headless.NUnit (initial test adapter) | 12.2.0 |
 | Avalonia.Controls.DataGrid | 12.1.2 |
 | AvaloniaUI.DiagnosticsSupport (Debug only) | 2.2.3 |
 | SourceGit AvaloniaEdit fork | `358f2c9e4ac57667c0183bf68f8869b110a69b1e` on `patch-on-12.x` |
@@ -51,7 +56,7 @@ Use a current .NET 10 SDK and initialize the pinned editor submodule:
 git submodule update --init --recursive
 dotnet build SourceGit.slnx -c Debug
 dotnet build SourceGit.slnx -c Release
-dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
 dotnet publish src/SourceGit.csproj -c Release -r linux-x64
 ```
 
@@ -59,7 +64,7 @@ The test project intentionally remains outside the packaging solution. It loads 
 
 The CI test workflow runs the same suite on Linux, Windows, and macOS. A configured workflow is not evidence that those remote jobs have run; consult the validation results below and the actual CI run when reviewing the change.
 
-## Validation results
+## Initial migration validation results
 
 Validation was performed on Debian 13, Linux x64, with .NET SDK 10.0.404 / runtime 10.0.15.
 

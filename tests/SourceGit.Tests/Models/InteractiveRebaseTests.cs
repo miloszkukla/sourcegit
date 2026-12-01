@@ -1,12 +1,12 @@
-using NUnit.Framework;
+using Xunit;
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
+    [Trait("Category", "Unit")]
     public class InteractiveRebaseTests
     {
-        [Test]
+        [Fact]
         public void WriteTodoList_PreservesJobOrderAndMapsEveryAction()
         {
             using var directory = new TestDirectory();
@@ -26,11 +26,11 @@ namespace SourceGit.Tests
 
             jobs.WriteTodoList(path);
 
-            Assert.That(File.ReadAllText(path), Is.EqualTo(string.Join(Environment.NewLine,
-                "r aaaa", "p bbbb", "e cccc", "s dddd", "f eeee", "d ffff", "")));
+            Assert.Equal(string.Join(Environment.NewLine,
+                "r aaaa", "p bbbb", "e cccc", "s dddd", "f eeee", "d ffff", ""), File.ReadAllText(path));
         }
 
-        [Test]
+        [Fact]
         public void WriteTodoList_EmptyJobsTruncatesAnExistingTodo()
         {
             using var directory = new TestDirectory();
@@ -38,11 +38,12 @@ namespace SourceGit.Tests
 
             new InteractiveRebaseJobCollection().WriteTodoList(path);
 
-            Assert.That(File.ReadAllBytes(path), Is.Empty);
+            Assert.Empty(File.ReadAllBytes(path));
         }
 
-        [TestCase(40, 4, TestName = "WriteCommitMessage_UsesLastCompletedAbbreviatedCommitAndPreservesMessage")]
-        [TestCase(64, 64, TestName = "WriteCommitMessage_AcceptsFullSha256AndPreservesMessage")]
+        [Theory]
+        [InlineData(40, 4, TestDisplayName = "WriteCommitMessage_UsesLastCompletedAbbreviatedCommitAndPreservesMessage", Label = "")]
+        [InlineData(64, 64, TestDisplayName = "WriteCommitMessage_AcceptsFullSha256AndPreservesMessage", Label = "")]
         public void WriteCommitMessage_UsesLastCompletedCommitAndPreservesMessage(int hashLength, int doneHashLength)
         {
             using var directory = new TestDirectory();
@@ -58,15 +59,16 @@ namespace SourceGit.Tests
 
             jobs.WriteCommitMessage(done, message);
 
-            Assert.That(File.ReadAllText(message), Is.EqualTo(expected));
+            Assert.Equal(expected, File.ReadAllText(message));
         }
 
-        [TestCase("", TestName = "WriteCommitMessage_EmptyDonePreservesExistingMessage")]
-        [TestCase("\r\n \n", TestName = "WriteCommitMessage_WhitespaceDonePreservesExistingMessage")]
-        [TestCase("reword abc too short", TestName = "WriteCommitMessage_ShortHashPreservesExistingMessage")]
-        [TestCase("reword zzzz invalid hex", TestName = "WriteCommitMessage_InvalidHashPreservesExistingMessage")]
-        [TestCase("reword ffff unmatched", TestName = "WriteCommitMessage_UnknownCommitPreservesExistingMessage")]
-        [TestCase("# comment", TestName = "WriteCommitMessage_NonCommandPreservesExistingMessage")]
+        [Theory]
+        [InlineData("", TestDisplayName = "WriteCommitMessage_EmptyDonePreservesExistingMessage", Label = "")]
+        [InlineData("\r\n \n", TestDisplayName = "WriteCommitMessage_WhitespaceDonePreservesExistingMessage", Label = "")]
+        [InlineData("reword abc too short", TestDisplayName = "WriteCommitMessage_ShortHashPreservesExistingMessage", Label = "")]
+        [InlineData("reword zzzz invalid hex", TestDisplayName = "WriteCommitMessage_InvalidHashPreservesExistingMessage", Label = "")]
+        [InlineData("reword ffff unmatched", TestDisplayName = "WriteCommitMessage_UnknownCommitPreservesExistingMessage", Label = "")]
+        [InlineData("# comment", TestDisplayName = "WriteCommitMessage_NonCommandPreservesExistingMessage", Label = "")]
         public void WriteCommitMessage_UnmatchedDonePreservesExistingMessage(string doneText)
         {
             using var directory = new TestDirectory();
@@ -77,7 +79,7 @@ namespace SourceGit.Tests
 
             jobs.WriteCommitMessage(done, message);
 
-            Assert.That(File.ReadAllBytes(message), Is.EqualTo(expected));
+            Assert.Equal(expected, File.ReadAllBytes(message));
         }
     }
 }

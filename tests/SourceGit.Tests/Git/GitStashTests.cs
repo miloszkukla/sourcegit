@@ -1,13 +1,13 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Integration")]
     public class GitStashTests
     {
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public async Task Stash_PushAndApply_RestoresFilesAndHonorsIndexOption(bool restoreIndex)
         {
             using var repo = new GitRepository();
@@ -19,33 +19,33 @@ namespace SourceGit.Tests
             repo.WriteFile("new café.txt", "untracked bytes\n");
             var command = new Commands.Stash(repo.Path).ForTest();
 
-            Assert.That(await command.PushAsync("stash café\nbody", true, false), Is.True);
-            Assert.That(await repo.GitAsync("status", "--porcelain"), Is.Empty);
-            Assert.That(repo.ReadFile("tracked.txt"), Is.EqualTo("HEAD bytes\n"));
-            Assert.That(File.Exists(Path.Combine(repo.Path, "new café.txt")), Is.False);
+            Assert.True(await command.PushAsync("stash café\nbody", true, false));
+            Assert.Empty(await repo.GitAsync("status", "--porcelain"));
+            Assert.Equal("HEAD bytes\n", repo.ReadFile("tracked.txt"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "new café.txt")));
             var stash = (await new Commands.QueryStashes(repo.Path).GetResultAsync()).Single();
-            Assert.That(stash.Name, Is.EqualTo("stash@{0}"));
-            Assert.That(stash.SHA, Is.EqualTo(await repo.RevParseAsync("refs/stash")));
-            Assert.That(stash.Parents, Has.Count.EqualTo(3));
-            Assert.That(stash.Parents[0], Is.EqualTo(head));
-            Assert.That(stash.Time, Is.EqualTo(GitTestEnvironment.Timestamp));
-            Assert.That(stash.Message.TrimEnd('\r', '\n'), Is.EqualTo("On main: stash café\nbody"));
-            Assert.That(await repo.GitAsync("show", $"{stash.Parents[1]}:tracked.txt"), Is.EqualTo("index bytes\n"));
-            Assert.That(await repo.GitAsync("show", $"{stash.Parents[2]}:new café.txt"), Is.EqualTo("untracked bytes\n"));
+            Assert.Equal("stash@{0}", stash.Name);
+            Assert.Equal(await repo.RevParseAsync("refs/stash"), stash.SHA);
+            Assert.Equal(3, stash.Parents.Count);
+            Assert.Equal(head, stash.Parents[0]);
+            Assert.Equal(GitTestEnvironment.Timestamp, stash.Time);
+            Assert.Equal("On main: stash café\nbody", stash.Message.TrimEnd('\r', '\n'));
+            Assert.Equal("index bytes\n", await repo.GitAsync("show", $"{stash.Parents[1]}:tracked.txt"));
+            Assert.Equal("untracked bytes\n", await repo.GitAsync("show", $"{stash.Parents[2]}:new café.txt"));
 
-            Assert.That(await command.ApplyAsync(stash.Name, restoreIndex), Is.True);
+            Assert.True(await command.ApplyAsync(stash.Name, restoreIndex));
 
-            Assert.That(repo.ReadFile("tracked.txt"), Is.EqualTo("worktree bytes\n"));
-            Assert.That(repo.ReadFile("new café.txt"), Is.EqualTo("untracked bytes\n"));
-            Assert.That(await repo.GitAsync("show", ":tracked.txt"), Is.EqualTo(restoreIndex ? "index bytes\n" : "HEAD bytes\n"));
+            Assert.Equal("worktree bytes\n", repo.ReadFile("tracked.txt"));
+            Assert.Equal("untracked bytes\n", repo.ReadFile("new café.txt"));
+            Assert.Equal(restoreIndex ? "index bytes\n" : "HEAD bytes\n", await repo.GitAsync("show", ":tracked.txt"));
             var changes = await new Commands.QueryLocalChanges(repo.Path).GetResultAsync();
             var tracked = changes.Single(c => c.Path == "tracked.txt");
-            Assert.That(tracked.Index, Is.EqualTo(restoreIndex ? Models.ChangeState.Modified : Models.ChangeState.None));
-            Assert.That(tracked.WorkTree, Is.EqualTo(Models.ChangeState.Modified));
-            Assert.That((await new Commands.QueryStashes(repo.Path).GetResultAsync()).Select(s => s.SHA), Is.EqualTo(new[] { stash.SHA }));
+            Assert.Equal(restoreIndex ? Models.ChangeState.Modified : Models.ChangeState.None, tracked.Index);
+            Assert.Equal(Models.ChangeState.Modified, tracked.WorkTree);
+            Assert.Equal(new[] { stash.SHA }, (await new Commands.QueryStashes(repo.Path).GetResultAsync()).Select(s => s.SHA));
         }
 
-        [Test]
+        [Fact]
         public async Task Stash_ExcludeUntracked_LeavesUntrackedFilesOutsideStash()
         {
             using var repo = new GitRepository();
@@ -55,16 +55,16 @@ namespace SourceGit.Tests
             repo.WriteFile("untracked.txt", "leave here\n");
             var command = new Commands.Stash(repo.Path).ForTest();
 
-            Assert.That(await command.PushAsync("tracked only", includeUntracked: false), Is.True);
+            Assert.True(await command.PushAsync("tracked only", includeUntracked: false));
 
-            Assert.That(repo.ReadFile("tracked.txt"), Is.EqualTo("base\n"));
-            Assert.That(repo.ReadFile("untracked.txt"), Is.EqualTo("leave here\n"));
+            Assert.Equal("base\n", repo.ReadFile("tracked.txt"));
+            Assert.Equal("leave here\n", repo.ReadFile("untracked.txt"));
             var stash = (await new Commands.QueryStashes(repo.Path).GetResultAsync()).Single();
-            Assert.That(stash.Parents, Has.Count.EqualTo(2));
-            Assert.That((await repo.RunAsync("cat-file", "-e", $"{stash.SHA}:untracked.txt")).ExitCode, Is.Not.Zero);
+            Assert.Equal(2, stash.Parents.Count);
+            Assert.NotEqual(0, (await repo.RunAsync("cat-file", "-e", $"{stash.SHA}:untracked.txt")).ExitCode);
         }
 
-        [Test]
+        [Fact]
         public async Task Stash_KeepIndex_PreservesStagedChangesAndRemovesUnstagedChanges()
         {
             using var repo = new GitRepository();
@@ -75,20 +75,21 @@ namespace SourceGit.Tests
             await repo.GitAsync("add", "--", "stage.txt");
             repo.WriteFile("work.txt", "unstaged bytes\n");
 
-            Assert.That(await new Commands.Stash(repo.Path).ForTest().PushAsync("keep index", false, true), Is.True);
+            Assert.True(await new Commands.Stash(repo.Path).ForTest().PushAsync("keep index", false, true));
 
-            Assert.That(repo.ReadFile("stage.txt"), Is.EqualTo("staged bytes\n"));
-            Assert.That(await repo.GitAsync("show", ":stage.txt"), Is.EqualTo("staged bytes\n"));
-            Assert.That(repo.ReadFile("work.txt"), Is.EqualTo("work base\n"));
+            Assert.Equal("staged bytes\n", repo.ReadFile("stage.txt"));
+            Assert.Equal("staged bytes\n", await repo.GitAsync("show", ":stage.txt"));
+            Assert.Equal("work base\n", repo.ReadFile("work.txt"));
             var changes = await new Commands.QueryLocalChanges(repo.Path).GetResultAsync();
-            Assert.That(changes.Select(c => (c.Path, c.Index, c.WorkTree)), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("stage.txt", Models.ChangeState.Modified, Models.ChangeState.None),
-            }));
+            }, changes.Select(c => (c.Path, c.Index, c.WorkTree)));
         }
 
-        [TestCase(false, TestName = "Stash_SelectedChanges_LeaveUnselectedEdits")]
-        [TestCase(true, TestName = "Stash_PathspecFile_LeavesUnselectedEdits")]
+        [Theory]
+        [InlineData(false, TestDisplayName = "Stash_SelectedChanges_LeaveUnselectedEdits", Label = "")]
+        [InlineData(true, TestDisplayName = "Stash_PathspecFile_LeavesUnselectedEdits", Label = "")]
         public async Task Stash_SelectedPaths_PreserveUnstashedChanges(bool usePathspec)
         {
             using var repo = new GitRepository();
@@ -106,17 +107,17 @@ namespace SourceGit.Tests
                     new() { Path = "selected.txt" }, new() { Path = "selected new.txt" },
                 }, false);
 
-            Assert.That(success, Is.True);
-            Assert.That(repo.ReadFile("selected.txt"), Is.EqualTo("selected base\n"));
-            Assert.That(File.Exists(Path.Combine(repo.Path, "selected new.txt")), Is.False);
-            Assert.That(repo.ReadFile("other.txt"), Is.EqualTo("unselected edit\n"));
-            Assert.That(await command.ApplyAsync("stash@{0}", false), Is.True);
-            Assert.That(repo.ReadFile("selected.txt"), Is.EqualTo("selected edit\n"));
-            Assert.That(repo.ReadFile("selected new.txt"), Is.EqualTo("selected untracked\n"));
-            Assert.That(repo.ReadFile("other.txt"), Is.EqualTo("unselected edit\n"));
+            Assert.True(success);
+            Assert.Equal("selected base\n", repo.ReadFile("selected.txt"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "selected new.txt")));
+            Assert.Equal("unselected edit\n", repo.ReadFile("other.txt"));
+            Assert.True(await command.ApplyAsync("stash@{0}", false));
+            Assert.Equal("selected edit\n", repo.ReadFile("selected.txt"));
+            Assert.Equal("selected untracked\n", repo.ReadFile("selected new.txt"));
+            Assert.Equal("unselected edit\n", repo.ReadFile("other.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task Stash_OnlyStaged_LeavesUnstagedChangesAndRestoresIndex()
         {
             using var repo = new GitRepository();
@@ -128,17 +129,17 @@ namespace SourceGit.Tests
             repo.WriteFile("work.txt", "unstaged bytes\n");
             var command = new Commands.Stash(repo.Path).ForTest();
 
-            Assert.That(await command.PushOnlyStagedAsync("staged only", false), Is.True);
+            Assert.True(await command.PushOnlyStagedAsync("staged only", false));
 
-            Assert.That(repo.ReadFile("stage.txt"), Is.EqualTo("stage base\n"));
-            Assert.That(repo.ReadFile("work.txt"), Is.EqualTo("unstaged bytes\n"));
-            Assert.That(await repo.GitAsync("diff", "--cached", "--name-only"), Is.Empty);
-            Assert.That(await command.ApplyAsync("stash@{0}", true), Is.True);
-            Assert.That(await repo.GitAsync("show", ":stage.txt"), Is.EqualTo("staged bytes\n"));
-            Assert.That(repo.ReadFile("work.txt"), Is.EqualTo("unstaged bytes\n"));
+            Assert.Equal("stage base\n", repo.ReadFile("stage.txt"));
+            Assert.Equal("unstaged bytes\n", repo.ReadFile("work.txt"));
+            Assert.Empty(await repo.GitAsync("diff", "--cached", "--name-only"));
+            Assert.True(await command.ApplyAsync("stash@{0}", true));
+            Assert.Equal("staged bytes\n", await repo.GitAsync("show", ":stage.txt"));
+            Assert.Equal("unstaged bytes\n", repo.ReadFile("work.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task Stash_PopDropAndClear_ManageEntriesWithoutUnexpectedRestores()
         {
             using var repo = new GitRepository();
@@ -146,32 +147,32 @@ namespace SourceGit.Tests
             await repo.CommitAsync("Base");
             var command = new Commands.Stash(repo.Path).ForTest();
             repo.WriteFile("file.txt", "first stash\n");
-            Assert.That(await command.PushAsync("first"), Is.True);
+            Assert.True(await command.PushAsync("first"));
             repo.WriteFile("file.txt", "second stash\n");
-            Assert.That(await command.PushAsync("second"), Is.True);
+            Assert.True(await command.PushAsync("second"));
 
             var beforeDrop = await new Commands.QueryStashes(repo.Path).GetResultAsync();
-            Assert.That(beforeDrop.Select(s => s.Name), Is.EqualTo(new[] { "stash@{0}", "stash@{1}" }));
-            Assert.That(await command.DropAsync("stash@{1}"), Is.True);
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("base\n"));
-            Assert.That((await new Commands.QueryStashes(repo.Path).GetResultAsync()).Select(s => s.SHA), Is.EqualTo(new[] { beforeDrop[0].SHA }));
-            Assert.That(await command.PopAsync("stash@{0}"), Is.True);
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("second stash\n"));
-            Assert.That(await new Commands.QueryStashes(repo.Path).GetResultAsync(), Is.Empty);
+            Assert.Equal(new[] { "stash@{0}", "stash@{1}" }, beforeDrop.Select(s => s.Name));
+            Assert.True(await command.DropAsync("stash@{1}"));
+            Assert.Equal("base\n", repo.ReadFile("file.txt"));
+            Assert.Equal(new[] { beforeDrop[0].SHA }, (await new Commands.QueryStashes(repo.Path).GetResultAsync()).Select(s => s.SHA));
+            Assert.True(await command.PopAsync("stash@{0}"));
+            Assert.Equal("second stash\n", repo.ReadFile("file.txt"));
+            Assert.Empty(await new Commands.QueryStashes(repo.Path).GetResultAsync());
 
             await repo.GitAsync("reset", "--hard", "HEAD");
             repo.WriteFile("file.txt", "third stash\n");
-            Assert.That(await command.PushAsync("third"), Is.True);
+            Assert.True(await command.PushAsync("third"));
             repo.WriteFile("file.txt", "fourth stash\n");
-            Assert.That(await command.PushAsync("fourth"), Is.True);
-            Assert.That(await command.ClearAsync(), Is.True);
-            Assert.That(await new Commands.QueryStashes(repo.Path).GetResultAsync(), Is.Empty);
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("base\n"));
-            Assert.That(await command.PopAsync("stash@{0}"), Is.False);
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("base\n"));
+            Assert.True(await command.PushAsync("fourth"));
+            Assert.True(await command.ClearAsync());
+            Assert.Empty(await new Commands.QueryStashes(repo.Path).GetResultAsync());
+            Assert.Equal("base\n", repo.ReadFile("file.txt"));
+            Assert.False(await command.PopAsync("stash@{0}"));
+            Assert.Equal("base\n", repo.ReadFile("file.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task Stash_CheckoutBranch_RestoresChangesAtOriginalBase()
         {
             using var repo = new GitRepository();
@@ -179,25 +180,25 @@ namespace SourceGit.Tests
             var original = await repo.CommitAsync("Original base");
             repo.WriteFile("file.txt", "stashed bytes\n");
             var command = new Commands.Stash(repo.Path).ForTest();
-            Assert.That(await command.PushAsync("branch work"), Is.True);
+            Assert.True(await command.PushAsync("branch work"));
             await repo.CommitAsync("Later main commit");
 
-            Assert.That(await command.CheckoutBranchAsync("stash@{0}", "from-stash"), Is.True);
+            Assert.True(await command.CheckoutBranchAsync("stash@{0}", "from-stash"));
 
-            Assert.That(await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync(), Is.EqualTo("from-stash"));
-            Assert.That(await repo.HeadAsync(), Is.EqualTo(original));
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("stashed bytes\n"));
-            Assert.That(await new Commands.QueryStashes(repo.Path).GetResultAsync(), Is.Empty);
+            Assert.Equal("from-stash", await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
+            Assert.Equal(original, await repo.HeadAsync());
+            Assert.Equal("stashed bytes\n", repo.ReadFile("file.txt"));
+            Assert.Empty(await new Commands.QueryStashes(repo.Path).GetResultAsync());
         }
 
-        [Test]
+        [Fact]
         public async Task Stash_NoChanges_DoesNotCreateAnEntry()
         {
             using var repo = new GitRepository();
             await repo.CommitAsync("Clean base");
 
-            Assert.That(await new Commands.Stash(repo.Path).ForTest().PushAsync("nothing to store"), Is.True);
-            Assert.That(await new Commands.QueryStashes(repo.Path).GetResultAsync(), Is.Empty);
+            Assert.True(await new Commands.Stash(repo.Path).ForTest().PushAsync("nothing to store"));
+            Assert.Empty(await new Commands.QueryStashes(repo.Path).GetResultAsync());
         }
     }
 }

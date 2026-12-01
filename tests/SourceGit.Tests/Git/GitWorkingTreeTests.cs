@@ -1,12 +1,11 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Integration")]
     public class GitWorkingTreeTests
     {
-        [Test]
+        [Fact]
         public async Task QueryLocalChanges_MixedStates_PreservesIndexWorktreeAndPaths()
         {
             using var repo = new GitRepository();
@@ -24,26 +23,33 @@ namespace SourceGit.Tests
             repo.WriteFile("new café file.txt", "untracked content\n");
 
             var changes = await new Commands.QueryLocalChanges(repo.Path).GetResultAsync();
-            Assert.That(changes.Select(c => (c.Path, c.OriginalPath, c.Index, c.WorkTree)), Is.EquivalentTo(new[]
-            {
-                ("modified.txt", "", Models.ChangeState.None, Models.ChangeState.Modified),
-                ("both.txt", "", Models.ChangeState.Modified, Models.ChangeState.Modified),
-                ("deleted.txt", "", Models.ChangeState.None, Models.ChangeState.Deleted),
-                ("café new name.txt", "old name.txt", Models.ChangeState.Renamed, Models.ChangeState.None),
-                ("added.txt", "", Models.ChangeState.Added, Models.ChangeState.None),
-                ("new café file.txt", "", Models.ChangeState.None, Models.ChangeState.Untracked),
-            }));
+            Assert.Equal(
+                new[]
+                {
+                    ("modified.txt", "", Models.ChangeState.None, Models.ChangeState.Modified),
+                    ("both.txt", "", Models.ChangeState.Modified, Models.ChangeState.Modified),
+                    ("deleted.txt", "", Models.ChangeState.None, Models.ChangeState.Deleted),
+                    ("café new name.txt", "old name.txt", Models.ChangeState.Renamed, Models.ChangeState.None),
+                    ("added.txt", "", Models.ChangeState.Added, Models.ChangeState.None),
+                    ("new café file.txt", "", Models.ChangeState.None, Models.ChangeState.Untracked),
+                }.OrderBy(c => c.Item1, StringComparer.Ordinal)
+                    .ThenBy(c => c.Item2, StringComparer.Ordinal).ThenBy(c => c.Item3).ThenBy(c => c.Item4),
+                changes.Select(c => (c.Path, c.OriginalPath, c.Index, c.WorkTree))
+                    .OrderBy(c => c.Path, StringComparer.Ordinal)
+                    .ThenBy(c => c.OriginalPath, StringComparer.Ordinal).ThenBy(c => c.Index).ThenBy(c => c.WorkTree));
             var tracked = await new Commands.QueryLocalChanges(repo.Path, includeUntracked: false, noOptionalLocks: false).GetResultAsync();
-            Assert.That(tracked.Select(c => c.Path), Is.EquivalentTo(new[]
-            {
-                "modified.txt", "both.txt", "deleted.txt", "café new name.txt", "added.txt",
-            }));
-            Assert.That(await new Commands.CountLocalChanges(repo.Path, true).GetResultAsync(), Is.EqualTo(6));
-            Assert.That(await new Commands.CountLocalChanges(repo.Path, false).GetResultAsync(), Is.EqualTo(5));
-            Assert.That((await new Commands.QueryRepositoryStatus(repo.Path).GetResultAsync()).HasLocalChanges, Is.True);
+            Assert.Equal(
+                new[]
+                {
+                    "modified.txt", "both.txt", "deleted.txt", "café new name.txt", "added.txt",
+                }.Order(StringComparer.Ordinal),
+                tracked.Select(c => c.Path).Order(StringComparer.Ordinal));
+            Assert.Equal(6, await new Commands.CountLocalChanges(repo.Path, true).GetResultAsync());
+            Assert.Equal(5, await new Commands.CountLocalChanges(repo.Path, false).GetResultAsync());
+            Assert.True((await new Commands.QueryRepositoryStatus(repo.Path).GetResultAsync()).HasLocalChanges);
         }
 
-        [Test]
+        [Fact]
         public async Task AddAndReset_PathspecFile_ChangeOnlySelectedIndexEntries()
         {
             using var repo = new GitRepository();
@@ -58,20 +64,20 @@ namespace SourceGit.Tests
             repo.WriteFile("unrelated.txt", "leave this untracked\n");
             var pathspec = repo.CreatePathspec("space café.txt", "ignored.txt");
 
-            Assert.That(await new Commands.Add(repo.Path, pathspec).ForTest().ExecAsync(), Is.True);
-            Assert.That(await repo.GitAsync("show", ":space café.txt"), Is.EqualTo("selected change\n"));
-            Assert.That(await repo.GitAsync("show", ":ignored.txt"), Is.EqualTo("explicitly selected ignored file\n"));
-            Assert.That((await repo.RunAsync("ls-files", "--error-unmatch", "--", "unrelated.txt")).ExitCode, Is.Not.Zero);
+            Assert.True(await new Commands.Add(repo.Path, pathspec).ForTest().ExecAsync());
+            Assert.Equal("selected change\n", await repo.GitAsync("show", ":space café.txt"));
+            Assert.Equal("explicitly selected ignored file\n", await repo.GitAsync("show", ":ignored.txt"));
+            Assert.NotEqual(0, (await repo.RunAsync("ls-files", "--error-unmatch", "--", "unrelated.txt")).ExitCode);
 
-            Assert.That(await new Commands.Reset(repo.Path, pathspec).ForTest().ExecAsync(), Is.True);
-            Assert.That((await repo.GitAsync("diff", "--cached", "--name-only")).Trim(), Is.EqualTo("other staged.txt"));
-            Assert.That(await repo.GitAsync("show", ":other staged.txt"), Is.EqualTo("unrelated index edit\n"));
-            Assert.That(repo.ReadFile("space café.txt"), Is.EqualTo("selected change\n"));
-            Assert.That(repo.ReadFile("ignored.txt"), Is.EqualTo("explicitly selected ignored file\n"));
-            Assert.That(repo.ReadFile("unrelated.txt"), Is.EqualTo("leave this untracked\n"));
+            Assert.True(await new Commands.Reset(repo.Path, pathspec).ForTest().ExecAsync());
+            Assert.Equal("other staged.txt", (await repo.GitAsync("diff", "--cached", "--name-only")).Trim());
+            Assert.Equal("unrelated index edit\n", await repo.GitAsync("show", ":other staged.txt"));
+            Assert.Equal("selected change\n", repo.ReadFile("space café.txt"));
+            Assert.Equal("explicitly selected ignored file\n", repo.ReadFile("ignored.txt"));
+            Assert.Equal("leave this untracked\n", repo.ReadFile("unrelated.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task DiscardSelected_RestoresIndexVersionAndPreservesUnselectedChanges()
         {
             using var repo = new GitRepository();
@@ -88,19 +94,20 @@ namespace SourceGit.Tests
 
             await Commands.Discard.ChangesAsync(repo.Path, selected, null);
 
-            Assert.That(repo.ReadFile("selected.txt"), Is.EqualTo("index version\n"));
-            Assert.That(await repo.GitAsync("show", ":selected.txt"), Is.EqualTo("index version\n"));
-            Assert.That(await repo.GitAsync("show", "HEAD:selected.txt"), Is.EqualTo("HEAD version\n"));
-            Assert.That(repo.ReadFile("untouched.txt"), Is.EqualTo("unselected edit\n"));
-            Assert.That(File.Exists(Path.Combine(repo.Path, "untracked.txt")), Is.False);
+            Assert.Equal("index version\n", repo.ReadFile("selected.txt"));
+            Assert.Equal("index version\n", await repo.GitAsync("show", ":selected.txt"));
+            Assert.Equal("HEAD version\n", await repo.GitAsync("show", "HEAD:selected.txt"));
+            Assert.Equal("unselected edit\n", repo.ReadFile("untouched.txt"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "untracked.txt")));
         }
 
-        [TestCase(true, false, false, TestName = "DiscardAll_ModifiedOnly_PreservesUntrackedAndIgnored")]
-        [TestCase(false, true, false, TestName = "DiscardAll_UntrackedOnly_PreservesModifiedAndIgnored")]
-        [TestCase(false, false, true, TestName = "DiscardAll_IgnoredOnly_PreservesModifiedAndUntracked")]
-        [TestCase(false, true, true, TestName = "DiscardAll_UntrackedAndIgnored_PreservesModified")]
-        [TestCase(true, true, true, TestName = "DiscardAll_AllCategories_RestoresCleanTree")]
-        [TestCase(false, false, false, TestName = "DiscardAll_NoCategories_PreservesAllChanges")]
+        [Theory]
+        [InlineData(true, false, false, TestDisplayName = "DiscardAll_ModifiedOnly_PreservesUntrackedAndIgnored", Label = "")]
+        [InlineData(false, true, false, TestDisplayName = "DiscardAll_UntrackedOnly_PreservesModifiedAndIgnored", Label = "")]
+        [InlineData(false, false, true, TestDisplayName = "DiscardAll_IgnoredOnly_PreservesModifiedAndUntracked", Label = "")]
+        [InlineData(false, true, true, TestDisplayName = "DiscardAll_UntrackedAndIgnored_PreservesModified", Label = "")]
+        [InlineData(true, true, true, TestDisplayName = "DiscardAll_AllCategories_RestoresCleanTree", Label = "")]
+        [InlineData(false, false, false, TestDisplayName = "DiscardAll_NoCategories_PreservesAllChanges", Label = "")]
         public async Task DiscardAll_SelectionFlags_RespectFileCategories(bool modified, bool untracked, bool ignored)
         {
             using var repo = new GitRepository();
@@ -115,14 +122,14 @@ namespace SourceGit.Tests
 
             await Commands.Discard.AllAsync(repo.Path, modified, untracked, ignored, null);
 
-            Assert.That(repo.ReadFile("tracked.txt"), Is.EqualTo(modified ? "base\n" : "changed\n"));
-            Assert.That(await repo.GitAsync("show", ":tracked.txt"), Is.EqualTo(modified ? "base\n" : "index change\n"));
-            Assert.That(File.Exists(Path.Combine(repo.Path, "untracked.txt")), Is.EqualTo(!untracked));
-            Assert.That(File.Exists(Path.Combine(repo.Path, "ignored.txt")), Is.EqualTo(!ignored));
-            Assert.That(repo.ReadFile(".gitignore"), Is.EqualTo("ignored.txt\n"));
+            Assert.Equal(modified ? "base\n" : "changed\n", repo.ReadFile("tracked.txt"));
+            Assert.Equal(modified ? "base\n" : "index change\n", await repo.GitAsync("show", ":tracked.txt"));
+            Assert.Equal(!untracked, File.Exists(Path.Combine(repo.Path, "untracked.txt")));
+            Assert.Equal(!ignored, File.Exists(Path.Combine(repo.Path, "ignored.txt")));
+            Assert.Equal("ignored.txt\n", repo.ReadFile(".gitignore"));
         }
 
-        [Test]
+        [Fact]
         public async Task MoveAndRemove_QuotedPaths_UpdateIndexAndWorkingTree()
         {
             using var repo = new GitRepository();
@@ -131,22 +138,27 @@ namespace SourceGit.Tests
             repo.WriteFile("untouched.txt", "kept bytes\n");
             await repo.CommitAsync("Seed paths");
 
-            Assert.That(await new Commands.Move(repo.Path, "old café name.txt", "new café name.txt", false).ForTest().ExecAsync(), Is.True);
-            Assert.That(await new Commands.Remove(repo.Path, ["remove me.txt"]).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Move(repo.Path, "old café name.txt", "new café name.txt", false).ForTest().ExecAsync());
+            Assert.True(await new Commands.Remove(repo.Path, ["remove me.txt"]).ForTest().ExecAsync());
 
-            Assert.That(File.Exists(Path.Combine(repo.Path, "old café name.txt")), Is.False);
-            Assert.That(File.Exists(Path.Combine(repo.Path, "remove me.txt")), Is.False);
-            Assert.That(repo.ReadFile("new café name.txt"), Is.EqualTo("renamed bytes\n"));
-            Assert.That(repo.ReadFile("untouched.txt"), Is.EqualTo("kept bytes\n"));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "old café name.txt")));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "remove me.txt")));
+            Assert.Equal("renamed bytes\n", repo.ReadFile("new café name.txt"));
+            Assert.Equal("kept bytes\n", repo.ReadFile("untouched.txt"));
             var changes = await new Commands.QueryLocalChanges(repo.Path).GetResultAsync();
-            Assert.That(changes.Select(c => (c.Path, c.OriginalPath, c.Index)), Is.EquivalentTo(new[]
-            {
-                ("new café name.txt", "old café name.txt", Models.ChangeState.Renamed),
-                ("remove me.txt", "", Models.ChangeState.Deleted),
-            }));
+            Assert.Equal(
+                new[]
+                {
+                    ("new café name.txt", "old café name.txt", Models.ChangeState.Renamed),
+                    ("remove me.txt", "", Models.ChangeState.Deleted),
+                }.OrderBy(c => c.Item1, StringComparer.Ordinal)
+                    .ThenBy(c => c.Item2, StringComparer.Ordinal).ThenBy(c => c.Item3),
+                changes.Select(c => (c.Path, c.OriginalPath, c.Index))
+                    .OrderBy(c => c.Path, StringComparer.Ordinal)
+                    .ThenBy(c => c.OriginalPath, StringComparer.Ordinal).ThenBy(c => c.Index));
         }
 
-        [Test]
+        [Fact]
         public async Task Move_ExistingDestination_RequiresForceToOverwrite()
         {
             using var repo = new GitRepository();
@@ -154,17 +166,17 @@ namespace SourceGit.Tests
             repo.WriteFile("destination.txt", "destination\n");
             await repo.CommitAsync("Seed overwrite");
 
-            Assert.That(await new Commands.Move(repo.Path, "source.txt", "destination.txt", false).ForTest().ExecAsync(), Is.False);
-            Assert.That(repo.ReadFile("source.txt"), Is.EqualTo("source\n"));
-            Assert.That(repo.ReadFile("destination.txt"), Is.EqualTo("destination\n"));
+            Assert.False(await new Commands.Move(repo.Path, "source.txt", "destination.txt", false).ForTest().ExecAsync());
+            Assert.Equal("source\n", repo.ReadFile("source.txt"));
+            Assert.Equal("destination\n", repo.ReadFile("destination.txt"));
 
-            Assert.That(await new Commands.Move(repo.Path, "source.txt", "destination.txt", true).ForTest().ExecAsync(), Is.True);
-            Assert.That(File.Exists(Path.Combine(repo.Path, "source.txt")), Is.False);
-            Assert.That(repo.ReadFile("destination.txt"), Is.EqualTo("source\n"));
-            Assert.That(await repo.GitAsync("show", ":destination.txt"), Is.EqualTo("source\n"));
+            Assert.True(await new Commands.Move(repo.Path, "source.txt", "destination.txt", true).ForTest().ExecAsync());
+            Assert.False(File.Exists(Path.Combine(repo.Path, "source.txt")));
+            Assert.Equal("source\n", repo.ReadFile("destination.txt"));
+            Assert.Equal("source\n", await repo.GitAsync("show", ":destination.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task AssumeUnchanged_Toggle_UpdatesListAndChangeVisibility()
         {
             using var repo = new GitRepository();
@@ -172,14 +184,14 @@ namespace SourceGit.Tests
             await repo.CommitAsync("Seed assume unchanged");
             repo.WriteFile("tracked.txt", "modified\n");
 
-            Assert.That(await new Commands.AssumeUnchanged(repo.Path, "tracked.txt", true).ForTest().ExecAsync(), Is.True);
-            Assert.That(await new Commands.QueryAssumeUnchangedFiles(repo.Path).GetResultAsync(), Is.EqualTo(new[] { "tracked.txt" }));
-            Assert.That(await new Commands.QueryLocalChanges(repo.Path).GetResultAsync(), Is.Empty);
+            Assert.True(await new Commands.AssumeUnchanged(repo.Path, "tracked.txt", true).ForTest().ExecAsync());
+            Assert.Equal(new[] { "tracked.txt" }, await new Commands.QueryAssumeUnchangedFiles(repo.Path).GetResultAsync());
+            Assert.Empty(await new Commands.QueryLocalChanges(repo.Path).GetResultAsync());
 
-            Assert.That(await new Commands.AssumeUnchanged(repo.Path, "tracked.txt", false).ForTest().ExecAsync(), Is.True);
-            Assert.That(await new Commands.QueryAssumeUnchangedFiles(repo.Path).GetResultAsync(), Is.Empty);
+            Assert.True(await new Commands.AssumeUnchanged(repo.Path, "tracked.txt", false).ForTest().ExecAsync());
+            Assert.Empty(await new Commands.QueryAssumeUnchangedFiles(repo.Path).GetResultAsync());
             var changes = await new Commands.QueryLocalChanges(repo.Path).GetResultAsync();
-            Assert.That(changes.Select(c => (c.Path, c.WorkTree)), Is.EqualTo(new[] { ("tracked.txt", Models.ChangeState.Modified) }));
+            Assert.Equal(new[] { ("tracked.txt", Models.ChangeState.Modified) }, changes.Select(c => (c.Path, c.WorkTree)));
         }
     }
 }

@@ -1,18 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Headless")]
     public class NavigationControlTests
     {
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void GotoLineBar_PreviewsPositiveLinesClampsMaximumAndRejectsInvalidInput()
         {
             var bar = new Views.GotoLineBar { IsVisible = false };
@@ -25,7 +24,7 @@ namespace SourceGit.Tests
                 bar.Open(12);
                 ControlTestHost.Layout(window);
                 var input = bar.FindControl<TextBox>("TxtLine")!;
-                Assert.That(input.IsFocused, Is.True);
+                Assert.True(input.IsFocused);
                 foreach (var text in new[] { "1", "12", "13", "0", "-1", "not a number", "2147483648" })
                 {
                     input.SelectAll();
@@ -33,13 +32,14 @@ namespace SourceGit.Tests
                     ControlTestHost.Layout(window);
                 }
 
-                Assert.That(previews, Is.EqualTo(new[] { 1, 12, 12 }));
+                Assert.Equal(new[] { 1, 12, 12 }, previews);
                 bar.Open(7);
                 ControlTestHost.Layout(window);
-                Assert.That(input.Text, Is.Empty);
+                Assert.NotNull(input.Text);
+                Assert.Empty(input.Text);
                 window.KeyTextInput("8");
                 ControlTestHost.Layout(window);
-                Assert.That(previews, Is.EqualTo(new[] { 1, 12, 12, 7 }));
+                Assert.Equal(new[] { 1, 12, 12, 7 }, previews);
             }
             finally
             {
@@ -47,9 +47,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(Key.Enter)]
-        [TestCase(Key.Escape)]
+        [AvaloniaTheory]
+        [InlineData(Key.Enter)]
+        [InlineData(Key.Escape)]
         public void GotoLineBar_EnterAndEscapeCloseAndRaiseClosed(Key key)
         {
             var bar = new Views.GotoLineBar { IsVisible = false };
@@ -61,12 +61,12 @@ namespace SourceGit.Tests
                 ControlTestHost.Show(window);
                 bar.Open(10);
                 ControlTestHost.Layout(window);
-                Assert.That(bar.IsVisible, Is.True);
+                Assert.True(bar.IsVisible);
 
                 ControlTestHost.Press(window, key);
 
-                Assert.That(bar.IsVisible, Is.False);
-                Assert.That(closed, Is.EqualTo(1));
+                Assert.False(bar.IsVisible);
+                Assert.Equal(1, closed);
             }
             finally
             {
@@ -74,7 +74,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void GotoLineBar_LosingFocusClosesWithoutSubmitting()
         {
             var bar = new Views.GotoLineBar { IsVisible = false };
@@ -90,13 +90,13 @@ namespace SourceGit.Tests
                 ControlTestHost.Show(window);
                 bar.Open(10);
                 ControlTestHost.Layout(window);
-                Assert.That(bar.FindControl<TextBox>("TxtLine")!.IsFocused, Is.True);
+                Assert.True(bar.FindControl<TextBox>("TxtLine")!.IsFocused);
 
-                Assert.That(button.Focus(), Is.True);
+                Assert.True(button.Focus());
                 ControlTestHost.Layout(window);
 
-                Assert.That(bar.IsVisible, Is.False);
-                Assert.That(closed, Is.Zero);
+                Assert.False(bar.IsVisible);
+                Assert.Equal(0, closed);
             }
             finally
             {
@@ -104,7 +104,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void DiffView_GotoLineTargetsNewSideAndClosesAfterContextReplacement()
         {
             var diff = new Models.TextDiff
@@ -133,31 +133,31 @@ namespace SourceGit.Tests
                 view.ShowGotoLine();
                 ControlTestHost.Layout(window);
                 var bar = view.FindControl<Views.GotoLineBar>("GotoLineBar")!;
-                Assert.That(bar.IsVisible, Is.True);
+                Assert.True(bar.IsVisible);
                 window.KeyTextInput("22");
                 ControlTestHost.Layout(window);
 
-                Assert.That(newSide.TextArea.Caret.Line, Is.EqualTo(4));
-                Assert.That(oldSide.TextArea.Caret.Line, Is.EqualTo(2));
-                Assert.That(newSide.GetMaxNewLineNumber(), Is.EqualTo(23));
+                Assert.Equal(4, newSide.TextArea.Caret.Line);
+                Assert.Equal(2, oldSide.TextArea.Caret.Line);
+                Assert.Equal(23, newSide.GetMaxNewLineNumber());
 
                 view.DataContext = new ViewModels.CombinedTextDiff(option, diff);
                 ControlTestHost.Layout(window);
-                Assert.That(bar.IsVisible, Is.False);
+                Assert.False(bar.IsVisible);
                 view.ShowGotoLine();
                 ControlTestHost.Layout(window);
                 window.KeyTextInput("22");
                 ControlTestHost.Layout(window);
                 var combined = view.GetVisualDescendants().OfType<Views.CombinedTextDiffPresenter>().Single();
-                Assert.That(combined.TextArea.Caret.Line, Is.EqualTo(5), "Combined mode includes the deleted row before new line 22.");
+                Assert.True(combined.TextArea.Caret.Line == 5, "Combined mode includes the deleted row before new line 22.");
                 ControlTestHost.Press(window, Key.Escape);
-                Assert.That(bar.IsVisible, Is.False);
-                Assert.That(combined.TextArea.IsFocused, Is.True);
+                Assert.False(bar.IsVisible);
+                Assert.True(combined.TextArea.IsFocused);
 
                 view.DataContext = new ViewModels.CombinedTextDiff(option, new Models.TextDiff());
                 ControlTestHost.Layout(window);
                 view.ShowGotoLine();
-                Assert.That(bar.IsVisible, Is.False);
+                Assert.False(bar.IsVisible);
             }
             finally
             {

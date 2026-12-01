@@ -1,0 +1,12 @@
+{
+  "platformOptions": {
+    "Coverlet": {
+      "include": "[SourceGit]*",
+      "format": "cobertura",
+      "excludeByAttribute": "ExcludeFromCodeCoverageAttribute,GeneratedCodeAttribute",
+      "includeTestAssembly": false,
+      "skipAutoProps": false,
+      "excludeAssembliesWithoutSources": "None"
+    }
+  }
+}

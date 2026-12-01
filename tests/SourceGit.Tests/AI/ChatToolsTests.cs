@@ -1,57 +1,60 @@
 using System.Text.Json;
-using NUnit.Framework;
+using Xunit;
 using OpenAI.Chat;
 using SourceGit.AI;
 
 namespace SourceGit.Tests
 {
-    [TestFixture, NonParallelizable]
     public class ChatToolsTests
     {
-        [Test]
-        public void ProcessAsync_RejectsMalformedJsonBeforeStartingGit()
+        [Fact]
+        [Trait("Category", "Unit")]
+        public async Task ProcessAsync_RejectsMalformedJsonBeforeStartingGit()
         {
             var messages = new List<string>();
             var call = CreateCall("{");
 
-            Assert.CatchAsync<JsonException>(() => ChatTools.ProcessAsync(call, "unused", "", messages.Add));
-            Assert.That(messages, Is.Empty);
+            await Assert.ThrowsAnyAsync<JsonException>(() => ChatTools.ProcessAsync(call, "unused", "", messages.Add));
+            Assert.Empty(messages);
         }
 
-        [Test]
-        public void ProcessAsync_RejectsUnknownToolsBeforeStartingGit()
+        [Fact]
+        [Trait("Category", "Unit")]
+        public async Task ProcessAsync_RejectsUnknownToolsBeforeStartingGit()
         {
             var messages = new List<string>();
             var call = ChatToolCall.CreateFunctionToolCall("fixture-call", "UnknownTool", BinaryData.FromString("{}"));
 
-            var exception = Assert.ThrowsAsync<NotSupportedException>(() => ChatTools.ProcessAsync(call, "unused", "", messages.Add));
-            Assert.Multiple(() =>
-            {
-                Assert.That(exception!.Message, Does.Contain("UnknownTool"));
-                Assert.That(messages, Is.Empty);
-            });
+            var exception = await Assert.ThrowsAsync<NotSupportedException>(() => ChatTools.ProcessAsync(call, "unused", "", messages.Add));
+            Assert.Multiple(
+                () => Assert.Contains("UnknownTool", exception.Message),
+                () => Assert.Empty(messages));
         }
 
-        [Test]
-        public void ProcessAsync_RequiresAFileArgument()
+        [Fact]
+        [Trait("Category", "Unit")]
+        public async Task ProcessAsync_RequiresAFileArgument()
         {
             var messages = new List<string>();
 
-            Assert.ThrowsAsync<ArgumentException>(() => ChatTools.ProcessAsync(CreateCall("{}"), "unused", "", messages.Add));
-            Assert.That(messages, Is.Empty);
+            await Assert.ThrowsAsync<ArgumentException>(() => ChatTools.ProcessAsync(CreateCall("{}"), "unused", "", messages.Add));
+            Assert.Empty(messages);
         }
 
-        [TestCase("[]", TestName = "ProcessAsync_RejectsNonObjectArguments")]
-        [TestCase("{\"file\":123}", TestName = "ProcessAsync_RejectsNonStringFile")]
-        public void ProcessAsync_RejectsWrongArgumentTypesBeforeStartingGit(string arguments)
+        [Theory]
+        [InlineData("[]", TestDisplayName = "ProcessAsync_RejectsNonObjectArguments", Label = "")]
+        [InlineData("{\"file\":123}", TestDisplayName = "ProcessAsync_RejectsNonStringFile", Label = "")]
+        [Trait("Category", "Unit")]
+        public async Task ProcessAsync_RejectsWrongArgumentTypesBeforeStartingGit(string arguments)
         {
             var messages = new List<string>();
 
-            Assert.ThrowsAsync<InvalidOperationException>(() => ChatTools.ProcessAsync(CreateCall(arguments), "unused", "", messages.Add));
-            Assert.That(messages, Is.Empty);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => ChatTools.ProcessAsync(CreateCall(arguments), "unused", "", messages.Add));
+            Assert.Empty(messages);
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Integration")]
         public async Task ProcessAsync_ReturnsOnlyTheSelectedStagedDiffAndPreservesCallId()
         {
             using var repository = new GitRepository();
@@ -68,17 +71,18 @@ namespace SourceGit.Tests
             var result = await ChatTools.ProcessAsync(CreateCall("{\"file\":\"selected file.txt\"}"), repository.Path, "", messages.Add);
             var text = string.Concat(result.Content.Select(part => part.Text));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.ToolCallId, Is.EqualTo("fixture-call"));
-                Assert.That(messages, Is.EqualTo(new[] { "Read changes in file: selected file.txt" }));
-                Assert.That(text, Is.EqualTo(expected));
-                Assert.That(text, Does.Contain("-base\n").And.Contain("+staged change\n"));
-                Assert.That(text, Does.Not.Contain("unstaged change").And.Not.Contain("other.txt"));
-            });
+            Assert.Multiple(
+                () => Assert.Equal("fixture-call", result.ToolCallId),
+                () => Assert.Equal(new[] { "Read changes in file: selected file.txt" }, messages),
+                () => Assert.Equal(expected, text),
+                () => Assert.Contains("-base\n", text),
+                () => Assert.Contains("+staged change\n", text),
+                () => Assert.DoesNotContain("unstaged change", text),
+                () => Assert.DoesNotContain("other.txt", text));
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Integration")]
         public async Task ProcessAsync_FailedGitReadReturnsAnEmptyToolMessage()
         {
             using var directory = new TestDirectory();
@@ -86,15 +90,14 @@ namespace SourceGit.Tests
 
             var result = await ChatTools.ProcessAsync(CreateCall("{\"file\":\"file.txt\"}"), directory.Path, "", messages.Add);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.ToolCallId, Is.EqualTo("fixture-call"));
-                Assert.That(string.Concat(result.Content.Select(part => part.Text)), Is.Empty);
-                Assert.That(messages, Is.EqualTo(new[] { "Read changes in file: file.txt" }));
-            });
+            Assert.Multiple(
+                () => Assert.Equal("fixture-call", result.ToolCallId),
+                () => Assert.Empty(string.Concat(result.Content.Select(part => part.Text))),
+                () => Assert.Equal(new[] { "Read changes in file: file.txt" }, messages));
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Integration")]
         public async Task ProcessAsync_RenamedFileIncludesTheOriginalPath()
         {
             using var repository = new GitRepository();
@@ -105,11 +108,9 @@ namespace SourceGit.Tests
             var result = await ChatTools.ProcessAsync(CreateCall("{\"file\":\"after.txt\",\"originalFile\":\"before.txt\"}"), repository.Path, "", _ => { });
             var text = string.Concat(result.Content.Select(part => part.Text));
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(result.ToolCallId, Is.EqualTo("fixture-call"));
-                Assert.That(text, Is.EqualTo("diff --git a/before.txt b/after.txt\nsimilarity index 100%\nrename from before.txt\nrename to after.txt\n"));
-            });
+            Assert.Multiple(
+                () => Assert.Equal("fixture-call", result.ToolCallId),
+                () => Assert.Equal("diff --git a/before.txt b/after.txt\nsimilarity index 100%\nrename from before.txt\nrename to after.txt\n", text));
         }
 
         private static ChatToolCall CreateCall(string arguments) => ChatToolCall.CreateFunctionToolCall(

@@ -1,35 +1,35 @@
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
     public class WorkflowTests
     {
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void ConventionalCommit_RejectsMissingFieldsAndRecoversWithoutApplying()
         {
             var applied = new List<string>();
             var builder = new ViewModels.ConventionalCommitMessageBuilder(string.Empty, applied.Add);
 
-            Assert.That(builder.Apply(), Is.False);
-            Assert.That(builder.GetErrors(nameof(builder.Description)), Is.Not.Empty);
-            Assert.That(applied, Is.Empty);
+            Assert.False(builder.Apply());
+            Assert.NotEmpty(builder.GetErrors(nameof(builder.Description)));
+            Assert.Empty(applied);
             builder.Description = "summary";
             builder.SelectedType = null;
-            Assert.That(builder.Apply(), Is.False);
-            Assert.That(builder.GetErrors(nameof(builder.SelectedType)), Is.Not.Empty);
-            Assert.That(applied, Is.Empty);
+            Assert.False(builder.Apply());
+            Assert.NotEmpty(builder.GetErrors(nameof(builder.SelectedType)));
+            Assert.Empty(applied);
 
             builder.SelectedType = builder.Types.Single(x => x.Type == "feat");
-            Assert.That(builder.Apply(), Is.True);
-            Assert.That(builder.HasErrors, Is.False);
-            Assert.That(applied, Is.EqualTo(new[] { $"feat: summary{Environment.NewLine}{Environment.NewLine}" }));
+            Assert.True(builder.Apply());
+            Assert.False(builder.HasErrors);
+            Assert.Equal(new[] { $"feat: summary{Environment.NewLine}{Environment.NewLine}" }, applied);
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void ConventionalCommit_ComposesScopeDetailsBreakingChangeAndClosedIssue()
         {
             string? applied = null;
@@ -43,25 +43,27 @@ namespace SourceGit.Tests
             };
             builder.SelectedType = builder.Types.Single(x => x.Type == "fix");
 
-            Assert.That(builder.Apply(), Is.True);
+            Assert.True(builder.Apply());
 
             var nl = Environment.NewLine;
-            Assert.That(applied, Is.EqualTo($"fix(api)!: replace the old endpoint{nl}{nl}Clients can migrate using the new route.{nl}{nl}BREAKING CHANGE: the legacy route was removed{nl}{nl}Closed #42"));
+            Assert.Equal($"fix(api)!: replace the old endpoint{nl}{nl}Clients can migrate using the new route.{nl}{nl}BREAKING CHANGE: the legacy route was removed{nl}{nl}Closed #42", applied);
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void ConventionalCommit_SelectedTypePrefillsOnlyWhenConfigured()
         {
             var builder = new ViewModels.ConventionalCommitMessageBuilder(string.Empty, _ => { }) { Description = "written by user" };
 
             builder.SelectedType = new Models.ConventionalCommitType("Documentation", "docs", "") { PrefillShortDesc = "document the API" };
-            Assert.That(builder.Description, Is.EqualTo("document the API"));
+            Assert.Equal("document the API", builder.Description);
             builder.Description = "custom summary";
             builder.SelectedType = new Models.ConventionalCommitType("Tests", "test", "");
-            Assert.That(builder.Description, Is.EqualTo("custom summary"));
+            Assert.Equal("custom summary", builder.Description);
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void AddRemote_ValidatesDuplicateNameUrlAndSSHKeyConditionally()
         {
             using var directory = new TestDirectory();
@@ -69,73 +71,76 @@ namespace SourceGit.Tests
             repo.Remotes.Add(new Models.Remote { Name = "origin", URL = "https://example.test/repo.git" });
             var form = new ViewModels.AddRemote(repo) { Name = "origin", Url = "https://example.test/other.git" };
 
-            Assert.That(form.Check(), Is.False);
-            Assert.That(form.GetErrors(nameof(form.Name)), Is.Not.Empty);
+            Assert.False(form.Check());
+            Assert.NotEmpty(form.GetErrors(nameof(form.Name)));
             form.Name = "backup";
             form.Url = "https://example.test/repo.git";
-            Assert.That(form.Check(), Is.False);
-            Assert.That(form.GetErrors(nameof(form.Url)), Is.Not.Empty);
+            Assert.False(form.Check());
+            Assert.NotEmpty(form.GetErrors(nameof(form.Url)));
             form.Url = "https://example.test/backup.git";
             form.SSHKey = System.IO.Path.Combine(directory.Path, "missing-key");
-            Assert.That(form.UseSSH, Is.False);
-            Assert.That(form.Check(), Is.True);
+            Assert.False(form.UseSSH);
+            Assert.True(form.Check());
 
             form.Url = "git@example.test:org/backup.git";
-            Assert.That(form.UseSSH, Is.True);
-            Assert.That(form.Check(), Is.False);
-            Assert.That(form.GetErrors(nameof(form.SSHKey)), Is.Not.Empty);
+            Assert.True(form.UseSSH);
+            Assert.False(form.Check());
+            Assert.NotEmpty(form.GetErrors(nameof(form.SSHKey)));
             form.SSHKey = string.Empty;
-            Assert.That(form.Check(), Is.True);
+            Assert.True(form.Check());
             form.SSHKey = directory.WriteFile("test-key", "test fixture key contents");
-            Assert.That(form.Check(), Is.True);
+            Assert.True(form.Check());
             form.SSHKey = System.IO.Path.Combine(directory.Path, "missing-key");
-            Assert.That(form.HasErrors, Is.True);
+            Assert.True(form.HasErrors);
             form.Url = "https://example.test/backup.git";
-            Assert.That(form.Check(), Is.True);
-            Assert.That(form.GetErrors(nameof(form.SSHKey)), Is.Empty);
+            Assert.True(form.Check());
+            Assert.Empty(form.GetErrors(nameof(form.SSHKey)));
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public async Task SetPushUrl_EmptyInputCanRemoveOverrideAndUnchangedInputCompletesLocally()
         {
             var remote = new Models.Remote { Name = "origin", URL = "https://example.test/fetch.git", PushURL = "https://example.test/push.git" };
             var form = new ViewModels.SetPushURL(null, remote);
 
-            Assert.That(form.PushURL, Is.EqualTo("https://example.test/push.git"));
-            Assert.That(await form.Sure(), Is.True, "An unchanged URL must return before accessing a repository or Git.");
-            Assert.That(remote.PushURL, Is.EqualTo("https://example.test/push.git"));
+            Assert.Equal("https://example.test/push.git", form.PushURL);
+            Assert.True(await form.Sure(), "An unchanged URL must return before accessing a repository or Git.");
+            Assert.Equal("https://example.test/push.git", remote.PushURL);
             form.PushURL = "not a remote URL";
-            Assert.That(form.Check(), Is.False);
+            Assert.False(form.Check());
             form.PushURL = string.Empty;
-            Assert.That(form.Check(), Is.True);
-            Assert.That(form.HasErrors, Is.False);
+            Assert.True(form.Check());
+            Assert.False(form.HasErrors);
             var fallback = new ViewModels.SetPushURL(null, new Models.Remote { Name = "origin", URL = "https://example.test/fetch.git", PushURL = string.Empty });
-            Assert.That(fallback.PushURL, Is.EqualTo("https://example.test/fetch.git"));
+            Assert.Equal("https://example.test/fetch.git", fallback.PushURL);
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
+        [Trait("Category", "Headless")]
         public void CustomActionPalette_FiltersScopeSortsGlobalsFirstAndKeepsVisibleSelection()
         {
             using var state = new TestPreferencesScope();
             using var directory = new TestDirectory();
             var palette = CreateActionPalette(state, directory);
-            Assert.That(palette.VisibleActions.Select(x => (x.Name, x.IsGlobal)), Is.EqualTo(new[]
+            Assert.Equal(new[]
             {
                 ("global alpha", true), ("Global beta", true), ("local alpha", false), ("Local beta", false),
-            }));
+            }, palette.VisibleActions.Select(x => (x.Name, x.IsGlobal)));
             var local = palette.VisibleActions[2];
             palette.Selected = local;
 
             palette.Filter = "  ALPHA  ";
 
-            Assert.That(palette.VisibleActions.Select(x => x.Name), Is.EqualTo(new[] { "global alpha", "local alpha" }));
-            Assert.That(palette.Selected, Is.SameAs(local));
+            Assert.Equal(new[] { "global alpha", "local alpha" }, palette.VisibleActions.Select(x => x.Name));
+            Assert.Same(local, palette.Selected);
             palette.Filter = "global";
-            Assert.That(palette.VisibleActions.Select(x => x.Name), Is.EqualTo(new[] { "global alpha", "Global beta" }));
-            Assert.That(palette.Selected.Name, Is.EqualTo("global alpha"));
+            Assert.Equal(new[] { "global alpha", "Global beta" }, palette.VisibleActions.Select(x => x.Name));
+            Assert.Equal("global alpha", palette.Selected.Name);
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
+        [Trait("Category", "Headless")]
         public void CustomActionPalette_NoMatchesClearSelectionAndClearFilterRestoresOptions()
         {
             using var state = new TestPreferencesScope();
@@ -143,44 +148,47 @@ namespace SourceGit.Tests
             var palette = CreateActionPalette(state, directory);
 
             palette.Filter = "no action matches this";
-            Assert.That(palette.VisibleActions, Is.Empty);
-            Assert.That(palette.Selected, Is.Null);
+            Assert.Empty(palette.VisibleActions);
+            Assert.Null(palette.Selected);
             palette.ClearFilter();
-            Assert.That(palette.Filter, Is.Empty);
-            Assert.That(palette.VisibleActions.Select(x => x.Name), Is.EqualTo(new[] { "global alpha", "Global beta", "local alpha", "Local beta" }));
+            Assert.Empty(palette.Filter);
+            Assert.Equal(new[] { "global alpha", "Global beta", "local alpha", "Local beta" }, palette.VisibleActions.Select(x => x.Name));
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void LauncherPage_DirtyFlagsCanBeAddedAndRemovedIndependently()
         {
             var page = new ViewModels.LauncherPage(new ViewModels.RepositoryNode(), null);
             page.ChangeDirtyState(Models.DirtyState.HasLocalChanges, false);
             page.ChangeDirtyState(Models.DirtyState.HasPendingPullOrPush, false);
             page.ChangeDirtyState(Models.DirtyState.HasLocalChanges, false);
-            Assert.That(page.DirtyState, Is.EqualTo(Models.DirtyState.HasLocalChanges | Models.DirtyState.HasPendingPullOrPush));
+            Assert.Equal(Models.DirtyState.HasLocalChanges | Models.DirtyState.HasPendingPullOrPush, page.DirtyState);
             page.ChangeDirtyState(Models.DirtyState.HasLocalChanges, true);
             page.ChangeDirtyState(Models.DirtyState.HasLocalChanges, true);
-            Assert.That(page.DirtyState, Is.EqualTo(Models.DirtyState.HasPendingPullOrPush));
+            Assert.Equal(Models.DirtyState.HasPendingPullOrPush, page.DirtyState);
             page.ChangeDirtyState(Models.DirtyState.HasPendingPullOrPush, true);
-            Assert.That(page.DirtyState, Is.EqualTo(Models.DirtyState.None));
+            Assert.Equal(Models.DirtyState.None, page.DirtyState);
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void LauncherPage_CancelPreservesRunningPopupButClearsIdlePopup()
         {
             var popup = new ViewModels.Popup { InProgress = true };
             var page = new ViewModels.LauncherPage(new ViewModels.RepositoryNode(), null) { Popup = popup };
 
             page.CancelPopup();
-            Assert.That(page.Popup, Is.SameAs(popup));
-            Assert.That(page.CanCreatePopup(), Is.False);
+            Assert.Same(popup, page.Popup);
+            Assert.False(page.CanCreatePopup());
             popup.InProgress = false;
             page.CancelPopup();
-            Assert.That(page.Popup, Is.Null);
-            Assert.That(page.CanCreatePopup(), Is.True);
+            Assert.Null(page.Popup);
+            Assert.True(page.CanCreatePopup());
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public async Task LauncherPage_ProcessInvalidPopupDoesNotBeginWork()
         {
             var popup = new ViewModels.CreateGroup(null);
@@ -188,32 +196,34 @@ namespace SourceGit.Tests
 
             await page.ProcessPopupAsync();
 
-            Assert.That(page.Popup, Is.SameAs(popup));
-            Assert.That(popup.InProgress, Is.False);
-            Assert.That(popup.HasErrors, Is.True);
-            Assert.That(popup.GetErrors(nameof(popup.Name)), Is.Not.Empty);
+            Assert.Same(popup, page.Popup);
+            Assert.False(popup.InProgress);
+            Assert.True(popup.HasErrors);
+            Assert.NotEmpty(popup.GetErrors(nameof(popup.Name)));
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        [Trait("Category", "Unit")]
         public async Task LauncherPage_PopupCompletionClearsOnlySuccessfulWorkAndPreventsReentry(bool succeeds)
         {
             var popup = new ControlledPopup();
             var page = new ViewModels.LauncherPage(new ViewModels.RepositoryNode(), null) { Popup = popup };
 
             var running = page.ProcessPopupAsync();
-            Assert.That(popup.InProgress, Is.True);
-            Assert.That(page.CanCreatePopup(), Is.False);
+            Assert.True(popup.InProgress);
+            Assert.False(page.CanCreatePopup());
             await page.ProcessPopupAsync();
             page.CancelPopup();
-            Assert.That(page.Popup, Is.SameAs(popup));
-            Assert.That(popup.Starts, Is.EqualTo(1));
+            Assert.Same(popup, page.Popup);
+            Assert.Equal(1, popup.Starts);
             popup.Completion.SetResult(succeeds);
             await running;
 
-            Assert.That(popup.InProgress, Is.False);
-            Assert.That(page.CanCreatePopup(), Is.True);
-            Assert.That(page.Popup, succeeds ? Is.Null : Is.SameAs(popup));
+            Assert.False(popup.InProgress);
+            Assert.True(page.CanCreatePopup());
+            Assert.Same(succeeds ? null : popup, page.Popup);
         }
 
         private static ViewModels.Repository CreateRepository(TestDirectory directory) =>

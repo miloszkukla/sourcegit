@@ -1,15 +1,15 @@
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Integration")]
     public class GitConflictAndHistoryEditingTests
     {
-        [TestCase(Models.ConflictReason.BothModified)]
-        [TestCase(Models.ConflictReason.BothAdded)]
-        [TestCase(Models.ConflictReason.DeletedByThem)]
-        [TestCase(Models.ConflictReason.DeletedByUs)]
+        [Theory]
+        [InlineData(Models.ConflictReason.BothModified)]
+        [InlineData(Models.ConflictReason.BothAdded)]
+        [InlineData(Models.ConflictReason.DeletedByThem)]
+        [InlineData(Models.ConflictReason.DeletedByUs)]
         public async Task MergeConflict_LocalChanges_ReportsSpecificConflictReason(Models.ConflictReason reason)
         {
             using var repo = new GitRepository();
@@ -17,35 +17,36 @@ namespace SourceGit.Tests
 
             var change = (await new Commands.QueryLocalChanges(repo.Path).GetResultAsync()).Single();
 
-            Assert.That(change.Path, Is.EqualTo("conflict.txt"));
-            Assert.That(change.ConflictReason, Is.EqualTo(reason));
-            Assert.That(change.Index, Is.EqualTo(Models.ChangeState.None));
-            Assert.That(change.WorkTree, Is.EqualTo(Models.ChangeState.Conflicted));
-            Assert.That(change.IsConflicted, Is.True);
-            Assert.That(await repo.GitAsync("ls-files", "--unmerged"), Is.Not.Empty);
+            Assert.Equal("conflict.txt", change.Path);
+            Assert.Equal(reason, change.ConflictReason);
+            Assert.Equal(Models.ChangeState.None, change.Index);
+            Assert.Equal(Models.ChangeState.Conflicted, change.WorkTree);
+            Assert.True(change.IsConflicted);
+            Assert.NotEmpty(await repo.GitAsync("ls-files", "--unmerged"));
         }
 
-        [TestCase(false, TestName = "Checkout_UseMine_ResolvesContentBeforeIndex")]
-        [TestCase(true, TestName = "Checkout_UseTheirs_ResolvesContentBeforeIndex")]
+        [Theory]
+        [InlineData(false, TestDisplayName = "Checkout_UseMine_ResolvesContentBeforeIndex", Label = "")]
+        [InlineData(true, TestDisplayName = "Checkout_UseTheirs_ResolvesContentBeforeIndex", Label = "")]
         public async Task MergeConflict_ChooseSide_ResolvesTextBeforeStaging(bool useTheirs)
         {
             using var repo = new GitRepository();
             await CreateConflict(repo, Models.ConflictReason.BothModified);
             var change = (await new Commands.QueryLocalChanges(repo.Path).GetResultAsync()).Single();
-            Assert.That(await new Commands.QueryConflictFileState(repo.Path, change).GetResultAsync(), Is.EqualTo(Models.ConflictFileState.UnmergedText));
+            Assert.Equal(Models.ConflictFileState.UnmergedText, await new Commands.QueryConflictFileState(repo.Path, change).GetResultAsync());
             var checkout = new Commands.Checkout(repo.Path).ForTest();
 
-            Assert.That(useTheirs ? await checkout.UseTheirsAsync(["conflict.txt"]) : await checkout.UseMineAsync(["conflict.txt"]), Is.True);
+            Assert.True(useTheirs ? await checkout.UseTheirsAsync(["conflict.txt"]) : await checkout.UseMineAsync(["conflict.txt"]));
 
-            Assert.That(repo.ReadFile("conflict.txt"), Is.EqualTo(useTheirs ? "theirs\n" : "ours\n"));
-            Assert.That(await new Commands.QueryConflictFileState(repo.Path, change).GetResultAsync(), Is.EqualTo(Models.ConflictFileState.Resolved));
-            Assert.That((await new Commands.QueryLocalChanges(repo.Path).GetResultAsync()).Single().IsConflicted, Is.True);
-            Assert.That(await new Commands.Add(repo.Path, repo.CreatePathspec("conflict.txt")).ForTest().ExecAsync(), Is.True);
-            Assert.That(await repo.GitAsync("ls-files", "--unmerged"), Is.Empty);
-            Assert.That(await repo.GitAsync("show", ":conflict.txt"), Is.EqualTo(useTheirs ? "theirs\n" : "ours\n"));
+            Assert.Equal(useTheirs ? "theirs\n" : "ours\n", repo.ReadFile("conflict.txt"));
+            Assert.Equal(Models.ConflictFileState.Resolved, await new Commands.QueryConflictFileState(repo.Path, change).GetResultAsync());
+            Assert.True((await new Commands.QueryLocalChanges(repo.Path).GetResultAsync()).Single().IsConflicted);
+            Assert.True(await new Commands.Add(repo.Path, repo.CreatePathspec("conflict.txt")).ForTest().ExecAsync());
+            Assert.Empty(await repo.GitAsync("ls-files", "--unmerged"));
+            Assert.Equal(useTheirs ? "theirs\n" : "ours\n", await repo.GitAsync("show", ":conflict.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task MergeConflict_BinaryFile_ReportsUnmergedBinary()
         {
             using var repo = new GitRepository();
@@ -58,14 +59,14 @@ namespace SourceGit.Tests
             repo.WriteBytes("conflict.bin", [0, 5, 6]);
             await repo.CommitAsync("Our binary");
 
-            Assert.That(await new Commands.Merge(repo.Path, "topic", string.Empty, false).ForTest().ExecAsync(), Is.False);
+            Assert.False(await new Commands.Merge(repo.Path, "topic", string.Empty, false).ForTest().ExecAsync());
             var change = (await new Commands.QueryLocalChanges(repo.Path).GetResultAsync()).Single();
 
-            Assert.That(change.ConflictReason, Is.EqualTo(Models.ConflictReason.BothModified));
-            Assert.That(await new Commands.QueryConflictFileState(repo.Path, change).GetResultAsync(), Is.EqualTo(Models.ConflictFileState.UnmergedBinary));
+            Assert.Equal(Models.ConflictReason.BothModified, change.ConflictReason);
+            Assert.Equal(Models.ConflictFileState.UnmergedBinary, await new Commands.QueryConflictFileState(repo.Path, change).GetResultAsync());
         }
 
-        [Test]
+        [Fact]
         public async Task Merge_FastForwardOnly_AdvancesToTarget()
         {
             using var repo = new GitRepository();
@@ -75,15 +76,16 @@ namespace SourceGit.Tests
             var topic = await repo.CommitAsync("Topic");
             await repo.GitAsync("checkout", "main");
 
-            Assert.That(await new Commands.Merge(repo.Path, "topic", "--ff-only", false).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Merge(repo.Path, "topic", "--ff-only", false).ForTest().ExecAsync());
 
-            Assert.That(await repo.HeadAsync(), Is.EqualTo(topic));
-            Assert.That(await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync(), Is.EqualTo("main"));
-            Assert.That(repo.ReadFile("topic.txt"), Is.EqualTo("topic content\n"));
+            Assert.Equal(topic, await repo.HeadAsync());
+            Assert.Equal("main", await new Commands.QueryCurrentBranch(repo.Path).GetResultAsync());
+            Assert.Equal("topic content\n", repo.ReadFile("topic.txt"));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public async Task Merge_DivergedIndependentChanges_HonorsAutoCommit(bool autoCommit)
         {
             using var repo = new GitRepository();
@@ -95,57 +97,57 @@ namespace SourceGit.Tests
             var topic = await repo.CommitAsync("Topic work");
             await repo.GitAsync("checkout", "main");
 
-            Assert.That(await new Commands.Merge(repo.Path, new List<string> { "topic" }, autoCommit, "ort").ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Merge(repo.Path, new List<string> { "topic" }, autoCommit, "ort").ForTest().ExecAsync());
 
-            Assert.That(repo.ReadFile("main.txt"), Is.EqualTo("main content\n"));
-            Assert.That(repo.ReadFile("topic.txt"), Is.EqualTo("topic content\n"));
+            Assert.Equal("main content\n", repo.ReadFile("main.txt"));
+            Assert.Equal("topic content\n", repo.ReadFile("topic.txt"));
             var head = await new Commands.QuerySingleCommit(repo.Path, "HEAD").GetResultAsync();
             if (autoCommit)
             {
-                Assert.That(head.SHA, Is.Not.EqualTo(main));
-                Assert.That(head.Parents, Is.EqualTo(new[] { main, topic }));
-                Assert.That(await repo.GitAsync("status", "--porcelain"), Is.Empty);
+                Assert.NotEqual(main, head.SHA);
+                Assert.Equal(new[] { main, topic }, head.Parents);
+                Assert.Empty(await repo.GitAsync("status", "--porcelain"));
             }
             else
             {
-                Assert.That(head.SHA, Is.EqualTo(main));
-                Assert.That(await repo.RevParseAsync("MERGE_HEAD"), Is.EqualTo(topic));
-                Assert.That(await repo.GitAsync("show", ":topic.txt"), Is.EqualTo("topic content\n"));
+                Assert.Equal(main, head.SHA);
+                Assert.Equal(topic, await repo.RevParseAsync("MERGE_HEAD"));
+                Assert.Equal("topic content\n", await repo.GitAsync("show", ":topic.txt"));
             }
         }
 
-        [Test]
+        [Fact]
         public async Task CherryPick_NoCommit_StagesChangesWithoutMovingHead()
         {
             using var repo = new GitRepository();
             var (main, topic) = await CreatePickableCommit(repo);
 
-            Assert.That(await new Commands.CherryPick(repo.Path, topic, true, false, string.Empty).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.CherryPick(repo.Path, topic, true, false, string.Empty).ForTest().ExecAsync());
 
-            Assert.That(await repo.HeadAsync(), Is.EqualTo(main));
-            Assert.That(await repo.GitAsync("show", ":picked.txt"), Is.EqualTo("picked content\n"));
-            Assert.That(repo.ReadFile("picked.txt"), Is.EqualTo("picked content\n"));
-            Assert.That((await repo.GitAsync("diff", "--cached", "--name-only")).Trim(), Is.EqualTo("picked.txt"));
+            Assert.Equal(main, await repo.HeadAsync());
+            Assert.Equal("picked content\n", await repo.GitAsync("show", ":picked.txt"));
+            Assert.Equal("picked content\n", repo.ReadFile("picked.txt"));
+            Assert.Equal("picked.txt", (await repo.GitAsync("diff", "--cached", "--name-only")).Trim());
         }
 
-        [Test]
+        [Fact]
         public async Task CherryPick_AutoCommit_AppendsSourceReference()
         {
             using var repo = new GitRepository();
             var (main, topic) = await CreatePickableCommit(repo);
 
-            Assert.That(await new Commands.CherryPick(repo.Path, topic, false, true, string.Empty).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.CherryPick(repo.Path, topic, false, true, string.Empty).ForTest().ExecAsync());
 
             var head = await new Commands.QuerySingleCommit(repo.Path, "HEAD").GetResultAsync();
-            Assert.That(head.Parents, Is.EqualTo(new[] { main }));
-            Assert.That(head.SHA, Is.Not.EqualTo(topic));
-            Assert.That(new Commands.QueryCommitFullMessage(repo.Path, head.SHA).GetResult(),
-                Is.EqualTo($"Picked subject\n\n(cherry picked from commit {topic})"));
-            Assert.That(await repo.GitAsync("status", "--porcelain"), Is.Empty);
+            Assert.Equal(new[] { main }, head.Parents);
+            Assert.NotEqual(topic, head.SHA);
+            Assert.Equal($"Picked subject\n\n(cherry picked from commit {topic})", new Commands.QueryCommitFullMessage(repo.Path, head.SHA).GetResult());
+            Assert.Empty(await repo.GitAsync("status", "--porcelain"));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public async Task Revert_CommitOptions_RestoreOriginalContent(bool autoCommit)
         {
             using var repo = new GitRepository();
@@ -154,46 +156,46 @@ namespace SourceGit.Tests
             repo.WriteFile("added.txt", "to revert\n");
             var changed = await repo.CommitAsync("Add file");
 
-            Assert.That(await new Commands.Revert(repo.Path, changed, autoCommit).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Revert(repo.Path, changed, autoCommit).ForTest().ExecAsync());
 
-            Assert.That(File.Exists(Path.Combine(repo.Path, "added.txt")), Is.False);
-            Assert.That(repo.ReadFile("kept.txt"), Is.EqualTo("base\n"));
-            Assert.That((await repo.GitAsync("write-tree")).Trim(), Is.EqualTo(await repo.RevParseAsync($"{root}^{{tree}}")));
+            Assert.False(File.Exists(Path.Combine(repo.Path, "added.txt")));
+            Assert.Equal("base\n", repo.ReadFile("kept.txt"));
+            Assert.Equal(await repo.RevParseAsync($"{root}^{{tree}}"), (await repo.GitAsync("write-tree")).Trim());
             var head = await new Commands.QuerySingleCommit(repo.Path, "HEAD").GetResultAsync();
             if (autoCommit)
             {
-                Assert.That(head.SHA, Is.Not.EqualTo(changed));
-                Assert.That(head.Parents, Is.EqualTo(new[] { changed }));
-                Assert.That(await repo.GitAsync("status", "--porcelain"), Is.Empty);
+                Assert.NotEqual(changed, head.SHA);
+                Assert.Equal(new[] { changed }, head.Parents);
+                Assert.Empty(await repo.GitAsync("status", "--porcelain"));
             }
             else
             {
-                Assert.That(head.SHA, Is.EqualTo(changed));
-                Assert.That((await repo.GitAsync("diff", "--cached", "--name-status")).Trim(), Is.EqualTo("D\tadded.txt"));
+                Assert.Equal(changed, head.SHA);
+                Assert.Equal("D\tadded.txt", (await repo.GitAsync("diff", "--cached", "--name-status")).Trim());
             }
         }
 
-        [Test]
+        [Fact]
         public async Task AncestryAndPickableCommits_RespectDivergenceAndPatchEquivalence()
         {
             using var repo = new GitRepository();
             var (main, topic) = await CreatePickableCommit(repo);
             var root = await repo.RevParseAsync($"{main}^");
 
-            Assert.That(await new Commands.MergeBase(repo.Path, main, topic).GetResultAsync(), Is.EqualTo(root));
-            Assert.That(await new Commands.IsAncestor(repo.Path, root, main).GetResultAsync(), Is.True);
-            Assert.That(await new Commands.IsAncestor(repo.Path, main, main).GetResultAsync(), Is.True);
-            Assert.That(await new Commands.IsAncestor(repo.Path, main, root).GetResultAsync(), Is.False);
-            Assert.That(await new Commands.IsAncestor(repo.Path, main, topic).GetResultAsync(), Is.False);
-            Assert.That(await new Commands.MergeBase(repo.Path, main, "missing-test-ref").GetResultAsync(), Is.Empty);
-            Assert.That((await new Commands.QueryPickableCommits(repo.Path, main, topic).GetResultAsync()).Select(c => c.SHA), Is.EqualTo(new[] { topic }));
+            Assert.Equal(root, await new Commands.MergeBase(repo.Path, main, topic).GetResultAsync());
+            Assert.True(await new Commands.IsAncestor(repo.Path, root, main).GetResultAsync());
+            Assert.True(await new Commands.IsAncestor(repo.Path, main, main).GetResultAsync());
+            Assert.False(await new Commands.IsAncestor(repo.Path, main, root).GetResultAsync());
+            Assert.False(await new Commands.IsAncestor(repo.Path, main, topic).GetResultAsync());
+            Assert.Empty(await new Commands.MergeBase(repo.Path, main, "missing-test-ref").GetResultAsync());
+            Assert.Equal(new[] { topic }, (await new Commands.QueryPickableCommits(repo.Path, main, topic).GetResultAsync()).Select(c => c.SHA));
 
             await repo.GitAsync("cherry-pick", topic);
-            Assert.That(await repo.HeadAsync(), Is.Not.EqualTo(topic));
-            Assert.That(await new Commands.QueryPickableCommits(repo.Path, "HEAD", topic).GetResultAsync(), Is.Empty);
+            Assert.NotEqual(topic, await repo.HeadAsync());
+            Assert.Empty(await new Commands.QueryPickableCommits(repo.Path, "HEAD", topic).GetResultAsync());
         }
 
-        [Test]
+        [Fact]
         public async Task Rebase_AutoStash_ReappliesWorkingEditsOntoNewParent()
         {
             using var repo = new GitRepository();
@@ -207,17 +209,17 @@ namespace SourceGit.Tests
             await repo.GitAsync("checkout", "main");
             repo.WriteFile("working.txt", "uncommitted edit\n");
 
-            Assert.That(await new Commands.Rebase(repo.Path, "topic", true, true).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Rebase(repo.Path, "topic", true, true).ForTest().ExecAsync());
 
-            Assert.That(await repo.HeadAsync(), Is.Not.EqualTo(previous));
-            Assert.That(await repo.RevParseAsync("HEAD^"), Is.EqualTo(topic));
-            Assert.That(repo.ReadFile("main.txt"), Is.EqualTo("local commit\n"));
-            Assert.That(repo.ReadFile("topic.txt"), Is.EqualTo("remote commit\n"));
-            Assert.That(repo.ReadFile("working.txt"), Is.EqualTo("uncommitted edit\n"));
-            Assert.That(await repo.GitAsync("show", ":working.txt"), Is.EqualTo("base\n"));
+            Assert.NotEqual(previous, await repo.HeadAsync());
+            Assert.Equal(topic, await repo.RevParseAsync("HEAD^"));
+            Assert.Equal("local commit\n", repo.ReadFile("main.txt"));
+            Assert.Equal("remote commit\n", repo.ReadFile("topic.txt"));
+            Assert.Equal("uncommitted edit\n", repo.ReadFile("working.txt"));
+            Assert.Equal("base\n", await repo.GitAsync("show", ":working.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task QueryCommitsForInteractiveRebase_PreservesMultilineMessages()
         {
             using var repo = new GitRepository();
@@ -227,13 +229,13 @@ namespace SourceGit.Tests
 
             var commits = await new Commands.QueryCommitsForInteractiveRebase(repo.Path, root).GetResultAsync();
 
-            Assert.That(commits.Select(c => c.Commit.SHA), Is.EqualTo(new[] { third, second }));
-            Assert.That(commits.Select(c => c.Message.TrimEnd('\r', '\n')), Is.EqualTo(new[]
+            Assert.Equal(new[] { third, second }, commits.Select(c => c.Commit.SHA));
+            Assert.Equal(new[]
             {
                 "Third\n\nThird body\n\nTrailer: value", "Second\n\nSecond body",
-            }));
-            Assert.That(commits[0].Commit.Parents, Is.EqualTo(new[] { second }));
-            Assert.That(commits[1].Commit.Author.Name, Is.EqualTo(GitTestEnvironment.UserName));
+            }, commits.Select(c => c.Message.TrimEnd('\r', '\n')));
+            Assert.Equal(new[] { second }, commits[0].Commit.Parents);
+            Assert.Equal(GitTestEnvironment.UserName, commits[1].Commit.Author.Name);
         }
 
         private static async Task CreateConflict(GitRepository repo, Models.ConflictReason reason)
@@ -254,7 +256,7 @@ namespace SourceGit.Tests
             else
                 repo.WriteFile("conflict.txt", "ours\n");
             await repo.CommitAsync("Our change");
-            Assert.That(await new Commands.Merge(repo.Path, "topic", string.Empty, false).ForTest().ExecAsync(), Is.False);
+            Assert.False(await new Commands.Merge(repo.Path, "topic", string.Empty, false).ForTest().ExecAsync());
         }
 
         private static async Task<(string Main, string Topic)> CreatePickableCommit(GitRepository repo)

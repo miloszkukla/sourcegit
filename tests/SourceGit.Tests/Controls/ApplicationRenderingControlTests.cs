@@ -1,22 +1,21 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Headless")]
     public class ApplicationRenderingControlTests
     {
-        [AvaloniaTest]
-        [TestCase("Light", "#FFFFFFFF", TestName = "Welcome_Theme_RendersLocalizedSearchAndEmbeddedFonts_Light")]
-        [TestCase("Dark", "#FF1C1C1C", TestName = "Welcome_Theme_RendersLocalizedSearchAndEmbeddedFonts_Dark")]
+        [AvaloniaTheory]
+        [InlineData("Light", "#FFFFFFFF", TestDisplayName = "Welcome_Theme_RendersLocalizedSearchAndEmbeddedFonts_Light", Label = "")]
+        [InlineData("Dark", "#FF1C1C1C", TestDisplayName = "Welcome_Theme_RendersLocalizedSearchAndEmbeddedFonts_Dark", Label = "")]
         public void Welcome_Theme_RendersLocalizedSearchAndEmbeddedFonts(string themeName, string contentsColor)
         {
             using var state = new TestPreferencesScope();
@@ -33,18 +32,18 @@ namespace SourceGit.Tests
                 ControlTestHost.Show(window);
                 AssertRendered(window);
 
-                Assert.That(welcome.ActualThemeVariant, Is.EqualTo(theme));
-                Assert.That(app.TryGetResource("Brush.Contents", theme, out var contentsBrush), Is.True);
-                Assert.That(contentsBrush, Is.InstanceOf<ISolidColorBrush>());
-                Assert.That(((ISolidColorBrush)contentsBrush!).Color, Is.EqualTo(Color.Parse(contentsColor)));
+                Assert.Equal(theme, welcome.ActualThemeVariant);
+                Assert.True(app.TryGetResource("Brush.Contents", theme, out var contentsBrush));
+                Assert.IsAssignableFrom<ISolidColorBrush>(contentsBrush);
+                Assert.Equal(Color.Parse(contentsColor), ((ISolidColorBrush)contentsBrush!).Color);
 
                 var search = welcome.FindControl<TextBox>("SearchBox");
-                Assert.That(search, Is.Not.Null);
-                Assert.That(search!.Bounds.Width, Is.GreaterThan(0));
-                Assert.That(search.Bounds.Height, Is.GreaterThan(0));
-                Assert.That(search.Background, Is.InstanceOf<ISolidColorBrush>());
-                Assert.That(((ISolidColorBrush)search.Background!).Color, Is.EqualTo(Color.Parse(contentsColor)));
-                Assert.That(search.PlaceholderText, Is.EqualTo(LocalizedText("Welcome.Search")));
+                Assert.NotNull(search);
+                Assert.True(search!.Bounds.Width > 0);
+                Assert.True(search.Bounds.Height > 0);
+                Assert.IsAssignableFrom<ISolidColorBrush>(search.Background);
+                Assert.Equal(Color.Parse(contentsColor), ((ISolidColorBrush)search.Background!).Color);
+                Assert.Equal(LocalizedText("Welcome.Search"), search.PlaceholderText);
 
                 AssertEmbeddedFont(app, theme, "Fonts.Default", "Inter");
                 AssertEmbeddedFont(app, theme, "Fonts.Monospace", "JetBrains Mono NL");
@@ -65,9 +64,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(Models.ConfirmButtonType.YesNo, "Yes", "No", TestName = "Confirmation_ButtonMode_RendersLocalizedLabelsAndCaptionButtons_YesNo")]
-        [TestCase(Models.ConfirmButtonType.OkCancel, "Sure", "Cancel", TestName = "Confirmation_ButtonMode_RendersLocalizedLabelsAndCaptionButtons_OkCancel")]
+        [AvaloniaTheory]
+        [InlineData(Models.ConfirmButtonType.YesNo, "Yes", "No", TestDisplayName = "Confirmation_ButtonMode_RendersLocalizedLabelsAndCaptionButtons_YesNo", Label = "")]
+        [InlineData(Models.ConfirmButtonType.OkCancel, "Sure", "Cancel", TestDisplayName = "Confirmation_ButtonMode_RendersLocalizedLabelsAndCaptionButtons_OkCancel", Label = "")]
         public void Confirmation_ButtonMode_RendersLocalizedLabelsAndCaptionButtons(Models.ConfirmButtonType buttonMode, string acceptKey, string cancelKey)
         {
             var window = new Views.Confirm();
@@ -79,14 +78,14 @@ namespace SourceGit.Tests
 
                 var accept = window.FindControl<Button>("BtnYes");
                 var cancel = window.FindControl<Button>("BtnNo");
-                Assert.That(accept, Is.Not.Null);
-                Assert.That(cancel, Is.Not.Null);
-                Assert.That(accept!.Content, Is.EqualTo(LocalizedText(acceptKey)));
-                Assert.That(cancel!.Content, Is.EqualTo(LocalizedText(cancelKey)));
+                Assert.NotNull(accept);
+                Assert.NotNull(cancel);
+                Assert.Equal(LocalizedText(acceptKey), accept!.Content);
+                Assert.Equal(LocalizedText(cancelKey), cancel!.Content);
 
                 var captions = window.GetVisualDescendants().OfType<Views.CaptionButtons>().ToArray();
-                Assert.That(captions, Has.Length.EqualTo(1));
-                Assert.That(captions[0].IsCloseButtonOnly, Is.True);
+                Assert.Single(captions);
+                Assert.True(captions[0].IsCloseButtonOnly);
             }
             finally
             {
@@ -94,9 +93,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(false, TestName = "TextDiffView_Layout_RendersExactDocumentsAndVisualLines_Combined")]
-        [TestCase(true, TestName = "TextDiffView_Layout_RendersExactDocumentsAndVisualLines_Split")]
+        [AvaloniaTheory]
+        [InlineData(false, TestDisplayName = "TextDiffView_Layout_RendersExactDocumentsAndVisualLines_Combined", Label = "")]
+        [InlineData(true, TestDisplayName = "TextDiffView_Layout_RendersExactDocumentsAndVisualLines_Split", Label = "")]
         public void TextDiffView_Layout_RendersExactDocumentsAndVisualLines(bool split)
         {
             var view = new Views.TextDiffView { DataContext = CreateDiffContext(split) };
@@ -107,29 +106,26 @@ namespace SourceGit.Tests
                 AssertRendered(window);
 
                 var presenters = view.GetVisualDescendants().OfType<Views.ThemedTextDiffPresenter>().ToArray();
-                Assert.That(presenters, Has.Length.EqualTo(split ? 2 : 1));
+                Assert.Equal(split ? 2 : 1, presenters.Length);
                 foreach (var presenter in presenters)
                 {
-                    Assert.That(presenter.TextArea.TextView.VisualLinesValid, Is.True);
-                    Assert.That(presenter.TextArea.TextView.VisualLines, Is.Not.Empty);
+                    Assert.True(presenter.TextArea.TextView.VisualLinesValid);
+                    Assert.NotEmpty(presenter.TextArea.TextView.VisualLines);
                 }
 
                 var contextText = string.Concat(Enumerable.Range(3, 80).Select(line => $"// Context line {line}\n"));
                 if (split)
                 {
                     var sides = presenters.OfType<Views.SingleSideTextDiffPresenter>().ToArray();
-                    Assert.That(sides, Has.Length.EqualTo(2));
-                    Assert.That(sides.Count(presenter => presenter.IsOld), Is.EqualTo(1));
-                    Assert.That(sides.Single(presenter => presenter.IsOld).Text,
-                        Is.EqualTo("@@ -1,82 +1,82 @@\n// Example\nvar version = 11;\n" + contextText));
-                    Assert.That(sides.Single(presenter => !presenter.IsOld).Text,
-                        Is.EqualTo("@@ -1,82 +1,82 @@\n// Example\nvar version = 12;\n" + contextText));
+                    Assert.Equal(2, sides.Length);
+                    Assert.Single(sides, presenter => presenter.IsOld);
+                    Assert.Equal("@@ -1,82 +1,82 @@\n// Example\nvar version = 11;\n" + contextText, sides.Single(presenter => presenter.IsOld).Text);
+                    Assert.Equal("@@ -1,82 +1,82 @@\n// Example\nvar version = 12;\n" + contextText, sides.Single(presenter => !presenter.IsOld).Text);
                 }
                 else
                 {
-                    Assert.That(presenters[0], Is.TypeOf<Views.CombinedTextDiffPresenter>());
-                    Assert.That(presenters[0].Text,
-                        Is.EqualTo("@@ -1,82 +1,82 @@\n// Example\nvar version = 11;\nvar version = 12;\n" + contextText));
+                    Assert.IsType<Views.CombinedTextDiffPresenter>(presenters[0]);
+                    Assert.Equal("@@ -1,82 +1,82 @@\n// Example\nvar version = 11;\nvar version = 12;\n" + contextText, presenters[0].Text);
                 }
             }
             finally
@@ -138,7 +134,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void CombinedDiff_MouseWheel_UpdatesContextOffset()
         {
             var context = CreateDiffContext(false);
@@ -149,13 +145,13 @@ namespace SourceGit.Tests
                 ControlTestHost.Show(window);
                 AssertRendered(window);
                 var presenter = view.GetVisualDescendants().OfType<Views.CombinedTextDiffPresenter>().Single();
-                Assert.That(context.ScrollOffset.Y, Is.Zero);
-                Assert.That(presenter.VerticalOffset, Is.Zero);
+                Assert.Equal(0, context.ScrollOffset.Y);
+                Assert.Equal(0, presenter.VerticalOffset);
 
                 ScrollWithWheel(window, presenter);
 
-                Assert.That(context.ScrollOffset.Y, Is.GreaterThan(0));
-                Assert.That(presenter.VerticalOffset, Is.EqualTo(context.ScrollOffset.Y).Within(1));
+                Assert.True(context.ScrollOffset.Y > 0);
+                Assert.Equal(context.ScrollOffset.Y, presenter.VerticalOffset, tolerance: 1);
             }
             finally
             {
@@ -163,9 +159,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(true, TestName = "SplitDiff_MouseWheelFromEitherSide_SynchronizesEditorsAndSharedOffset_Old")]
-        [TestCase(false, TestName = "SplitDiff_MouseWheelFromEitherSide_SynchronizesEditorsAndSharedOffset_New")]
+        [AvaloniaTheory]
+        [InlineData(true, TestDisplayName = "SplitDiff_MouseWheelFromEitherSide_SynchronizesEditorsAndSharedOffset_Old", Label = "")]
+        [InlineData(false, TestDisplayName = "SplitDiff_MouseWheelFromEitherSide_SynchronizesEditorsAndSharedOffset_New", Label = "")]
         public void SplitDiff_MouseWheelFromEitherSide_SynchronizesEditorsAndSharedOffset(bool scrollOldSide)
         {
             var context = CreateDiffContext(true);
@@ -176,23 +172,23 @@ namespace SourceGit.Tests
                 ControlTestHost.Show(window);
                 AssertRendered(window);
                 var presenters = view.GetVisualDescendants().OfType<Views.SingleSideTextDiffPresenter>().ToArray();
-                Assert.That(presenters, Has.Length.EqualTo(2));
-                Assert.That(context.ScrollOffset.Y, Is.Zero);
+                Assert.Equal(2, presenters.Length);
+                Assert.Equal(0, context.ScrollOffset.Y);
                 foreach (var presenter in presenters)
-                    Assert.That(presenter.VerticalOffset, Is.Zero);
+                    Assert.Equal(0, presenter.VerticalOffset);
 
                 ScrollWithWheel(window, presenters.Single(presenter => presenter.IsOld == scrollOldSide));
 
-                Assert.That(context.ScrollOffset.Y, Is.GreaterThan(0));
+                Assert.True(context.ScrollOffset.Y > 0);
                 foreach (var presenter in presenters)
-                    Assert.That(presenter.VerticalOffset, Is.EqualTo(context.ScrollOffset.Y).Within(1));
+                    Assert.Equal(context.ScrollOffset.Y, presenter.VerticalOffset, tolerance: 1);
 
                 context.ScrollOffset = new Vector(0, 240);
                 AssertRendered(window);
 
-                Assert.That(context.ScrollOffset.Y, Is.EqualTo(240));
+                Assert.Equal(240, context.ScrollOffset.Y);
                 foreach (var presenter in presenters)
-                    Assert.That(presenter.VerticalOffset, Is.EqualTo(240).Within(1));
+                    Assert.Equal(240, presenter.VerticalOffset, tolerance: 1);
             }
             finally
             {
@@ -205,20 +201,20 @@ namespace SourceGit.Tests
         private static string LocalizedText(string key)
         {
             var text = App.Text(key);
-            Assert.That(text, Is.Not.Empty);
-            Assert.That(text, Is.Not.EqualTo($"Text.{key}"));
+            Assert.NotEmpty(text);
+            Assert.NotEqual($"Text.{key}", text);
             return text;
         }
 
         private static void AssertEmbeddedFont(App app, ThemeVariant theme, string resourceKey, string familyName)
         {
-            Assert.That(app.TryGetResource(resourceKey, theme, out var resource), Is.True);
-            Assert.That(resource, Is.TypeOf<FontFamily>());
+            Assert.True(app.TryGetResource(resourceKey, theme, out var resource));
+            Assert.IsType<FontFamily>(resource);
             var glyphTypeface = new Typeface((FontFamily)resource!).GlyphTypeface;
-            Assert.That(glyphTypeface.FamilyName, Is.EqualTo(familyName));
-            Assert.That(glyphTypeface.GlyphCount, Is.GreaterThan(0));
-            Assert.That(glyphTypeface.CharacterToGlyphMap.TryGetGlyph('A', out var glyph), Is.True);
-            Assert.That(glyph, Is.GreaterThan(0));
+            Assert.Equal(familyName, glyphTypeface.FamilyName);
+            Assert.True(glyphTypeface.GlyphCount > 0);
+            Assert.True(glyphTypeface.CharacterToGlyphMap.TryGetGlyph('A', out var glyph));
+            Assert.True(glyph > 0);
         }
 
         private static ViewModels.TextDiffContext CreateDiffContext(bool split)
@@ -256,7 +252,7 @@ namespace SourceGit.Tests
         private static void ScrollWithWheel(Window window, Views.ThemedTextDiffPresenter presenter)
         {
             var point = presenter.TextArea.TextView.TranslatePoint(new Point(40, 40), window);
-            Assert.That(point, Is.Not.Null);
+            Assert.NotNull(point);
             window.MouseMove(point!.Value);
             window.MouseWheel(point.Value, new Vector(0, -5));
             AssertRendered(window);
@@ -266,9 +262,9 @@ namespace SourceGit.Tests
         {
             ControlTestHost.Layout(window);
             using var frame = window.CaptureRenderedFrame();
-            Assert.That(frame, Is.Not.Null);
-            Assert.That(frame!.PixelSize.Width, Is.GreaterThan(0));
-            Assert.That(frame.PixelSize.Height, Is.GreaterThan(0));
+            Assert.NotNull(frame);
+            Assert.True(frame!.PixelSize.Width > 0);
+            Assert.True(frame.PixelSize.Height > 0);
         }
     }
 }

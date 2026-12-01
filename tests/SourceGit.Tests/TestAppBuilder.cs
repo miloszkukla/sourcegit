@@ -2,11 +2,13 @@ using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Media.Fonts;
-using NUnit.Framework;
 using SourceGit.Tests;
+using Xunit;
 
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
 [assembly: AvaloniaTestIsolation(AvaloniaTestIsolationLevel.PerAssembly)]
+[assembly: AssemblyFixture(typeof(TestEnvironment))]
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace SourceGit.Tests
 {
@@ -47,29 +49,39 @@ namespace SourceGit.Tests
         }
     }
 
-    [SetUpFixture]
-    public class TestEnvironment
+    public sealed class TestEnvironment : IAsyncLifetime
     {
         private GitTestEnvironment? _gitEnvironment;
+        private HeadlessUnitTestSession? _headlessSession;
 
-        [OneTimeSetUp]
-        public void PrepareTemporaryEnvironment()
+        public ValueTask InitializeAsync()
         {
-            // Ordinary NUnit fixtures can run before the first headless test.
+            // Ordinary fixtures can run before the first headless test.
             TestAppBuilder.ConfigureDirectories();
             _gitEnvironment = new GitTestEnvironment();
+            _headlessSession = HeadlessUnitTestSession.GetOrStartForAssembly(typeof(TestAppBuilder).Assembly);
+            return ValueTask.CompletedTask;
         }
 
-        [OneTimeTearDown]
-        public void RemoveTemporaryFiles()
+        public async ValueTask DisposeAsync()
         {
             try
             {
-                _gitEnvironment?.Dispose();
+                // Stop the UI dispatcher before restoring the process environment
+                // or removing directories that application resources may still use.
+                if (_headlessSession != null)
+                    await _headlessSession.DisposeAsync();
             }
             finally
             {
-                TestDirectory.Delete(TestAppBuilder.TemporaryDirectory);
+                try
+                {
+                    _gitEnvironment?.Dispose();
+                }
+                finally
+                {
+                    TestDirectory.Delete(TestAppBuilder.TemporaryDirectory);
+                }
             }
         }
     }

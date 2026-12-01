@@ -1,31 +1,31 @@
 using System.Text.Json;
-using NUnit.Framework;
+using Xunit;
 using SourceGit.AI;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
+    [Trait("Category", "Unit")]
     public class ServiceTests
     {
-        [Test]
+        [Fact]
         public void ModelSelection_TracksManualModelAndInvalidatesCacheWhenModeChanges()
         {
             var service = new Service { CachedAvailableModels = ["discovered-a", "discovered-b"] };
             service.Model = "chosen";
-            Assert.That(service.CachedAvailableModels, Is.EqualTo(new[] { "discovered-a", "discovered-b" }));
+            Assert.Equal(new[] { "discovered-a", "discovered-b" }, service.CachedAvailableModels);
 
             service.AutoFetchAvailableModels = false;
-            Assert.That(service.CachedAvailableModels, Is.EqualTo(new[] { "chosen" }));
+            Assert.Equal(new[] { "chosen" }, service.CachedAvailableModels);
             service.Model = "replacement";
-            Assert.That(service.CachedAvailableModels, Is.EqualTo(new[] { "replacement" }));
+            Assert.Equal(new[] { "replacement" }, service.CachedAvailableModels);
             service.Model = string.Empty;
-            Assert.That(service.CachedAvailableModels, Is.Empty);
+            Assert.Empty(service.CachedAvailableModels);
             service.Model = "manual";
             service.AutoFetchAvailableModels = true;
-            Assert.That(service.CachedAvailableModels, Is.Empty);
+            Assert.Empty(service.CachedAvailableModels);
         }
 
-        [Test]
+        [Fact]
         public void Serialize_PersistsServiceSettingsButExcludesCachedSecretsAndModelResults()
         {
             var service = new Service
@@ -44,20 +44,19 @@ namespace SourceGit.Tests
             using var doc = JsonDocument.Parse(serialized);
             var roundTrip = JsonSerializer.Deserialize<Service>(serialized)!;
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(doc.RootElement.TryGetProperty(nameof(Service.CachedApiKey), out _), Is.False);
-                Assert.That(doc.RootElement.TryGetProperty(nameof(Service.CachedAvailableModels), out _), Is.False);
-                Assert.That(doc.RootElement.TryGetProperty(nameof(Service.HasValidApiKey), out _), Is.False);
-                Assert.That(serialized, Does.Not.Contain("fixture-only-secret").And.Not.Contain("transient-result"));
-                Assert.That(roundTrip.Name, Is.EqualTo(service.Name));
-                Assert.That(roundTrip.Server, Is.EqualTo(service.Server));
-                Assert.That(roundTrip.Model, Is.EqualTo(service.Model));
-                Assert.That(roundTrip.AdditionalPrompt, Is.EqualTo(service.AdditionalPrompt));
-                Assert.That(roundTrip.ExtraHeaders, Is.EqualTo(service.ExtraHeaders));
-                Assert.That(roundTrip.AutoFetchAvailableModels, Is.False);
-                Assert.That(roundTrip.CachedApiKey, Is.Empty);
-            });
+            Assert.Multiple(
+                () => Assert.False(doc.RootElement.TryGetProperty(nameof(Service.CachedApiKey), out _)),
+                () => Assert.False(doc.RootElement.TryGetProperty(nameof(Service.CachedAvailableModels), out _)),
+                () => Assert.False(doc.RootElement.TryGetProperty(nameof(Service.HasValidApiKey), out _)),
+                () => Assert.DoesNotContain("fixture-only-secret", serialized),
+                () => Assert.DoesNotContain("transient-result", serialized),
+                () => Assert.Equal(service.Name, roundTrip.Name),
+                () => Assert.Equal(service.Server, roundTrip.Server),
+                () => Assert.Equal(service.Model, roundTrip.Model),
+                () => Assert.Equal(service.AdditionalPrompt, roundTrip.AdditionalPrompt),
+                () => Assert.Equal(service.ExtraHeaders, roundTrip.ExtraHeaders),
+                () => Assert.False(roundTrip.AutoFetchAvailableModels),
+                () => Assert.Empty(roundTrip.CachedApiKey));
         }
     }
 }

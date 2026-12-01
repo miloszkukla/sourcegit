@@ -1,15 +1,14 @@
 using Avalonia.Collections;
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
     public class RepositoryOrganizationTests
     {
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void Preferences_FindOrAddRepositoryNormalizesReusesAndMovesOnlyWhenRequested()
         {
             var preferences = new ViewModels.Preferences();
@@ -21,63 +20,66 @@ namespace SourceGit.Tests
 
             var reused = preferences.FindOrAddNodeByRepositoryPath("C:/code/repo/", second, false, false);
 
-            Assert.That(reused, Is.SameAs(node));
-            Assert.That(node.Id, Is.EqualTo("C:/code/repo"));
-            Assert.That(node.IsRepository, Is.True);
-            Assert.That(node.Name, Is.EqualTo("Friendly repository"));
-            Assert.That(node.Bookmark, Is.EqualTo(3));
-            Assert.That(first.SubNodes, Is.EqualTo(new[] { node }));
-            Assert.That(second.SubNodes, Is.Empty);
+            Assert.Same(node, reused);
+            Assert.Equal("C:/code/repo", node.Id);
+            Assert.True(node.IsRepository);
+            Assert.Equal("Friendly repository", node.Name);
+            Assert.Equal(3, node.Bookmark);
+            Assert.Equal(new[] { node }, first.SubNodes);
+            Assert.Empty(second.SubNodes);
 
-            Assert.That(preferences.FindOrAddNodeByRepositoryPath("C:/code/repo", second, true, false), Is.SameAs(node));
+            Assert.Same(node, preferences.FindOrAddNodeByRepositoryPath("C:/code/repo", second, true, false));
             preferences.MoveNode(node, second, false);
-            Assert.That(first.SubNodes, Is.Empty);
-            Assert.That(second.SubNodes, Is.EqualTo(new[] { node }));
-            Assert.That(preferences.FindNode("C:/code/repo"), Is.SameAs(node));
+            Assert.Empty(first.SubNodes);
+            Assert.Equal(new[] { node }, second.SubNodes);
+            Assert.Same(node, preferences.FindNode("C:/code/repo"));
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void Preferences_GroupMoveAndRemoveKeepNestedCollectionsSorted()
         {
             var preferences = new ViewModels.Preferences();
             var group10 = preferences.FindOrCreateGroupRecursive("Group10/Child");
             var group2 = preferences.FindOrCreateGroupRecursive("Group2");
-            Assert.That(group2.IsExpanded, Is.True);
-            Assert.That(group2.IsRepository, Is.False);
-            Assert.That(preferences.FindOrCreateGroupRecursive("Group10/Child"), Is.SameAs(group10));
+            Assert.True(group2.IsExpanded);
+            Assert.False(group2.IsRepository);
+            Assert.Same(group10, preferences.FindOrCreateGroupRecursive("Group10/Child"));
             var repo10 = preferences.FindOrAddNodeByRepositoryPath("/repos/repo10", null, false, false);
             var repo2 = preferences.FindOrAddNodeByRepositoryPath("/repos/repo2", null, false, false);
-            Assert.That(preferences.RepositoryNodes.Select(x => x.Name), Is.EqualTo(new[] { "Group2", "Group10", "repo2", "repo10" }));
+            Assert.Equal(new[] { "Group2", "Group10", "repo2", "repo10" }, preferences.RepositoryNodes.Select(x => x.Name));
 
             preferences.MoveNode(repo10, group10, false);
             preferences.MoveNode(repo2, group10, false);
-            Assert.That(group10.SubNodes, Is.EqualTo(new[] { repo2, repo10 }));
-            Assert.That(preferences.RepositoryNodes.Select(x => x.Name), Is.EqualTo(new[] { "Group2", "Group10" }));
+            Assert.Equal(new[] { repo2, repo10 }, group10.SubNodes);
+            Assert.Equal(new[] { "Group2", "Group10" }, preferences.RepositoryNodes.Select(x => x.Name));
             preferences.RemoveNode(repo2, false);
-            Assert.That(group10.SubNodes, Is.EqualTo(new[] { repo10 }));
-            Assert.That(preferences.FindNode(repo2.Id), Is.Null);
-            Assert.That(preferences.FindNode(group2.Id), Is.SameAs(group2));
+            Assert.Equal(new[] { repo10 }, group10.SubNodes);
+            Assert.Null(preferences.FindNode(repo2.Id));
+            Assert.Same(group2, preferences.FindNode(group2.Id));
             preferences.MoveNode(repo10, null, false);
-            Assert.That(group10.SubNodes, Is.Empty);
-            Assert.That(preferences.RepositoryNodes.Select(x => x.Name), Is.EqualTo(new[] { "Group2", "Group10", "repo10" }));
+            Assert.Empty(group10.SubNodes);
+            Assert.Equal(new[] { "Group2", "Group10", "repo10" }, preferences.RepositoryNodes.Select(x => x.Name));
         }
 
-        [Test]
+        [Fact]
+        [Trait("Category", "Unit")]
         public void Preferences_ActiveWorkspaceUsesMarkedWorkspaceOrActivatesFirst()
         {
             var first = new ViewModels.Workspace { Name = "first" };
             var second = new ViewModels.Workspace { Name = "second", IsActive = true };
             var preferences = new ViewModels.Preferences { Workspaces = [first, second] };
 
-            Assert.That(preferences.GetActiveWorkspace(), Is.SameAs(second));
-            Assert.That(first.IsActive, Is.False);
+            Assert.Same(second, preferences.GetActiveWorkspace());
+            Assert.False(first.IsActive);
             second.IsActive = false;
-            Assert.That(preferences.GetActiveWorkspace(), Is.SameAs(first));
-            Assert.That(first.IsActive, Is.True);
-            Assert.That(second.IsActive, Is.False);
+            Assert.Same(first, preferences.GetActiveWorkspace());
+            Assert.True(first.IsActive);
+            Assert.False(second.IsActive);
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
+        [Trait("Category", "Headless")]
         public void Welcome_FilterMatchesNamesPathsAndGroupsThenClearingRestoresVisibility()
         {
             using var state = new TestPreferencesScope();
@@ -90,28 +92,29 @@ namespace SourceGit.Tests
             welcome.Refresh();
 
             welcome.SearchFilter = "ALPHA";
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { tools, alpha }));
-            Assert.That(beta.IsVisible, Is.False);
+            Assert.Equal(new[] { tools, alpha }, welcome.Rows);
+            Assert.False(beta.IsVisible);
             welcome.SearchFilter = "SPECIAL";
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { tools, beta }));
+            Assert.Equal(new[] { tools, beta }, welcome.Rows);
             welcome.SearchFilter = "tools";
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { tools, alpha, beta }));
-            Assert.That(alpha.IsVisible && beta.IsVisible, Is.True);
+            Assert.Equal(new[] { tools, alpha, beta }, welcome.Rows);
+            Assert.True(alpha.IsVisible && beta.IsVisible);
             tools.IsExpanded = false;
             welcome.Refresh();
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { tools }));
-            Assert.That(tools.IsExpanded, Is.False);
+            Assert.Equal(new[] { tools }, welcome.Rows);
+            Assert.False(tools.IsExpanded);
             welcome.SearchFilter = "absent";
-            Assert.That(welcome.Rows, Is.Empty);
+            Assert.Empty(welcome.Rows);
             welcome.SearchFilter = "  ";
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { tools, other }));
-            Assert.That(new[] { tools, alpha, beta, other }.Select(x => x.IsVisible), Is.All.True);
+            Assert.Equal(new[] { tools, other }, welcome.Rows);
+            Assert.All(new[] { tools, alpha, beta, other }.Select(x => x.IsVisible), item => Assert.True(item));
             tools.IsExpanded = true;
             welcome.ClearSearchFilter();
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { tools, alpha, beta, other }));
+            Assert.Equal(new[] { tools, alpha, beta, other }, welcome.Rows);
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
+        [Trait("Category", "Headless")]
         public void Welcome_CollapseRemovesOnlyDescendantsAndReopensNestedExpansion()
         {
             using var state = new TestPreferencesScope();
@@ -122,20 +125,21 @@ namespace SourceGit.Tests
             state.Preferences.RepositoryNodes = [root, last];
             var welcome = ViewModels.Welcome.Instance;
             welcome.Refresh();
-            Assert.That(welcome.Rows.Select(x => (x.Name, x.Depth)), Is.EqualTo(new[] { ("Root", 0), ("Nested", 1), ("Repository", 2), ("Last", 0) }));
+            Assert.Equal(new[] { ("Root", 0), ("Nested", 1), ("Repository", 2), ("Last", 0) }, welcome.Rows.Select(x => (x.Name, x.Depth)));
 
             welcome.ToggleNodeIsExpanded(root);
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { root, last }));
-            Assert.That(nested.IsExpanded, Is.True);
+            Assert.Equal(new[] { root, last }, welcome.Rows);
+            Assert.True(nested.IsExpanded);
             welcome.ToggleNodeIsExpanded(root);
-            Assert.That(welcome.Rows, Is.EqualTo(new[] { root, nested, repository, last }));
-            Assert.That(welcome.FindNodeById(repository.Id), Is.SameAs(repository));
-            Assert.That(welcome.FindParentGroup(repository), Is.SameAs(nested));
-            Assert.That(welcome.FindParentGroup(root), Is.Null);
-            Assert.That(welcome.FindNodeById("missing"), Is.Null);
+            Assert.Equal(new[] { root, nested, repository, last }, welcome.Rows);
+            Assert.Same(repository, welcome.FindNodeById(repository.Id));
+            Assert.Same(nested, welcome.FindParentGroup(repository));
+            Assert.Null(welcome.FindParentGroup(root));
+            Assert.Null(welcome.FindNodeById("missing"));
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
+        [Trait("Category", "Headless")]
         public void ConfigureWorkspace_ReorderKeepsBothCollectionsInSyncAndProtectsActiveWorkspace()
         {
             using var state = new TestPreferencesScope();
@@ -155,26 +159,27 @@ namespace SourceGit.Tests
             AssertWorkspaceOrder(configure, state.Preferences, first, third, second);
 
             configure.Selected = first;
-            Assert.That(configure.CanDeleteSelected, Is.False);
+            Assert.False(configure.CanDeleteSelected);
             configure.Delete();
             AssertWorkspaceOrder(configure, state.Preferences, first, third, second);
             configure.Selected = third;
-            Assert.That(configure.CanDeleteSelected, Is.True);
+            Assert.True(configure.CanDeleteSelected);
             configure.Delete();
             AssertWorkspaceOrder(configure, state.Preferences, first, second);
 
             configure.Add();
             var added = configure.Selected;
-            Assert.That(added, Is.Not.SameAs(first).And.Not.SameAs(second));
-            Assert.That(added.IsActive, Is.False);
-            Assert.That(configure.CanDeleteSelected, Is.True);
+            Assert.NotSame(first, added);
+            Assert.NotSame(second, added);
+            Assert.False(added.IsActive);
+            Assert.True(configure.CanDeleteSelected);
             AssertWorkspaceOrder(configure, state.Preferences, first, second, added);
         }
 
         private static void AssertWorkspaceOrder(ViewModels.ConfigureWorkspace configure, ViewModels.Preferences preferences, params ViewModels.Workspace[] expected)
         {
-            Assert.That(configure.Workspaces, Is.EqualTo(expected));
-            Assert.That(preferences.Workspaces, Is.EqualTo(expected));
+            Assert.Equal(expected, configure.Workspaces);
+            Assert.Equal(expected, preferences.Workspaces);
         }
 
         private static ViewModels.RepositoryNode Repo(string name, string path) => new() { Id = path, Name = name, IsRepository = true };

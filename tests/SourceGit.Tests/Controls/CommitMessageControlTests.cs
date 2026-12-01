@@ -1,48 +1,47 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Headless")]
     public class CommitMessageControlTests
     {
-        [AvaloniaTest]
-        [TestCase("", 0, 5, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_Empty")]
-        [TestCase(" \r\n\t", 0, 5, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_Whitespace")]
-        [TestCase("Alpha   ", 5, 5, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_TrailingWhitespace")]
-        [TestCase("Alpha\nBeta\n\nbody ignored", 10, 10, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_MultilineParagraph")]
-        [TestCase(" \r\nAlpha \r\nBeta\t\r\n \r\nignored", 10, 10, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_Crlf")]
-        [TestCase("1234", 4, 5, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_BelowLimit")]
-        [TestCase("12345", 5, 5, false, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_AtLimit")]
-        [TestCase("123456", 6, 5, true, TestName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_AboveLimit")]
+        [AvaloniaTheory]
+        [InlineData("", 0, 5, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_Empty", Label = "")]
+        [InlineData(" \r\n\t", 0, 5, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_Whitespace", Label = "")]
+        [InlineData("Alpha   ", 5, 5, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_TrailingWhitespace", Label = "")]
+        [InlineData("Alpha\nBeta\n\nbody ignored", 10, 10, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_MultilineParagraph", Label = "")]
+        [InlineData(" \r\nAlpha \r\nBeta\t\r\n \r\nignored", 10, 10, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_Crlf", Label = "")]
+        [InlineData("1234", 4, 5, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_BelowLimit", Label = "")]
+        [InlineData("12345", 5, 5, false, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_AtLimit", Label = "")]
+        [InlineData("123456", 6, 5, true, TestDisplayName = "CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide_AboveLimit", Label = "")]
         public void CommitMessage_SubjectUsesFirstParagraphAndWarnsOnlyAboveGuide(string text, int length, int guide, bool warn)
         {
             var editor = new Views.CommitMessageTextBox { SubjectGuideLength = guide, Text = text };
 
-            Assert.That(editor.SubjectLength, Is.EqualTo(length));
-            Assert.That(editor.WarnSubjectLength, Is.EqualTo(warn));
+            Assert.Equal(length, editor.SubjectLength);
+            Assert.Equal(warn, editor.WarnSubjectLength);
             if (length > 0)
             {
                 editor.SubjectGuideLength = length - 1;
-                Assert.That(editor.WarnSubjectLength, Is.True);
+                Assert.True(editor.WarnSubjectLength);
                 editor.SubjectGuideLength = length;
-                Assert.That(editor.WarnSubjectLength, Is.False);
+                Assert.False(editor.WarnSubjectLength);
                 editor.Text = string.Empty;
-                Assert.That(editor.SubjectLength, Is.Zero);
-                Assert.That(editor.WarnSubjectLength, Is.False);
+                Assert.Equal(0, editor.SubjectLength);
+                Assert.False(editor.WarnSubjectLength);
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(Key.Tab)]
-        [TestCase(Key.Enter)]
+        [AvaloniaTheory]
+        [InlineData(Key.Tab)]
+        [InlineData(Key.Enter)]
         public void CommitMessage_TrailerCompletionReplacesOnlyBodyPrefixAndMovesCaret(Key acceptKey)
         {
             var editor = new Views.CommitMessageTextBox { SubjectGuideLength = 72 };
@@ -50,28 +49,29 @@ namespace SourceGit.Tests
             try
             {
                 ControlTestHost.Show(window);
-                Assert.That(editor.Focus(), Is.True);
+                Assert.True(editor.Focus());
                 editor.Text = "Subject\n\n";
                 editor.CaretIndex = editor.Text.Length;
                 window.KeyTextInput("S");
                 ControlTestHost.Layout(window);
-                Assert.That(editor.Suggestions, Is.Null, "A single letter is below the trailer suggestion threshold.");
+                Assert.True(editor.Suggestions is null, "A single letter is below the trailer suggestion threshold.");
                 window.KeyTextInput("i");
                 ControlTestHost.Layout(window);
-                Assert.That(editor.Suggestions.Select(x => x.Text), Is.EqualTo(new[] { "Signed-off-by: " }));
+                Assert.NotNull(editor.Suggestions);
+                Assert.Equal(new[] { "Signed-off-by: " }, editor.Suggestions.Select(x => x.Text));
 
                 ControlTestHost.Press(window, acceptKey);
 
-                Assert.That(editor.Text, Is.EqualTo("Subject\n\nSigned-off-by: "));
-                Assert.That(editor.CaretIndex, Is.EqualTo(24));
-                Assert.That(editor.Suggestions, Is.Null);
+                Assert.Equal("Subject\n\nSigned-off-by: ", editor.Text);
+                Assert.Equal(24, editor.CaretIndex);
+                Assert.Null(editor.Suggestions);
 
                 editor.Text = "Si";
                 editor.CaretIndex = editor.Text.Length;
-                Assert.That(editor.Suggestions, Is.Null, "A subject prefix is not a trailer.");
+                Assert.True(editor.Suggestions is null, "A subject prefix is not a trailer.");
                 editor.Text = "Subject\n\nAlready Si";
                 editor.CaretIndex = editor.Text.Length;
-                Assert.That(editor.Suggestions, Is.Null, "A word inside a body line is not a trailer prefix.");
+                Assert.True(editor.Suggestions is null, "A word inside a body line is not a trailer prefix.");
             }
             finally
             {
@@ -79,7 +79,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void CommitMessage_TrailerKeysWrapAndEscapeClearsWithoutChangingText()
         {
             var editor = new Views.CommitMessageTextBox();
@@ -87,23 +87,23 @@ namespace SourceGit.Tests
             try
             {
                 ControlTestHost.Show(window);
-                Assert.That(editor.Focus(), Is.True);
+                Assert.True(editor.Focus());
                 editor.Text = "Subject\n\n";
                 editor.CaretIndex = editor.Text.Length;
                 window.KeyTextInput("Re");
                 ControlTestHost.Layout(window);
-                Assert.That(editor.Suggestions.Select(x => x.Text), Is.EqualTo(new[] { "Reference-to: ", "Refs: ", "Reviewed-by: " }));
-                Assert.That(editor.SelectedSuggestionIndex, Is.Zero);
+                Assert.Equal(new[] { "Reference-to: ", "Refs: ", "Reviewed-by: " }, editor.Suggestions.Select(x => x.Text));
+                Assert.Equal(0, editor.SelectedSuggestionIndex);
 
                 ControlTestHost.Press(window, Key.Up);
-                Assert.That(editor.SelectedSuggestionIndex, Is.EqualTo(2));
+                Assert.Equal(2, editor.SelectedSuggestionIndex);
                 ControlTestHost.Press(window, Key.Down);
-                Assert.That(editor.SelectedSuggestionIndex, Is.Zero);
+                Assert.Equal(0, editor.SelectedSuggestionIndex);
                 ControlTestHost.Press(window, Key.Down);
-                Assert.That(editor.SelectedSuggestionIndex, Is.EqualTo(1));
+                Assert.Equal(1, editor.SelectedSuggestionIndex);
                 ControlTestHost.Press(window, Key.Escape);
-                Assert.That(editor.Suggestions, Is.Null);
-                Assert.That(editor.Text, Is.EqualTo("Subject\n\nRe"));
+                Assert.Null(editor.Suggestions);
+                Assert.Equal("Subject\n\nRe", editor.Text);
             }
             finally
             {
@@ -111,7 +111,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void CommitMessage_SuggestionPreservesSuffixAndIgnoresStaleRange()
         {
             var editor = new TextBox { Text = "left<old>right", CaretIndex = 0 };
@@ -119,16 +119,16 @@ namespace SourceGit.Tests
 
             suggestion.Use();
 
-            Assert.That(editor.Text, Is.EqualTo("left<replacement>right"));
-            Assert.That(editor.CaretIndex, Is.EqualTo(16));
+            Assert.Equal("left<replacement>right", editor.Text);
+            Assert.Equal(16, editor.CaretIndex);
             new Views.CommitMessageTextBoxSuggestion(editor, "ignored", 100, 2).Use();
-            Assert.That(editor.Text, Is.EqualTo("left<replacement>right"));
-            Assert.That(editor.CaretIndex, Is.EqualTo(16));
+            Assert.Equal("left<replacement>right", editor.Text);
+            Assert.Equal(16, editor.CaretIndex);
         }
 
-        [AvaloniaTest]
-        [TestCase(true, TestName = "CommitMessageEditor_BuiltinSaveAppliesMessageAndCancelLeavesCallerUntouched_Save")]
-        [TestCase(false, TestName = "CommitMessageEditor_BuiltinSaveAppliesMessageAndCancelLeavesCallerUntouched_Cancel")]
+        [AvaloniaTheory]
+        [InlineData(true, TestDisplayName = "CommitMessageEditor_BuiltinSaveAppliesMessageAndCancelLeavesCallerUntouched_Save", Label = "")]
+        [InlineData(false, TestDisplayName = "CommitMessageEditor_BuiltinSaveAppliesMessageAndCancelLeavesCallerUntouched_Cancel", Label = "")]
         public void CommitMessageEditor_BuiltinSaveAppliesMessageAndCancelLeavesCallerUntouched(bool save)
         {
             var applied = new List<string>();
@@ -140,22 +140,22 @@ namespace SourceGit.Tests
             {
                 ControlTestHost.Show(window);
                 var editor = window.GetVisualDescendants().OfType<Views.CommitMessageTextBox>().Single();
-                Assert.That(editor.Text, Is.EqualTo("initial summary"));
-                Assert.That(window.ConventionalTypesOverride, Is.EqualTo("custom-types.json"));
-                Assert.That(editor.Focus(), Is.True);
+                Assert.Equal("initial summary", editor.Text);
+                Assert.Equal("custom-types.json", window.ConventionalTypesOverride);
+                Assert.True(editor.Focus());
                 editor.SelectAll();
                 window.KeyTextInput("updated summary\n\nbody");
                 ControlTestHost.Layout(window);
-                Assert.That(window.FindControl<Views.CommitMessageToolBox>("Editor")!.CommitMessage, Is.EqualTo("updated summary\n\nbody"));
+                Assert.Equal("updated summary\n\nbody", window.FindControl<Views.CommitMessageToolBox>("Editor")!.CommitMessage);
 
                 var button = window.GetVisualDescendants().OfType<Button>().Single(x => save ? x.Classes.Contains("primary") : x.HotKey?.Key == Key.Escape);
                 var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window);
-                Assert.That(point, Is.Not.Null);
+                Assert.NotNull(point);
                 window.MouseDown(point!.Value, MouseButton.Left);
                 window.MouseUp(point.Value, MouseButton.Left);
 
-                Assert.That(closed, Is.True);
-                Assert.That(applied, Is.EqualTo(save ? new[] { "updated summary\n\nbody" } : Array.Empty<string>()));
+                Assert.True(closed);
+                Assert.Equal(save ? new[] { "updated summary\n\nbody" } : Array.Empty<string>(), applied);
             }
             finally
             {

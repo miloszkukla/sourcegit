@@ -1,14 +1,15 @@
 using System.ClientModel.Primitives;
-using NUnit.Framework;
+using Xunit;
 using SourceGit.AI;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
+    [Trait("Category", "Unit")]
     public class ExtraHeadersPolicyTests
     {
-        [TestCase(false, TestName = "ExtraHeaders_SynchronousPipelineTrimsParsesAndContinuesOnce")]
-        [TestCase(true, TestName = "ExtraHeaders_AsynchronousPipelineTrimsParsesAndContinuesOnce")]
+        [Theory]
+        [InlineData(false, TestDisplayName = "ExtraHeaders_SynchronousPipelineTrimsParsesAndContinuesOnce", Label = "")]
+        [InlineData(true, TestDisplayName = "ExtraHeaders_AsynchronousPipelineTrimsParsesAndContinuesOnce", Label = "")]
         public async Task ExtraHeaders_ParsesHeaderLinesAndPassesTheSameMessage(bool asynchronous)
         {
             // Only create an SDK request. The terminal policy never sends it.
@@ -24,16 +25,14 @@ namespace SourceGit.Tests
             else
                 policy.Process(message, pipeline, 0);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(terminal.SeenMessage, Is.SameAs(message));
-                Assert.That(terminal.SyncCalls, Is.EqualTo(asynchronous ? 0 : 1));
-                Assert.That(terminal.AsyncCalls, Is.EqualTo(asynchronous ? 1 : 0));
-                Assert.That(terminal.Headers, Is.EquivalentTo(new[]
+            Assert.Multiple(
+                () => Assert.Same(message, terminal.SeenMessage),
+                () => Assert.Equal(asynchronous ? 0 : 1, terminal.SyncCalls),
+                () => Assert.Equal(asynchronous ? 1 : 0, terminal.AsyncCalls),
+                () => Assert.Equal(new[]
                 {
                     "X-Existing=preserved", "X-First=value", "X-Url=https://example.invalid:8443/path",
-                }));
-            });
+                }.Order(StringComparer.Ordinal), terminal.Headers.Order(StringComparer.Ordinal)));
         }
 
         private sealed class RecordingPolicy : PipelinePolicy

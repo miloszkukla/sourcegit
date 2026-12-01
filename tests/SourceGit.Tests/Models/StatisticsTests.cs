@@ -1,15 +1,14 @@
-using NUnit.Framework;
+using Xunit;
 
 using SourceGit.Models;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
-    [SetCulture("en-US")]
+    [TestCulture("en-US")]
+    [Trait("Category", "Unit")]
     public class StatisticsTests
     {
-        [Test]
+        [Fact]
         public void StatisticsReport_WeeklyCommits_AggregatesAuthorsAndDailySamples()
         {
             var start = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Local);
@@ -25,24 +24,22 @@ namespace SourceGit.Tests
             var samples = report.GetSamples(new StatisticsAuthor(alice, 3));
             var allAuthors = report.GetSamples(null!);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(report.Total, Is.EqualTo(4));
-                Assert.That(report.Authors.Select(author => (author.User, author.Count)), Is.EqualTo(new[] { (alice, 3), (bob, 1) }));
-                Assert.That(samples.Count, Is.EqualTo(7));
-                Assert.That(samples.StartTime, Is.EqualTo(start));
-                Assert.That(samples.EndTime, Is.EqualTo(start.AddDays(6)));
-                Assert.That(samples.MaxValue, Is.EqualTo(8));
-                Assert.That(samples.GetSample(start), Is.EqualTo(("MON", 3, 2)));
-                Assert.That(samples.GetSample(start.AddDays(1)), Is.EqualTo(("TUE", 1, 1)));
-                Assert.That(samples.GetSample(start.AddDays(2)), Is.EqualTo(("WED", 0, 0)));
-                Assert.That(allAuthors.GetSample(start), Is.EqualTo(("MON", 3, 0)));
-                Assert.That(samples.HasSpecialUser, Is.True);
-                Assert.That(allAuthors.HasSpecialUser, Is.False);
-            });
+            Assert.Multiple(
+                () => Assert.Equal(4, report.Total),
+                () => Assert.Equal(new[] { (alice, 3), (bob, 1) }, report.Authors.Select(author => (author.User, author.Count))),
+                () => Assert.Equal(7, samples.Count),
+                () => Assert.Equal(start, samples.StartTime),
+                () => Assert.Equal(start.AddDays(6), samples.EndTime),
+                () => Assert.Equal(8, samples.MaxValue),
+                () => Assert.Equal(("MON", 3, 2), samples.GetSample(start)),
+                () => Assert.Equal(("TUE", 1, 1), samples.GetSample(start.AddDays(1))),
+                () => Assert.Equal(("WED", 0, 0), samples.GetSample(start.AddDays(2))),
+                () => Assert.Equal(("MON", 3, 0), allAuthors.GetSample(start)),
+                () => Assert.True(samples.HasSpecialUser),
+                () => Assert.False(allAuthors.HasSpecialUser));
         }
 
-        [Test]
+        [Fact]
         public void StatisticsReport_EmptyWeek_HasNoAuthorsOrDisplayedSamples()
         {
             var start = new DateTime(2024, 1, 1);
@@ -51,61 +48,57 @@ namespace SourceGit.Tests
             report.Complete();
             var samples = report.GetSamples(null!);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(report.Total, Is.Zero);
-                Assert.That(report.Authors, Is.Empty);
-                Assert.That(samples.Count, Is.Zero);
-                Assert.That(samples.MaxValue, Is.EqualTo(8));
-                Assert.That(samples.GetSample(start), Is.EqualTo(("MON", 0, 0)));
-            });
+            Assert.Multiple(
+                () => Assert.Equal(0, report.Total),
+                () => Assert.Empty(report.Authors),
+                () => Assert.Equal(0, samples.Count),
+                () => Assert.Equal(8, samples.MaxValue),
+                () => Assert.Equal(("MON", 0, 0), samples.GetSample(start)));
         }
 
-        [TestCase(0, 8, 0)]
-        [TestCase(7, 8, 4)]
-        [TestCase(8, 16, 4)]
-        [TestCase(9, 16, 4)]
-        [TestCase(15, 16, 4)]
-        [TestCase(16, 24, 4)]
-        [TestCase(17, 24, 4)]
-        [TestCase(23, 24, 4)]
-        [TestCase(24, 32, 4)]
-        [TestCase(25, 32, 4)]
-        [TestCase(29, 32, 4)]
-        [TestCase(30, 40, 4)]
+        [Theory]
+        [InlineData(0, 8, 0)]
+        [InlineData(7, 8, 4)]
+        [InlineData(8, 16, 4)]
+        [InlineData(9, 16, 4)]
+        [InlineData(15, 16, 4)]
+        [InlineData(16, 24, 4)]
+        [InlineData(17, 24, 4)]
+        [InlineData(23, 24, 4)]
+        [InlineData(24, 32, 4)]
+        [InlineData(25, 32, 4)]
+        [InlineData(29, 32, 4)]
+        [InlineData(30, 40, 4)]
         public void StatisticsSamples_ScaleBoundaries_RoundsToDisplayBuckets(int maximum, int expectedScale, int expectedCount)
         {
             var start = new DateTime(2024, 11, 1);
             var end = new DateTime(2025, 2, 1);
             var samples = new StatisticsSamples(StatisticsMode.All, start, end, new Dictionary<DateTime, int> { [start] = maximum }, maximum);
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(samples.MaxValue, Is.EqualTo(expectedScale));
-                Assert.That(samples.Count, Is.EqualTo(expectedCount));
-                Assert.That(samples.GetSample(new DateTime(2024, 12, 1)), Is.EqualTo(("2024/12", 0, 0)));
-            });
+            Assert.Multiple(
+                () => Assert.Equal(expectedScale, samples.MaxValue),
+                () => Assert.Equal(expectedCount, samples.Count),
+                () => Assert.Equal(("2024/12", 0, 0), samples.GetSample(new DateTime(2024, 12, 1))));
         }
 
-        [TestCase(StatisticsMode.All, "2024/01")]
-        [TestCase(StatisticsMode.ThisMonth, "01/01")]
-        [TestCase(StatisticsMode.ThisWeek, "MON")]
+        [Theory]
+        [InlineData(StatisticsMode.All, "2024/01")]
+        [InlineData(StatisticsMode.ThisMonth, "01/01")]
+        [InlineData(StatisticsMode.ThisWeek, "MON")]
         public void StatisticsSamples_SelectedUser_UsesModeLabelAndUserSubset(StatisticsMode mode, string expectedLabel)
         {
             var day = new DateTime(2024, 1, 1);
             var samples = new StatisticsSamples(mode, day, day, new Dictionary<DateTime, int> { [day] = 5 }, 5);
 
-            Assert.That(samples.GetSample(day), Is.EqualTo((expectedLabel, 5, 0)));
+            Assert.Equal((expectedLabel, 5, 0), samples.GetSample(day));
             samples.WithUser(new Dictionary<DateTime, int> { [day] = 2 });
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(samples.GetSample(day), Is.EqualTo((expectedLabel, 5, 2)));
-                Assert.That(samples.Count, Is.EqualTo(1));
-            });
+            Assert.Multiple(
+                () => Assert.Equal((expectedLabel, 5, 2), samples.GetSample(day)),
+                () => Assert.Equal(1, samples.Count));
         }
 
-        [Test]
+        [Fact]
         public void StatisticsSamples_NextTime_RollsAcrossYearAndDayBoundaries()
         {
             var january = new DateTime(2024, 1, 1);
@@ -115,13 +108,11 @@ namespace SourceGit.Tests
             var precedingDecember = new DateTimeOffset(2023, 12, 1, 0, 0, 0, TimeSpan.Zero).ToLocalTime().Date;
             var precedingFebruary = new DateTimeOffset(2024, 2, 1, 0, 0, 0, TimeSpan.Zero).ToLocalTime().Date;
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(monthly.NextSampleTime(january), Is.EqualTo(precedingDecember));
-                Assert.That(monthly.NextSampleTime(new DateTime(2024, 3, 1)), Is.EqualTo(precedingFebruary));
-                Assert.That(daily.NextSampleTime(january), Is.EqualTo(new DateTime(2023, 12, 31)));
-                Assert.That(daily.NextSampleTime(new DateTime(2024, 3, 1)), Is.EqualTo(new DateTime(2024, 2, 29)));
-            });
+            Assert.Multiple(
+                () => Assert.Equal(precedingDecember, monthly.NextSampleTime(january)),
+                () => Assert.Equal(precedingFebruary, monthly.NextSampleTime(new DateTime(2024, 3, 1))),
+                () => Assert.Equal(new DateTime(2023, 12, 31), daily.NextSampleTime(january)),
+                () => Assert.Equal(new DateTime(2024, 2, 29), daily.NextSampleTime(new DateTime(2024, 3, 1))));
         }
     }
 }

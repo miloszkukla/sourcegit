@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-using NUnit.Framework;
+using Xunit.Sdk;
 
 namespace SourceGit.Tests
 {
@@ -130,7 +130,7 @@ namespace SourceGit.Tests
             {
                 if (!process.HasExited)
                     process.Kill(entireProcessTree: true);
-                throw new AssertionException($"The local Git fixture timed out: git {string.Join(' ', arguments)}");
+                throw new XunitException($"The local Git fixture timed out: git {string.Join(' ', arguments)}");
             }
         }
 
@@ -148,7 +148,7 @@ namespace SourceGit.Tests
         private static void RequireSuccess(GitResult result, string[] arguments)
         {
             if (result.ExitCode != 0)
-                throw new AssertionException($"Fixture command failed ({result.ExitCode}): git {string.Join(' ', arguments)}\n{result.StdErr}");
+                throw new XunitException($"Fixture command failed ({result.ExitCode}): git {string.Join(' ', arguments)}\n{result.StdErr}");
         }
 
         private readonly TestDirectory _directory = new("git");

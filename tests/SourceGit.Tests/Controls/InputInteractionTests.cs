@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
-using Avalonia.Headless.NUnit;
+using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Input.Raw;
@@ -9,15 +9,14 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Headless")]
     public class InputInteractionTests
     {
-        [AvaloniaTest]
+        [AvaloniaFact]
         public async Task BranchName_PasteNormalizesWhitespaceAndPreservesUnicode()
         {
             var textBox = new Views.BranchOrTagNameTextBox();
@@ -25,18 +24,18 @@ namespace SourceGit.Tests
             try
             {
                 ControlTestHost.Show(window);
-                Assert.That(textBox.Focus(), Is.True);
+                Assert.True(textBox.Focus());
                 var clipboard = window.Clipboard;
-                Assert.That(clipboard, Is.Not.Null);
+                Assert.NotNull(clipboard);
 
                 await Views.ControlExtensions.CopyTextAsync(textBox, "feature/Avalonia 12\t迁移");
-                Assert.That(await clipboard!.TryGetTextAsync(), Is.EqualTo("feature/Avalonia 12\t迁移"));
+                Assert.Equal("feature/Avalonia 12\t迁移", await clipboard!.TryGetTextAsync());
 
                 textBox.Paste();
                 await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
                 ControlTestHost.Layout(window);
 
-                Assert.That(textBox.Text, Is.EqualTo("feature/Avalonia-12-迁移"));
+                Assert.Equal("feature/Avalonia-12-迁移", textBox.Text);
             }
             finally
             {
@@ -52,9 +51,9 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(true, TestName = "Welcome_DragOverDistinguishesRepositoryPayloadFromPlainText_RepositoryPayload")]
-        [TestCase(false, TestName = "Welcome_DragOverDistinguishesRepositoryPayloadFromPlainText_OrdinaryTextPayload")]
+        [AvaloniaTheory]
+        [InlineData(true, TestDisplayName = "Welcome_DragOverDistinguishesRepositoryPayloadFromPlainText_RepositoryPayload", Label = "")]
+        [InlineData(false, TestDisplayName = "Welcome_DragOverDistinguishesRepositoryPayloadFromPlainText_OrdinaryTextPayload", Label = "")]
         public void Welcome_DragOverDistinguishesRepositoryPayloadFromPlainText(bool repositoryPayload)
         {
             using var state = new TestPreferencesScope();
@@ -68,11 +67,11 @@ namespace SourceGit.Tests
                 state.Preferences.CheckRepositoryStatusOnWelcome = false;
                 ControlTestHost.Show(window);
                 var target = welcome.FindControl<ListBox>("TreeContainer");
-                Assert.That(target, Is.Not.Null);
-                Assert.That(target!.Bounds.Width, Is.GreaterThan(20));
-                Assert.That(target.Bounds.Height, Is.GreaterThan(20));
+                Assert.NotNull(target);
+                Assert.True(target!.Bounds.Width > 20);
+                Assert.True(target.Bounds.Height > 20);
                 var point = target.TranslatePoint(new Point(10, 10), window);
-                Assert.That(point, Is.Not.Null);
+                Assert.NotNull(point);
 
                 using var data = new DataTransfer();
                 var format = repositoryPayload
@@ -94,8 +93,8 @@ namespace SourceGit.Tests
                     observedHandled = null;
                     window.DragDrop(point.Value, RawDragEventType.DragOver, data, DragDropEffects.Move);
 
-                    Assert.That(observedEffect, Is.EqualTo(repositoryPayload ? DragDropEffects.Move : DragDropEffects.None));
-                    Assert.That(observedHandled, Is.True);
+                    Assert.Equal(repositoryPayload ? DragDropEffects.Move : DragDropEffects.None, observedEffect);
+                    Assert.True(observedHandled);
                 }
                 finally
                 {
@@ -116,10 +115,10 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
-        [TestCase(PhysicalKey.Enter, RawInputModifiers.None, TestName = "ListBox_ActionKeysPreserveMultipleSelectionAndBubble_Enter")]
-        [TestCase(PhysicalKey.Space, RawInputModifiers.None, TestName = "ListBox_ActionKeysPreserveMultipleSelectionAndBubble_Space")]
-        [TestCase(PhysicalKey.Space, RawInputModifiers.Control, TestName = "ListBox_ActionKeysPreserveMultipleSelectionAndBubble_ControlSpace")]
+        [AvaloniaTheory]
+        [InlineData(PhysicalKey.Enter, RawInputModifiers.None, TestDisplayName = "ListBox_ActionKeysPreserveMultipleSelectionAndBubble_Enter", Label = "")]
+        [InlineData(PhysicalKey.Space, RawInputModifiers.None, TestDisplayName = "ListBox_ActionKeysPreserveMultipleSelectionAndBubble_Space", Label = "")]
+        [InlineData(PhysicalKey.Space, RawInputModifiers.Control, TestDisplayName = "ListBox_ActionKeysPreserveMultipleSelectionAndBubble_ControlSpace", Label = "")]
         public void ListBox_ActionKeysPreserveMultipleSelectionAndBubble(PhysicalKey key, RawInputModifiers modifiers)
         {
             var list = new Views.ListBoxEx
@@ -134,9 +133,9 @@ namespace SourceGit.Tests
                 list.Selection.Select(0);
                 list.Selection.Select(1);
                 var second = list.ContainerFromIndex(1);
-                Assert.That(second, Is.Not.Null);
-                Assert.That(second!.Focus(), Is.True);
-                Assert.That(list.SelectedItems, Is.EquivalentTo(new[] { "first", "second" }));
+                Assert.NotNull(second);
+                Assert.True(second!.Focus());
+                Assert.Equal(new[] { "first", "second" }, list.SelectedItems!.Cast<string>().Order(StringComparer.Ordinal));
                 var expectedKey = key == PhysicalKey.Enter ? Key.Enter : Key.Space;
                 var expectedModifiers = modifiers == RawInputModifiers.Control ? KeyModifiers.Control : KeyModifiers.None;
                 var parentReceivedKey = 0;
@@ -149,8 +148,8 @@ namespace SourceGit.Tests
                 window.KeyPressQwerty(key, modifiers);
                 window.KeyReleaseQwerty(key, modifiers);
 
-                Assert.That(list.SelectedItems, Is.EquivalentTo(new[] { "first", "second" }));
-                Assert.That(parentReceivedKey, Is.EqualTo(1), "SourceGit's parent actions must receive the key without changing the existing multiselection.");
+                Assert.Equal(new[] { "first", "second" }, list.SelectedItems!.Cast<string>().Order(StringComparer.Ordinal));
+                Assert.True(parentReceivedKey == 1, "SourceGit's parent actions must receive the key without changing the existing multiselection.");
             }
             finally
             {
@@ -158,7 +157,7 @@ namespace SourceGit.Tests
             }
         }
 
-        [AvaloniaTest]
+        [AvaloniaFact]
         public void CommitMessageEditor_FocusedSaveButtonSavesOnSpace()
         {
             var applied = new List<string>();
@@ -170,23 +169,23 @@ namespace SourceGit.Tests
             {
                 ControlTestHost.Show(window);
                 var editor = window.GetVisualDescendants().OfType<Views.CommitMessageTextBox>().Single();
-                Assert.That(editor.Text, Is.EqualTo("feat: migrate"));
-                Assert.That(editor.Focus(), Is.True);
+                Assert.Equal("feat: migrate", editor.Text);
+                Assert.True(editor.Focus());
                 editor.CaretIndex = editor.Text!.Length;
                 window.KeyTextInput(" to Avalonia 12");
-                Assert.That(editor.Text, Is.EqualTo("feat: migrate to Avalonia 12"));
+                Assert.Equal("feat: migrate to Avalonia 12", editor.Text);
                 var save = window.GetVisualDescendants().OfType<Button>().Single(button => button.Classes.Contains("primary"));
-                Assert.That(save.Focus(), Is.True);
-                Assert.That(save.IsFocused, Is.True);
-                Assert.That(applied, Is.Empty);
-                Assert.That(closed, Is.False);
+                Assert.True(save.Focus());
+                Assert.True(save.IsFocused);
+                Assert.Empty(applied);
+                Assert.False(closed);
 
                 window.KeyPressQwerty(PhysicalKey.Space, RawInputModifiers.None);
                 window.KeyReleaseQwerty(PhysicalKey.Space, RawInputModifiers.None);
 
-                Assert.That(applied, Is.EqualTo(new[] { "feat: migrate to Avalonia 12" }));
-                Assert.That(closed, Is.True);
-                Assert.That(window.IsVisible, Is.False);
+                Assert.Equal(new[] { "feat: migrate to Avalonia 12" }, applied);
+                Assert.True(closed);
+                Assert.False(window.IsVisible);
             }
             finally
             {

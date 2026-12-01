@@ -1,5 +1,11 @@
 # Avalonia 12 recovered regression coverage
 
+This document records the recovery validation before the xUnit v3 /
+Microsoft.Testing.Platform migration. Its NUnit results remain historical
+evidence. See [the current test instructions](../tests/README.md) and
+[whole-suite coverage metrics](../tests/coverage.md) for the current runner and
+measured coverage from all application tests.
+
 This follow-up was validated on 2026-12-01 against the migration and whole-app
 test baseline at `ab3767a9cdabb0a57a00b891192f5b784de440d0`.
 
@@ -105,20 +111,23 @@ Environment: Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15.
 | Workflow dependency review | Both package callers require the reusable three-OS test job; no failure override or duplicate test event trigger. |
 | Fresh Linux x64 Native AOT publish | Blocked before AOT analysis by MSB4216/MSB4027; current IL3050 warning count remains unverified. |
 
-The test entry point remains the existing SDK-style NUnit/VSTest project:
+The test entry point is the same SDK-style project. Current commands use
+Microsoft.Testing.Platform; the validation table above records its earlier
+NUnit/VSTest run:
 
 ```sh
 dotnet build SourceGit.slnx -c Release --no-incremental
 dotnet build tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release --no-incremental -p:DisableAOT=true
-dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release --no-build -p:DisableAOT=true --logger "trx;LogFileName=sourcegit.trx" --results-directory TestResults
-dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release --no-build -p:DisableAOT=true --list-tests
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --report-trx --report-trx-filename sourcegit.trx --results-directory TestResults
+dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true --list-tests
 ```
 
 Local commands additionally used `-m:1 --disable-build-servers
 -p:UseSharedCompilation=false` because of this host's IPC restrictions. They set
 `AVALONIA_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and
 `TESTINGPLATFORM_TELEMETRY_OPTOUT=1`. Reports were written outside the checkout.
-No numerical code-coverage percentage is claimed.
+That historical run did not collect numerical code coverage. The current
+coverage report is linked above.
 
 ## DataGrid Native AOT warning investigation
 

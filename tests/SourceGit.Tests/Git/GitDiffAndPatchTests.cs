@@ -1,14 +1,13 @@
 using System.Text;
 
-using NUnit.Framework;
+using Xunit;
 
 namespace SourceGit.Tests
 {
-    [TestFixture]
-    [NonParallelizable]
+    [Trait("Category", "Integration")]
     public class GitDiffAndPatchTests
     {
-        [Test]
+        [Fact]
         public async Task Diff_TextChanges_PreserveLineNumbersBytesAndMissingFinalNewline()
         {
             using var repo = new GitRepository();
@@ -18,29 +17,30 @@ namespace SourceGit.Tests
 
             var result = await ReadWorkingDiff(repo, "file.txt");
 
-            Assert.That(result.IsBinary, Is.False);
-            Assert.That(result.IsSubmoduleChange, Is.False);
-            Assert.That(result.TextDiff, Is.Not.Null);
+            Assert.False(result.IsBinary);
+            Assert.False(result.IsSubmoduleChange);
+            Assert.NotNull(result.TextDiff);
             var text = result.TextDiff;
-            Assert.That(text.Lines[0].Type, Is.EqualTo(Models.TextDiffLineType.Indicator));
-            Assert.That(text.Lines.Skip(1).Select(line => (line.Type, line.Content, line.OldLineNumber, line.NewLineNumber)), Is.EqualTo(new[]
+            Assert.Equal(Models.TextDiffLineType.Indicator, text.Lines[0].Type);
+            Assert.Equal(new[]
             {
                 (Models.TextDiffLineType.Normal, "alpha", 1, 1),
                 (Models.TextDiffLineType.Deleted, "old", 2, 0),
                 (Models.TextDiffLineType.Added, "new", 0, 2),
-            }));
-            Assert.That(text.AddedLines, Is.EqualTo(1));
-            Assert.That(text.DeletedLines, Is.EqualTo(1));
-            Assert.That(text.Lines[^1].NoNewLineEndOfFile, Is.True);
-            Assert.That(text.Lines[^2].NoNewLineEndOfFile, Is.False);
-            Assert.That(text.Lines[^1].RawContent, Is.EqualTo(Encoding.UTF8.GetBytes("new")));
-            Assert.That(result.OldHash, Is.EqualTo(await repo.RevParseAsync("HEAD:file.txt")));
-            Assert.That(result.NewHash, Is.EqualTo((await repo.GitAsync("hash-object", "file.txt")).Trim()));
+            }, text.Lines.Skip(1).Select(line => (line.Type, line.Content, line.OldLineNumber, line.NewLineNumber)));
+            Assert.Equal(1, text.AddedLines);
+            Assert.Equal(1, text.DeletedLines);
+            Assert.True(text.Lines[^1].NoNewLineEndOfFile);
+            Assert.False(text.Lines[^2].NoNewLineEndOfFile);
+            Assert.Equal(Encoding.UTF8.GetBytes("new"), text.Lines[^1].RawContent);
+            Assert.Equal(await repo.RevParseAsync("HEAD:file.txt"), result.OldHash);
+            Assert.Equal((await repo.GitAsync("hash-object", "file.txt")).Trim(), result.NewHash);
         }
 
-        [TestCase("spaces", TestName = "Diff_IgnoreWhitespace_SuppressesSpaceOnlyChange")]
-        [TestCase("blank-lines", TestName = "Diff_IgnoreWhitespace_SuppressesBlankLineOnlyChange")]
-        [TestCase("carriage-return", TestName = "Diff_IgnoreCRAtEOL_SuppressesLineEndingOnlyChange")]
+        [Theory]
+        [InlineData("spaces", TestDisplayName = "Diff_IgnoreWhitespace_SuppressesSpaceOnlyChange", Label = "")]
+        [InlineData("blank-lines", TestDisplayName = "Diff_IgnoreWhitespace_SuppressesBlankLineOnlyChange", Label = "")]
+        [InlineData("carriage-return", TestDisplayName = "Diff_IgnoreCRAtEOL_SuppressesLineEndingOnlyChange", Label = "")]
         public async Task Diff_WhitespaceOptions_SuppressOnlySelectedChanges(string scenario)
         {
             using var repo = new GitRepository();
@@ -55,17 +55,16 @@ namespace SourceGit.Tests
             await repo.CommitAsync("Whitespace base");
             repo.WriteFile("file.txt", changed);
 
-            Assert.That((await ReadWorkingDiff(repo, "file.txt")).TextDiff, Is.Not.Null);
+            Assert.NotNull((await ReadWorkingDiff(repo, "file.txt")).TextDiff);
             var ignored = await ReadWorkingDiff(repo, "file.txt", scenario != "carriage-return", scenario == "carriage-return");
-            Assert.That(ignored.TextDiff, Is.Null);
+            Assert.Null(ignored.TextDiff);
 
             repo.WriteFile("file.txt", "meaningfully different text\n");
             var meaningful = await ReadWorkingDiff(repo, "file.txt", scenario != "carriage-return", scenario == "carriage-return");
-            Assert.That(meaningful.TextDiff.Lines.Where(line => line.Type == Models.TextDiffLineType.Added).Select(line => line.Content),
-                Is.EqualTo(new[] { "meaningfully different text" }));
+            Assert.Equal(new[] { "meaningfully different text" }, meaningful.TextDiff.Lines.Where(line => line.Type == Models.TextDiffLineType.Added).Select(line => line.Content));
         }
 
-        [Test]
+        [Fact]
         public async Task Diff_BinaryFile_SelectsBinaryResult()
         {
             using var repo = new GitRepository();
@@ -75,13 +74,13 @@ namespace SourceGit.Tests
 
             var result = await ReadWorkingDiff(repo, "binary.bin");
 
-            Assert.That(result.IsBinary, Is.True);
-            Assert.That(result.TextDiff, Is.Null);
-            Assert.That(result.LFSDiff, Is.Null);
-            Assert.That(result.OldHash, Is.EqualTo(await repo.RevParseAsync("HEAD:binary.bin")));
+            Assert.True(result.IsBinary);
+            Assert.Null(result.TextDiff);
+            Assert.Null(result.LFSDiff);
+            Assert.Equal(await repo.RevParseAsync("HEAD:binary.bin"), result.OldHash);
         }
 
-        [Test]
+        [Fact]
         public async Task Diff_LFSPointerText_ParsesObjectIdsAndSizesWithoutLFSProcess()
         {
             using var repo = new GitRepository();
@@ -93,15 +92,15 @@ namespace SourceGit.Tests
 
             var result = await ReadWorkingDiff(repo, "pointer.txt");
 
-            Assert.That(result.IsBinary, Is.False);
-            Assert.That(result.TextDiff, Is.Null);
-            Assert.That(result.LFSDiff.Old.Oid, Is.EqualTo(oldOid));
-            Assert.That(result.LFSDiff.New.Oid, Is.EqualTo(newOid));
-            Assert.That(result.LFSDiff.Old.Size, Is.EqualTo(123));
-            Assert.That(result.LFSDiff.New.Size, Is.EqualTo(456));
+            Assert.False(result.IsBinary);
+            Assert.Null(result.TextDiff);
+            Assert.Equal(oldOid, result.LFSDiff.Old.Oid);
+            Assert.Equal(newOid, result.LFSDiff.New.Oid);
+            Assert.Equal(123, result.LFSDiff.Old.Size);
+            Assert.Equal(456, result.LFSDiff.New.Size);
         }
 
-        [Test]
+        [Fact]
         public async Task Diff_GitlinkChange_SelectsSubmoduleResult()
         {
             using var repo = new GitRepository();
@@ -114,14 +113,14 @@ namespace SourceGit.Tests
 
             var result = await new Commands.Diff(repo.Path, option, 4, false, false).ReadAsync();
 
-            Assert.That(result.IsSubmoduleChange, Is.True);
-            Assert.That(result.IsBinary, Is.False);
-            Assert.That(result.TextDiff, Is.Null);
-            Assert.That(result.OldHash, Is.EqualTo(first));
-            Assert.That(result.NewHash, Is.EqualTo(second));
+            Assert.True(result.IsSubmoduleChange);
+            Assert.False(result.IsBinary);
+            Assert.Null(result.TextDiff);
+            Assert.Equal(first, result.OldHash);
+            Assert.Equal(second, result.NewHash);
         }
 
-        [Test]
+        [Fact]
         public async Task Diff_NewAndDeletedFiles_PreserveModesAndLineCounts()
         {
             using var repo = new GitRepository();
@@ -136,15 +135,15 @@ namespace SourceGit.Tests
             var deleted = await new Commands.Diff(repo.Path,
                 new Models.DiffOption(new Models.Change { Path = "deleted.txt", Index = Models.ChangeState.Deleted }, false), 4, false, false).ReadAsync();
 
-            Assert.That((added.OldMode, added.NewMode), Is.EqualTo((0, 100644)));
-            Assert.That((deleted.OldMode, deleted.NewMode), Is.EqualTo((100644, 0)));
-            Assert.That(added.TextDiff.IsNewOrDeletedFile, Is.True);
-            Assert.That(deleted.TextDiff.IsNewOrDeletedFile, Is.True);
-            Assert.That((added.TextDiff.AddedLines, added.TextDiff.DeletedLines), Is.EqualTo((1, 0)));
-            Assert.That((deleted.TextDiff.AddedLines, deleted.TextDiff.DeletedLines), Is.EqualTo((0, 2)));
+            Assert.Equal((0, 100644), (added.OldMode, added.NewMode));
+            Assert.Equal((100644, 0), (deleted.OldMode, deleted.NewMode));
+            Assert.True(added.TextDiff.IsNewOrDeletedFile);
+            Assert.True(deleted.TextDiff.IsNewOrDeletedFile);
+            Assert.Equal((1, 0), (added.TextDiff.AddedLines, added.TextDiff.DeletedLines));
+            Assert.Equal((0, 2), (deleted.TextDiff.AddedLines, deleted.TextDiff.DeletedLines));
         }
 
-        [Test]
+        [Fact]
         public async Task Diff_UntrackedFile_ReturnsNewFileContent()
         {
             using var repo = new GitRepository();
@@ -154,15 +153,15 @@ namespace SourceGit.Tests
 
             var result = await new Commands.Diff(repo.Path, option, 4, false, false).ReadAsync();
 
-            Assert.That(result.NewMode, Is.EqualTo(100644));
-            Assert.That(result.OldMode, Is.Zero);
-            Assert.That(result.TextDiff.Lines.Where(line => line.Type == Models.TextDiffLineType.Added).Select(line => line.Content),
-                Is.EqualTo(new[] { "untracked text" }));
-            Assert.That(result.TextDiff.AddedLines, Is.EqualTo(1));
+            Assert.Equal(100644, result.NewMode);
+            Assert.Equal(0, result.OldMode);
+            Assert.Equal(new[] { "untracked text" }, result.TextDiff.Lines.Where(line => line.Type == Models.TextDiffLineType.Added).Select(line => line.Content));
+            Assert.Equal(1, result.TextDiff.AddedLines);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
         public async Task SaveChangesAsPatch_TrackedChanges_ApplyOnlySelectedContent(bool staged)
         {
             using var repo = new GitRepository();
@@ -181,19 +180,19 @@ namespace SourceGit.Tests
             };
             var patch = repo.SiblingPath("selected patch.diff");
 
-            Assert.That(await Commands.SaveChangesAsPatch.ProcessLocalChangesAsync(repo.Path, [change], !staged, patch), Is.True);
-            var patchText = await File.ReadAllTextAsync(patch);
-            Assert.That(patchText, Does.Contain("-before\n+after"));
-            Assert.That(patchText, Does.Not.Contain("unrelated.txt"));
+            Assert.True(await Commands.SaveChangesAsPatch.ProcessLocalChangesAsync(repo.Path, [change], !staged, patch));
+            var patchText = await File.ReadAllTextAsync(patch, TestContext.Current.CancellationToken);
+            Assert.Contains("-before\n+after", patchText);
+            Assert.DoesNotContain("unrelated.txt", patchText);
             await repo.GitAsync("reset", "--hard", "HEAD");
-            Assert.That(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
 
-            Assert.That(repo.ReadFile("file café.txt"), Is.EqualTo("one\nafter\nthree\n"));
-            Assert.That(repo.ReadFile("unrelated.txt"), Is.EqualTo("unrelated base\n"));
-            Assert.That(await repo.GitAsync("show", ":file café.txt"), Is.EqualTo("one\nbefore\nthree\n"));
+            Assert.Equal("one\nafter\nthree\n", repo.ReadFile("file café.txt"));
+            Assert.Equal("unrelated base\n", repo.ReadFile("unrelated.txt"));
+            Assert.Equal("one\nbefore\nthree\n", await repo.GitAsync("show", ":file café.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task SaveChangesAsPatch_RevisionComparison_RecreatesTargetBytes()
         {
             using var repo = new GitRepository();
@@ -204,32 +203,32 @@ namespace SourceGit.Tests
             var changes = await new Commands.CompareRevisions(repo.Path, first, second).ReadAsync();
             var patch = repo.SiblingPath("revisions.diff");
 
-            Assert.That(await Commands.SaveChangesAsPatch.ProcessRevisionCompareChangesAsync(repo.Path, changes, first, second, patch), Is.True);
+            Assert.True(await Commands.SaveChangesAsPatch.ProcessRevisionCompareChangesAsync(repo.Path, changes, first, second, patch));
             await repo.GitAsync("checkout", "--detach", first);
-            Assert.That(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync(), Is.True);
+            Assert.True(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
 
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("second version\n"));
-            Assert.That(await repo.HeadAsync(), Is.EqualTo(first));
-            Assert.That(await repo.GitAsync("show", ":file.txt"), Is.EqualTo("first version\n"));
+            Assert.Equal("second version\n", repo.ReadFile("file.txt"));
+            Assert.Equal(first, await repo.HeadAsync());
+            Assert.Equal("first version\n", await repo.GitAsync("show", ":file.txt"));
         }
 
-        [Test]
+        [Fact]
         public async Task Apply_InvalidPatch_FailsWithoutChangingContent()
         {
             using var repo = new GitRepository();
             repo.WriteFile("file.txt", "preserved\n");
             var head = await repo.CommitAsync("Base");
             var patch = repo.SiblingPath("invalid.diff");
-            await File.WriteAllTextAsync(patch, "This is not a patch.\n");
+            await File.WriteAllTextAsync(patch, "This is not a patch.\n", TestContext.Current.CancellationToken);
 
-            Assert.That(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync(), Is.False);
+            Assert.False(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
 
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("preserved\n"));
-            Assert.That(await repo.HeadAsync(), Is.EqualTo(head));
-            Assert.That(await repo.GitAsync("status", "--porcelain"), Is.Empty);
+            Assert.Equal("preserved\n", repo.ReadFile("file.txt"));
+            Assert.Equal(head, await repo.HeadAsync());
+            Assert.Empty(await repo.GitAsync("status", "--porcelain"));
         }
 
-        [Test]
+        [Fact]
         public async Task Apply_WhitespaceMismatch_RequiresIgnoreWhitespaceOption()
         {
             using var repo = new GitRepository();
@@ -237,12 +236,13 @@ namespace SourceGit.Tests
             await repo.CommitAsync("Whitespace context");
             var patch = repo.SiblingPath("whitespace.diff");
             await File.WriteAllTextAsync(patch,
-                "diff --git a/file.txt b/file.txt\n--- a/file.txt\n+++ b/file.txt\n@@ -1,3 +1,3 @@\n context line\n-old\n+new\n last\n");
+                "diff --git a/file.txt b/file.txt\n--- a/file.txt\n+++ b/file.txt\n@@ -1,3 +1,3 @@\n context line\n-old\n+new\n last\n",
+                TestContext.Current.CancellationToken);
 
-            Assert.That(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync(), Is.False);
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("context  line\nold\nlast\n"));
-            Assert.That(await new Commands.Apply(repo.Path, patch, true, "nowarn", string.Empty).ForTest().ExecAsync(), Is.True);
-            Assert.That(repo.ReadFile("file.txt"), Is.EqualTo("context  line\nnew\nlast\n"));
+            Assert.False(await new Commands.Apply(repo.Path, patch, false, "nowarn", string.Empty).ForTest().ExecAsync());
+            Assert.Equal("context  line\nold\nlast\n", repo.ReadFile("file.txt"));
+            Assert.True(await new Commands.Apply(repo.Path, patch, true, "nowarn", string.Empty).ForTest().ExecAsync());
+            Assert.Equal("context  line\nnew\nlast\n", repo.ReadFile("file.txt"));
         }
 
         private static Task<Models.DiffResult> ReadWorkingDiff(GitRepository repo, string path,
