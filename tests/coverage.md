@@ -23,7 +23,7 @@ Unit/component includes some isolated temporary-file checks. The nine Git fixtur
 
 ## Microsoft coverage configuration
 
-The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. The latest unfiltered Release test run passed **551 / 551 cases**, with zero failures or skips, using direct xUnit/MTP execution without coverage. The historical Coverlet measurements below are not Microsoft results.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. The [Microsoft CI measurements below](#microsoft-ci-measurements) cover the complete **539-case suite before the `develop` merge**. The current **551-case suite** passed an unfiltered Release run with zero failures or skips using direct xUnit/MTP execution without coverage; its updated coverage remains to be measured.
 
 ### Instrumentation scope
 
@@ -42,19 +42,24 @@ The test project's application reference retains `AvaloniaXamlIlCompactHelperNam
 
 The normal CI command is documented in [README.md](README.md). It uses the native .NET 10 MTP runner, `Microsoft.Testing.Extensions.TrxReport` 2.5.3, and `Microsoft.Testing.Extensions.CodeCoverage` 18.12.0. Each OS job is configured to write `TestResults/coverage.cobertura.xml`, a TRX report, a Markdown coverage summary, and rendered frames. The job summary derives the executed count and line/branch totals from the actual reports. Both CI and release packaging depend on the complete reusable test workflow succeeding.
 
-Collector-switch validation on **2026-12-01**, before the later review fixes, used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3. No application code, test scenarios, or test data rows were changed for that collector switch.
+### Microsoft CI measurements
 
-| Check | Result |
-| --- | --- |
-| Release test-project build | Passed with zero warnings and errors |
-| Direct xUnit/MTP full-suite execution without coverage | 519 passed, zero failed/skipped |
-| Category traits | Exactly 351 Unit, 98 Integration, and 70 Headless cases; no overlap |
-| TRX and screenshots | 519 results and all four PNG attachments retained |
-| Coverage configuration | Generated test configuration matches the source file; MTP diagnostics confirm it was loaded |
+[CI run 46675179741](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741) on **2026-12-01** tested commit [`b9613358`](https://github.com/miloszkukla/sourcegit/commit/b961335810a4afe57031acd9b7e8d5ae5770b432). Linux and Windows each ran all 539 application tests with Microsoft coverage enabled, with zero failures or skips. Both used .NET SDK 10.0.404 / runtime 10.0.15 and the collector configuration documented above.
+
+| CI job | Passed / total | Lines covered / coverable | Line coverage | Branches covered / coverable | Branch coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Linux (`ubuntu-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142796021707) | 539 / 539 | 10,220 / 63,821 | **16.01%** | 3,391 / 16,568 | **20.47%** |
+| [Windows (`windows-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142796008976) | 539 / 539 | 10,212 / 63,821 | **16.00%** | 3,383 / 16,568 | **20.42%** |
+
+The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15505434208) and [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15504869955) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. Each TRX contains 539 passing results across 39 fixtures and four PNG attachments. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
+
+The tested commit precedes the `develop` merge. Its collector configuration, test project, and reusable test workflow match the current branch, but the subsequent source and test changes require a new measurement for the 551-case suite. These CI results cover all tests at the tested commit, including unit, Git integration, and headless tests.
+
+The [macOS test job](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142795898469) was cancelled without executing any steps, and no macOS coverage artifact was produced. The run's overall conclusion is failure, and [packaging was skipped](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142806889042). Linux and Windows coverage is verified; the complete three-platform CI gate has not passed in this run.
 
 ## Review-fix validation
 
-The review fixes were validated on the same Linux/.NET environment on **2026-12-01**. The final non-incremental Release build completed with zero warnings and errors. The affected fixtures passed 160 cases before the additional binary-export regression; the final diff/patch fixture passed all 18 cases. The final unfiltered application run passed **539 cases, zero failed, zero skipped**. Both xUnit XML and TRX reports parsed successfully, and the TRX retained all four screenshot attachments. Report reconciliation confirmed 356 Unit, 110 Integration, and 73 Headless cases, with exactly one category per case.
+The review fixes were validated on Linux with .NET SDK 10.0.404 on **2026-12-01**. The final non-incremental Release build completed with zero warnings and errors. The affected fixtures passed 160 cases before the additional binary-export regression; the final diff/patch fixture passed all 18 cases. The final unfiltered application run passed **539 cases, zero failed, zero skipped**. Both xUnit XML and TRX reports parsed successfully, and the TRX retained all four screenshot attachments. Report reconciliation confirmed 356 Unit, 110 Integration, and 73 Headless cases, with exactly one category per case.
 
 Before their production fixes, five new amend-mode cases failed exact parent-tree comparisons, the corrected root-parent metadata assertion exposed the new-mode/parent-mode mismatch, and both text and empty untracked-file exports failed their success assertions. A separate binary-export regression then demonstrated that an ordinary binary diff summary could not recreate the file. The passing suite now protects parent modes for deleted, renamed, and mode-only changes; multi-file untracked export; empty and binary additions; and failure after an earlier valid patch. Binary export checks apply the patch and compare the resulting bytes.
 
@@ -91,7 +96,7 @@ Percentages are calculated from the report's integer counts and rounded to two d
 
 These historical metrics included contributions from **all 519 tests**, not just the original 12 migration cases. The earlier framework-migration validation also reconciled all 519 case identities and per-method counts with the NUnit baseline, retained all four screenshot attachments, and verified the report summary and instrumentation cleanup. The linked snapshot records that evidence.
 
-The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
+The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. The 519-case Coverlet and 539-case Microsoft measurements also test different commits, so a percentage difference alone does not establish a coverage improvement or regression. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
 
 The original 12-case and subsequent 503/519-case NUnit notes are historical snapshots that did not collect numerical line or branch coverage.
 
