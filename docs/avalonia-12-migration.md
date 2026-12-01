@@ -1,0 +1,95 @@
+# Avalonia 12 migration
+
+## Baseline and dependencies
+
+This migration starts from SourceGit `197646fd4e4cdd344bc9baa21aaedfbb4de53865` (the `v2026.25` release on `master`), which uses Avalonia 11.3.22 and .NET 10. The target framework remains `net10.0`.
+
+| Component | Migrated version |
+| --- | --- |
+| Avalonia, Desktop, Fonts.Inter, Themes.Fluent, Headless.NUnit | 12.2.0 |
+| Avalonia.Controls.DataGrid | 12.1.2 |
+| AvaloniaUI.DiagnosticsSupport (Debug only) | 2.2.3 |
+| SourceGit AvaloniaEdit fork | `358f2c9e4ac57667c0183bf68f8869b110a69b1e` on `patch-on-12.x` |
+| TextMateSharp and TextMateSharp.Grammars | 2.0.4, pinned by the editor fork |
+| Microsoft.SourceLink.GitHub (build dependency) | 10.0.404 |
+
+Avalonia 12.2.0 is the stable framework release published on 23 November 2026. DataGrid has an independent release cycle; 12.1.2 supports the chosen framework. The existing Fluent theme is retained; this migration does not switch the app to the separate Fluent 2 theme.
+
+The editor uses the fork's published commit, with no uncommitted submodule modifications. It retains SourceGit's newline handling, editor padding, IME handling, column-ruler correction, and invalid-visual-line guards. The root `Directory.Build.targets` overrides its central Avalonia versions to match the application. It also updates SourceLink because the fork's original 10.0.201 build dependency is affected by [GHSA-23fw-v26w-5fgq](https://github.com/advisories/GHSA-23fw-v26w-5fgq). Package auditing remains enabled.
+
+## Instructions and source references
+
+Before modifying the application, the requested [development plugin for Avalonia](https://github.com/wieslawsoltes/development-plugin-for-avalonia) was downloaded at commit `95cccf7118f42d9e7fbd479ccedeb3b012f4d421`. Its umbrella workflow, dedicated `avalonia-12-migration` skill, curated migration guide, and relevant bootstrap, input, windowing, platform-service, binding, rendering, and testing guidance were read.
+
+The plugin's generated migration catalog is based on 12.0.0-rc1. Implementation decisions were checked against current official documentation and the actual 12.2.0 source and packages:
+
+- [Official Avalonia 12 breaking changes](https://docs.avaloniaui.net/docs/avalonia12-breaking-changes)
+- [Avalonia 12.2.0 release](https://github.com/AvaloniaUI/Avalonia/releases/tag/12.2.0)
+- [Avalonia 12.2.0 source](https://github.com/AvaloniaUI/Avalonia/tree/12.2.0)
+- [Window and custom-title-bar guidance](https://docs.avaloniaui.net/docs/how-to/window-how-to)
+- [DataGrid 12.1.2 release](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/releases/tag/12.1.2)
+- [Published AvaloniaEdit fork commit](https://github.com/sourcegit-org/AvaloniaEdit/commit/358f2c9e4ac57667c0183bf68f8869b110a69b1e)
+
+## Application changes
+
+- Replace removed window-chrome hints with `WindowDecorations`: Windows uses `BorderOnly`, macOS retains `Full`, and Linux keeps its native/custom frame preference. Remove the obsolete Windows maximized-padding and manual DWM workarounds while retaining the application's border state.
+- Name `PART_VisualLayerManager` in both custom window templates so Avalonia 12 enables overlay popups and text-selection layers.
+- Preserve Enter/Space command handling by overriding the new selection hook in `ListBoxEx`. Item containers now process selection before keyboard events bubble to the list.
+- Resolve branch-description popup ownership through the logical popup and its placement target, rather than assuming a `PopupRoot` visual root. This supports native and overlay popup hosts.
+- Replace removed binding constructors with typed compiled bindings while retaining each binding's original direction and source. Update focus-event signatures and split text rendering options from geometric render options.
+- Rename TextBox `Watermark` usages to `PlaceholderText`, update the clipboard extension namespace, and preserve PNG avatar output through the new encoder-options API.
+- Remove the obsolete binding-plugin mutation. CommunityToolkit validation remains responsible for model validation; the application does not enable a second DataAnnotations validation layer.
+- Replace the removed diagnostics package with the supported Debug-only integration, using exactly one startup hook. Opening the external DevTools viewer requires an Avalonia account sign-in.
+
+Existing typed clipboard and drag-and-drop payloads, compiled XAML defaults, application themes, and .NET 10 targeting already fit Avalonia 12 and are retained.
+
+## Build and test
+
+Use a current .NET 10 SDK and initialize the pinned editor submodule:
+
+```sh
+git submodule update --init --recursive
+dotnet build SourceGit.slnx -c Debug
+dotnet build SourceGit.slnx -c Release
+dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
+dotnet publish src/SourceGit.csproj -c Release -r linux-x64
+```
+
+The test project intentionally remains outside the packaging solution. It loads the real application resources with the headless backend, Skia rendering, and HarfBuzz text shaping, while using isolated temporary preferences and cache directories. The suite targets migration-sensitive integration behavior rather than duplicating AvaloniaEdit's text-document unit tests.
+
+The CI test workflow runs the same suite on Linux, Windows, and macOS. A configured workflow is not evidence that those remote jobs have run; consult the validation results below and the actual CI run when reviewing the change.
+
+## Validation results
+
+Validation was performed on Debian 13, Linux x64, with .NET SDK 10.0.404 / runtime 10.0.15.
+
+| Check | Result |
+| --- | --- |
+| Original Avalonia 11 baseline Debug build | Passed, zero warnings and errors |
+| Migrated solution Debug build | Passed, zero warnings and errors |
+| Migrated solution Release build, with the normal AOT settings enabled | Passed, zero warnings and errors |
+| Headless integration suite, Debug | 12 passed, 0 failed, 0 skipped |
+| Headless integration suite, Release | 12 passed, 0 failed, 0 skipped |
+| Enter/Space regression probe against the original ListBoxEx on Avalonia 12 | Both cases failed before the fix and passed afterward |
+| Skia-rendered window, popup, revision-editor, and diff-editor frames | Captured and visually inspected |
+| Linux x64 self-contained managed publish (`DisableAOT=true`) | Passed |
+| Changed C# files: `dotnet format whitespace --folder --verify-no-changes` | Passed |
+| `git diff --check` and submodule cleanliness | Passed |
+
+### NativeAOT publishing limitation
+
+The normal NativeAOT publish restored its dependencies and compiled the application, then stopped at ILLink's required isolated `ComputeManagedAssemblies` task host. MSBuild reported `MSB4216` because it could not create or connect to that task host in this execution environment; the SDK's MSBuild executable was present. A follow-on `MSB4027` came from the failed task output.
+
+The installed ILLink 10.0.15 targets explicitly use `TaskFactory="TaskHostFactory"`. Official MSBuild source confirms this factory forces an external task host, and there is no supported global in-process switch for it. No installed SDK/package files or task registrations were modified. **NativeAOT output has not been validated.** The application retains its original NativeAOT release-publishing defaults; only the separate managed-publish check passed `DisableAOT=true`.
+
+References: [MSBuild task factory selection](https://github.com/dotnet/msbuild/blob/v18.9.6/src/Build/Instance/TaskRegistry.cs), [UsingTask documentation](https://learn.microsoft.com/en-us/visualstudio/msbuild/usingtask-element-msbuild).
+
+### Remaining platform checks
+
+The added workflow configures Linux, Windows, and macOS headless tests, but remote workflow execution and interactive Windows/macOS testing were not performed during this migration. Headless popup tests exercise Avalonia's platform-popup and overlay implementations; they are not native desktop smoke tests. Native window maximize/restore, macOS traffic lights, high-DPI behavior, system clipboard integration, IME input, and external drag-and-drop should be checked on the actual operating systems.
+
+### Execution-environment options
+
+Local builds used `-m:1 --disable-build-servers -p:UseSharedCompilation=false` because compiler/MSBuild server IPC is restricted here. Standard developer and CI machines do not need these options.
+
+Local build and test commands used the documented `AVALONIA_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` environment settings to opt out of optional build and SDK telemetry. These settings are also present in the test workflow; package auditing remains enabled.

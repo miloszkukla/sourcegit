@@ -274,6 +274,16 @@ dotnet build
 dotnet run --project src/SourceGit.csproj
 ```
 
+The application targets .NET 10 and Avalonia 12.2.0. `Directory.Build.targets` keeps the Avalonia runtime packages in the application and its pinned AvaloniaEdit fork aligned. See [the Avalonia 12 migration notes](docs/avalonia-12-migration.md) for dependency pins and validation details.
+
+Run the headless UI regression tests with:
+
+```sh
+dotnet test tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
+```
+
+The test project is separate from the packaging solution so its managed test host does not change the application's NativeAOT publishing configuration. Tests use temporary configuration and cache directories.
+
 Thanks to all the people who contribute.
 
 [![Contributors](https://contrib.rocks/image?repo=sourcegit-org/sourcegit&columns=20)](https://github.com/sourcegit-org/sourcegit/graphs/contributors)
