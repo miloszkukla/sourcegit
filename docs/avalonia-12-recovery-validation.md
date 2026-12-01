@@ -33,7 +33,7 @@ and [official NUnit headless documentation](https://docs.avaloniaui.net/docs/tes
 
 The follow-up adds **nine test methods / 16 cases** in two fixtures:
 
-- [RecoveredInputTests.cs](../tests/SourceGit.Tests/Controls/RecoveredInputTests.cs)
+- [InputInteractionTests.cs](../tests/SourceGit.Tests/Controls/InputInteractionTests.cs)
 - [ApplicationRenderingControlTests.cs](../tests/SourceGit.Tests/Controls/ApplicationRenderingControlTests.cs)
 
 | Requirement | Evidence |

@@ -15,7 +15,7 @@ namespace SourceGit.Tests
 {
     [TestFixture]
     [NonParallelizable]
-    public class RecoveredInputTests
+    public class InputInteractionTests
     {
         [AvaloniaTest]
         public async Task BranchName_PasteNormalizesWhitespaceAndPreservesUnicode()
