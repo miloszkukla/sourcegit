@@ -44,16 +44,19 @@ The normal CI command is documented in [README.md](README.md). It uses the nativ
 
 ### Microsoft CI measurements
 
-[CI run 46675179741](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741) on **2026-12-01** tested commit [`b9613358`](https://github.com/miloszkukla/sourcegit/commit/b961335810a4afe57031acd9b7e8d5ae5770b432). Linux and Windows each ran all 539 application tests with Microsoft coverage enabled, with zero failures or skips. Both used .NET SDK 10.0.404 / runtime 10.0.15 and the collector configuration documented above.
+[CI run 46675179741](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741) on **2026-12-01** tested commit [`b9613358`](https://github.com/miloszkukla/sourcegit/commit/b961335810a4afe57031acd9b7e8d5ae5770b432). Linux, Windows, and macOS each ran all 539 application tests with Microsoft coverage enabled, with zero failures or skips. All three used .NET SDK 10.0.404 / runtime 10.0.15 and the collector configuration documented above.
 
 | CI job | Passed / total | Lines covered / coverable | Line coverage | Branches covered / coverable | Branch coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Linux (`ubuntu-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142796021707) | 539 / 539 | 10,220 / 63,821 | **16.01%** | 3,391 / 16,568 | **20.47%** |
-| [Windows (`windows-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142796008976) | 539 / 539 | 10,212 / 63,821 | **16.00%** | 3,383 / 16,568 | **20.42%** |
+| [Linux (`ubuntu-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142961010846) | 539 / 539 | 10,220 / 63,821 | **16.01%** | 3,391 / 16,568 | **20.47%** |
+| [Windows (`windows-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960975602) | 539 / 539 | 10,212 / 63,821 | **16.00%** | 3,383 / 16,568 | **20.42%** |
+| [macOS (`macos-latest`, ARM64)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960904253) | 539 / 539 | 10,219 / 63,821 | **16.01%** | 3,376 / 16,568 | **20.38%** |
 
-The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15505434208) and [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15504869955) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. Each TRX contains 539 passing results across 39 fixtures and four PNG attachments. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
+The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15505434208), [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15504869955), and [macOS report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15536357162) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. Each TRX contains 539 passing results across 39 fixtures and four PNG attachments. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
 
 The tested commit precedes the `develop` merge. Its collector configuration, test project, and reusable test workflow match the current branch, but the subsequent source and test changes require a new measurement for the 551-case suite. These CI results cover all tests at the tested commit, including unit, Git integration, and headless tests.
+
+The same run completed all six Native AOT publishes. See [CI publish validation](../docs/avalonia-12-migration.md#ci-publish-validation) for target-specific evidence and the observed DataGrid diagnostics.
 
 ## Develop merge validation
 

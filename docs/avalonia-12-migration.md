@@ -1,9 +1,10 @@
 # Avalonia 12 migration
 
-This document records the initial migration and its original 12-case validation
-snapshot. The application suite has since expanded and migrated to xUnit v3 /
+This document records the migration, its initial validation, and subsequent
+Native AOT publish results from CI. The application suite uses xUnit v3 /
 Microsoft.Testing.Platform. See [the current test instructions](../tests/README.md)
-and [whole-suite coverage metrics](../tests/coverage.md) for current evidence.
+and [whole-suite coverage metrics](../tests/coverage.md) for test execution and
+the measured Linux, Windows, and macOS coverage.
 
 ## Baseline and dependencies
 
@@ -64,11 +65,28 @@ The test project intentionally remains outside the packaging solution. It loads 
 
 The CI test workflow runs the same suite on Linux, Windows, and macOS.
 
+## CI publish validation
+
+[CI run 46675179741](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741) on **2026-12-01** completed Native AOT publishing for all six targets at commit [`b9613358`](https://github.com/miloszkukla/sourcegit/commit/b961335810a4afe57031acd9b7e8d5ae5770b432). Each job used the normal Release configuration with `PublishAot=true` and no `DisableAOT` override. The logs show native-code generation, completed publish output, and a successful build-artifact upload.
+
+| Target | Native AOT publish |
+| --- | --- |
+| Windows x64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960906214) |
+| Windows ARM64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142961017957) |
+| macOS Intel | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960995828) |
+| macOS Apple Silicon | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960972960) |
+| Linux x64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960908245) |
+| Linux ARM64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960996244) |
+
+The same run passed all 539 application tests on each of Linux, Windows, and macOS with Microsoft coverage; [test counts, coverage reports, and artifacts](../tests/coverage.md#microsoft-ci-measurements) are recorded separately. These results belong to the commit before the `develop` merge; the current branch has 551 tests and subsequent production changes.
+
+The workflow compiles and publishes native executables but does not launch them. Interactive native desktop behavior and execution of the published binaries remain separate from the managed/headless test results.
+
 ## DataGrid and Native AOT
 
 Use `-p:TrimmerSingleWarn=false` when publishing to expose individual dependency diagnostics, as the [build workflow](../.github/workflows/build.yml) does. [IL3050](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/warnings/il3050) identifies calls that may require runtime code generation, which Native AOT does not support.
 
-For DataGrid 12.1.2, source commit `1e12211eb0c52a09e314ca57a344147c37d0a26c`, review these three sites when investigating IL3050 diagnostics:
+Each of the six successful publishes above emitted **three `IL3050` warnings**: one from `DataGrid.GenerateColumn` calling `Binding(String)`, and two from `TypeHelper.GetPropertyOrIndexer` calling `Type.MakeGenericType`. The two helper diagnostics have the same method-level message; source inspection of DataGrid 12.1.2 at commit `1e12211eb0c52a09e314ca57a344147c37d0a26c` identifies these call sites:
 
 | Dependency code site | Relevant path |
 | --- | --- |
@@ -78,7 +96,9 @@ For DataGrid 12.1.2, source commit `1e12211eb0c52a09e314ca57a344147c37d0a26c`, r
 
 [HistoriesCommitList](../src/Views/Histories.axaml.cs) disables automatic column generation, user sorting, editing, and DataGrid clipboard copying. Its [five template columns](../src/Views/Histories.axaml) use model-typed compiled templates without sort/indexer paths, and the application configures no DataGrid sort/group descriptors. Ordinary property segments and empty paths return before the helper's dynamic generic construction. Selection batching uses constant-name reflection on `NoSelectionChangeCount`; that operation is separate from the indexer and generic-construction paths above.
 
-This configuration appears to avoid the three runtime paths, based on **source-level inference**. Confirm the emitted warning set with a completed Native AOT publish and validate the resulting binary. Reassess this reasoning if auto-generated or bound columns, editing, grouping, or sort/indexer paths are introduced.
+This configuration appears to avoid the three runtime paths, based on **source-level inference**. Native compilation and publishing succeed with these warnings present; their runtime reachability is not established by the publish step. Reassess this reasoning if auto-generated or bound columns, editing, grouping, or sort/indexer paths are introduced.
+
+The [application project](../src/SourceGit.csproj) retains `SuppressTrimAnalysisWarnings=true`. The warning count above describes the observed AOT diagnostics under the production configuration; it is not an unsuppressed trimming audit.
 
 ## Initial migration validation results
 
