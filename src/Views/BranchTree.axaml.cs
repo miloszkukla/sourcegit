@@ -704,7 +704,7 @@ namespace SourceGit.Views
 
         private void FindTreePath(List<ViewModels.BranchTreeNode> outPath, List<ViewModels.BranchTreeNode> collection, string path, int start)
         {
-            if (start >= path.Length - 1)
+            if (start >= path.Length)
                 return;
 
             var sepIdx = path.IndexOf('/', start);
