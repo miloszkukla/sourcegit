@@ -1,10 +1,8 @@
 # Avalonia 12 migration
 
-This document records the migration and its CI validation, including Native AOT
-publishing and packaging. The application suite uses xUnit v3 /
-Microsoft.Testing.Platform. See [the current test instructions](../tests/README.md)
-and [whole-suite coverage metrics](../tests/coverage.md) for test execution and
-the measured Linux, Windows, and macOS coverage.
+This document records the Avalonia 12 dependency and application changes, plus CI
+publishing and packaging validation. See [the test guide](../tests/README.md) for
+test commands and [the coverage report](../tests/coverage.md) for scope and measurements.
 
 ## Baseline and dependencies
 
@@ -22,13 +20,9 @@ This migration starts from SourceGit `197646fd4e4cdd344bc9baa21aaedfbb4de53865` 
 
 Avalonia 12.2.0 is the stable framework release published on 23 November 2026. DataGrid has an independent release cycle; 12.1.2 supports the chosen framework. The existing Fluent theme is retained; this migration does not switch the app to the separate Fluent 2 theme.
 
-The editor uses the fork's published commit, with no uncommitted submodule modifications. It retains SourceGit's newline handling, editor padding, IME handling, column-ruler correction, and invalid-visual-line guards. The root `Directory.Build.targets` overrides its central Avalonia versions to match the application. It also updates SourceLink because the fork's original 10.0.201 build dependency is affected by [GHSA-23fw-v26w-5fgq](https://github.com/advisories/GHSA-23fw-v26w-5fgq). Package auditing remains enabled.
+The pinned editor fork retains SourceGit's newline handling, editor padding, IME handling, column-ruler correction, and invalid-visual-line guards. The root `Directory.Build.targets` overrides its central Avalonia versions to match the application. It also updates SourceLink because the fork's original 10.0.201 build dependency is affected by [GHSA-23fw-v26w-5fgq](https://github.com/advisories/GHSA-23fw-v26w-5fgq). Package auditing remains enabled.
 
-## Instructions and source references
-
-Before modifying the application, the requested [development plugin for Avalonia](https://github.com/wieslawsoltes/development-plugin-for-avalonia) was downloaded at commit `95cccf7118f42d9e7fbd479ccedeb3b012f4d421`. Its umbrella workflow, dedicated `avalonia-12-migration` skill, curated migration guide, and relevant bootstrap, input, windowing, platform-service, binding, rendering, and testing guidance were read.
-
-The plugin's generated migration catalog is based on 12.0.0-rc1. Implementation decisions were checked against current official documentation and the actual 12.2.0 source and packages:
+## References
 
 - [Official Avalonia 12 breaking changes](https://docs.avaloniaui.net/docs/avalonia12-breaking-changes)
 - [Avalonia 12.2.0 release](https://github.com/AvaloniaUI/Avalonia/releases/tag/12.2.0)
@@ -50,7 +44,7 @@ The plugin's generated migration catalog is based on 12.0.0-rc1. Implementation 
 
 Existing typed clipboard and drag-and-drop payloads, compiled XAML defaults, application themes, and .NET 10 targeting already fit Avalonia 12 and are retained.
 
-## Build and test
+## Build and publish
 
 Use a current .NET 10 SDK and initialize the pinned editor submodule:
 
@@ -58,13 +52,10 @@ Use a current .NET 10 SDK and initialize the pinned editor submodule:
 git submodule update --init --recursive
 dotnet build SourceGit.slnx -c Debug
 dotnet build SourceGit.slnx -c Release
-dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
 dotnet publish src/SourceGit.csproj -c Release -r linux-x64 -p:TrimmerSingleWarn=false
 ```
 
-The test project intentionally remains outside the packaging solution. It loads the real application resources with the headless backend, Skia rendering, and HarfBuzz text shaping, while using isolated temporary preferences and cache directories. The suite covers application logic, Git workflows, configuration, and UI interactions, including the behavior affected by the migration. AvaloniaEdit's internal tests remain in its own project.
-
-The CI test workflow runs the same suite on Linux, Windows, and macOS.
+Run the application tests and collect coverage using [the test instructions](../tests/README.md).
 
 ## CI publish validation
 
@@ -81,7 +72,7 @@ The CI test workflow runs the same suite on Linux, Windows, and macOS.
 
 Packaging produced Windows ZIPs, macOS ZIPs containing `SourceGit.app`, and Linux AppImage, `.AppImage.zsync`, DEB, and RPM files for both architectures. macOS packaging completed ad-hoc signing and signature verification. All six package artifacts were uploaded successfully.
 
-The same run passed all **551 application tests on each of Linux, Windows, and macOS** with Microsoft coverage, with zero failures or skips. This includes the merged `develop` changes; [test counts, coverage reports, and artifacts](../tests/coverage.md#microsoft-ci-measurements) are recorded separately.
+The same run passed the complete application suite with Microsoft coverage on Linux, Windows, and macOS. [Test counts, coverage reports, and artifacts](../tests/coverage.md#microsoft-ci-measurements) are recorded separately.
 
 The workflow compiles, publishes, and packages native executables but does not launch them. Interactive native desktop behavior and execution of the published binaries remain separate from the managed/headless test results.
 

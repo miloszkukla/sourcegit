@@ -274,15 +274,7 @@ dotnet build
 dotnet run --project src/SourceGit.csproj
 ```
 
-The application targets .NET 10 and Avalonia 12.2.0. `Directory.Build.targets` keeps the Avalonia runtime packages in the application and its pinned AvaloniaEdit fork aligned. See [the Avalonia 12 migration notes](docs/avalonia-12-migration.md) for dependency pins and validation details.
-
-Run the application test suite with:
-
-```sh
-dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p:DisableAOT=true
-```
-
-The test project is separate from the packaging solution so its managed test host does not change the application's NativeAOT publishing configuration. Tests use temporary configuration and cache directories.
+For application test commands, coverage reports, and CI details, see [Testing](tests/README.md).
 
 Thanks to all the people who contribute.
 

@@ -6,8 +6,6 @@ The complete SourceGit application suite contains **551 cases across 273 test me
 
 The AvaloniaEdit submodule has its own document, undo, anchors, editing, search, highlighting, TextMate, rendering, and collection tests. Those are separate from these application metrics. SourceGit's tests exercise its own use of the editor without duplicating that internal suite.
 
-The work follows the downloaded `dotnet-test-migration`, `dotnet-test`, and `dotnet` plugin guidance from [dotnet/skills at 9eaf7c5](https://github.com/dotnet/skills/tree/9eaf7c5a06c28df63e70268ea9c9363c20a7ca04/plugins), checked against the actual xUnit, Avalonia, MTP, and Microsoft coverage versions used here.
-
 ## Test composition
 
 Each case has exactly one `Category` trait. Headless cases are counted separately even when they also use a local Git repository. Shares are rounded independently.
@@ -23,7 +21,7 @@ Unit/component includes some isolated temporary-file checks. The nine Git fixtur
 
 ## Microsoft coverage configuration
 
-The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. The [Microsoft CI measurements below](#microsoft-ci-measurements) cover the complete **551-case suite** on Linux, Windows, and macOS at commit `e4e6d576`, including the merged `develop` changes. Each unfiltered Release run passed with zero failures or skips while collecting production-code coverage.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**.
 
 ### Instrumentation scope
 
@@ -36,11 +34,11 @@ The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. T
 - Do not discard an entire assembly because a source document is missing.
 - Keep compiled XAML source mappings in scope alongside C# and code-behind.
 
-The test project's application reference retains `AvaloniaXamlIlCompactHelperNames=false`. Readable helper names resolved a Cobertura serialization problem with Avalonia's compact Release names during the earlier Coverlet run. The application build/publish workflow retains its normal Release settings.
+Test builds set `AvaloniaXamlIlCompactHelperNames=false` to retain readable compiled-XAML helper names in coverage reports. Application publishing retains its normal Release settings.
 
 ### Collection and validation
 
-The normal CI command is documented in [README.md](README.md). It uses the native .NET 10 MTP runner, `Microsoft.Testing.Extensions.TrxReport` 2.5.3, and `Microsoft.Testing.Extensions.CodeCoverage` 18.12.0. Each OS job is configured to write `TestResults/coverage.cobertura.xml`, a TRX report, a Markdown coverage summary, and rendered frames. The job summary derives the executed count and line/branch totals from the actual reports. Both CI and release packaging depend on the complete reusable test workflow succeeding.
+The normal CI command is documented in [the test guide](README.md#run-with-full-suite-coverage). It uses the native .NET 10 MTP runner, `Microsoft.Testing.Extensions.TrxReport` 2.5.3, and `Microsoft.Testing.Extensions.CodeCoverage` 18.12.0. Each OS job writes `TestResults/coverage.cobertura.xml`, a TRX report, a Markdown coverage summary, and rendered frames. The job summary derives passed/total test counts and line/branch totals from the reports. Both CI and release packaging depend on the complete reusable test workflow succeeding.
 
 ### Microsoft CI measurements
 
@@ -52,46 +50,11 @@ The normal CI command is documented in [README.md](README.md). It uses the nativ
 | [Windows (`windows-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999224) | 551 / 551 | 10,409 / 63,835 | **16.31%** | 3,504 / 16,625 | **21.08%** |
 | [macOS (`macos-latest`, ARM64)](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999227) | 551 / 551 | 10,420 / 63,835 | **16.32%** | 3,499 / 16,625 | **21.05%** |
 
-The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561805209), [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561915127), and [macOS report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15560901785) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. Each TRX contains **551 passing results across 273 methods and 41 fixtures**, with identical case identities across all three operating systems. Each report retains four PNG attachments matching the files under `TestScreenshots`. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
+The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561805209), [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561915127), and [macOS report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15560901785) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. The TRX reports have identical case identities across all three operating systems and each retains four PNG attachments matching the files under `TestScreenshots`. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
 
-These CI results include all **360 unit/component, 115 Git integration, and 76 headless cases**, including the added coverage for Git path parsing and pinned-branch refresh behavior after the `develop` merge.
+When comparing runs, account for changes in the collector, instrumentation settings, and source revision. These can change the coverage denominator, so a percentage difference alone does not establish improved or reduced behavior coverage.
 
 The same run completed all six Native AOT publishes and all six packaging jobs, with package artifacts uploaded for every runtime. See [CI publish and packaging validation](../docs/avalonia-12-migration.md#ci-publish-validation) for target-specific evidence, artifact links, and the observed DataGrid diagnostics.
-
-## Develop merge validation
-
-On **2026-12-01**, fork `develop` was refreshed to `db7c55832fc4fb4d1a07f803ccaa55fc21a36eb1`, matching `sourcegit-org/sourcegit` at verification, and merged into the migration branch. The amendment-query conflict was resolved by retaining both upstream's NUL-separated paths and the migration's parent-mode/parent-blob pairing. The upstream Unset Upstream action and the Avalonia popup-ownership fix both remain intact.
-
-| Check | Result |
-| --- | --- |
-| Non-incremental Release solution build with normal application settings | Passed, zero warnings and errors |
-| Non-incremental Release test-project build with `DisableAOT=true` | Passed, zero warnings and errors |
-| Affected Git/model and pinned-branch fixtures | 139 passed, zero failed/skipped |
-| Unfiltered direct xUnit/MTP application suite | 551 passed, zero failed/skipped |
-| Discovery and report reconciliation | 551 discovered/executed cases; matching counts for all 273 methods across 41 fixtures; all 16 new case display names match |
-| Category traits | Exactly 360 Unit, 115 Integration, and 76 Headless cases; no overlap |
-| Report artifacts | xUnit XML and TRX parsed; all four TRX screenshot attachments exist as PNG files |
-
-`GitPathParsingTests` checks exact ordered modified/renamed/copied path and state tuples from real Git output. It writes Git tree/blob objects directly, so quotes and control characters are tested without requiring unsupported Windows filenames on disk. `RepositoryBranchStateTests` checks both persisted and in-memory pins through public filtering, sorting, toggling, and refresh behavior. Empty or failed queries retain pins; a nonempty authoritative refresh removes only missing branches and preserves existing pins hidden by a filter. The new tests use no private reflection and start no repository watchers or timers.
-
-Validation used Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2 and MTP 2.5.3. AvaloniaEdit's dependency libraries were built, but its separate internal test suite was not run.
-
-## Historical Coverlet baseline
-
-The previous collector run, recorded in [commit 4f363166](https://github.com/miloszkukla/sourcegit/blob/4f36316648e739ab30c2cac83dd7a9c6a2538ee6/tests/coverage.md), used **Coverlet 10.1.1** on **2026-12-01**. Its complete, unfiltered Release run passed **519 / 519 cases**, with zero failures or skips, while collecting coverage of the production `SourceGit.dll` assembly through the standalone collector and direct MTP executable. Environment: Debian 13, Linux x64; .NET SDK 10.0.404 / runtime 10.0.15; xUnit 3.2.2; MTP 2.5.3.
-
-| Metric | Covered | Total coverable | Historical Coverlet coverage |
-| --- | ---: | ---: | ---: |
-| Lines | 10,164 | 63,133 | **16.10%** |
-| Branches | 3,378 | 16,647 | **20.29%** |
-
-Percentages are calculated from the report's integer counts and rounded to two decimals. Coverlet's terminal table truncated line coverage to 16.09%; the covered/total counts were identical. The report contained one production module and source mappings for 507 C# documents and 172 XAML documents, excluding test/framework/dependency assemblies.
-
-These historical metrics included contributions from **all 519 tests**, not just the original 12 migration cases. The earlier framework-migration validation also reconciled all 519 case identities and per-method counts with the NUnit baseline, retained all four screenshot attachments, and verified the report summary and instrumentation cleanup. The linked snapshot records that evidence.
-
-The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. The 519-case Coverlet and 551-case Microsoft measurements also test different commits, so a percentage difference alone does not establish a coverage improvement or regression. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
-
-The original 12-case and subsequent 503/519-case NUnit notes are historical snapshots that did not collect numerical line or branch coverage.
 
 ## Behavior coverage by area
 
@@ -124,7 +87,7 @@ Each fixture below has direct assertions on public behavior. Parameterized cases
 | `GitWorkingTreeTests` | Exact index/worktree state tuples, pathspec staging/reset, selected/all discard categories, move/remove, force-overwrite, and assume-unchanged state. |
 | `GitCommitAndRefsTests` | Commit messages/signoff, amend and author selection, empty commits, amend parent index/modes including executables and symlinks, branch lifecycle, force deletion, dirty checkout refusal/override, detached HEAD, and annotated/lightweight tags. |
 | `GitHistoryTests` | Commit order/parents/authors/decorators, timestamp boundaries, search modes, unmerged branches, renamed-file history, revision/blob lookups, exact stored bytes, and blame groups. |
-| `GitPathParsingTests` | Exact modified/renamed/copied path and state tuples from NUL-delimited output, including Unicode, spaces, literal arrows, quotes, tabs, and newlines. |
+| `GitPathParsingTests` | Exact modified/renamed/copied path and state tuples from NUL-delimited output, including Unicode, spaces, literal arrows, quotes, tabs, and newlines. Uses Git tree/blob objects directly to exercise names unsupported by Windows filesystems. |
 | `GitStashTests` | Push/apply with index options, untracked and staged-only choices, selected paths, keep-index, pop restoration of distinct index/worktree snapshots, drop/clear, branch restoration, and no-change behavior. |
 | `GitDiffAndPatchTests` | Text bytes and line numbers, whitespace/CR flags, missing final newline, binary/LFS-pointer/gitlink results, new/deleted/untracked files, tracked/revision/mixed untracked patch application, empty/binary additions, and failures after earlier patch output. |
 | `GitConflictAndHistoryEditingTests` | Conflict classification, ours/theirs before staging, binary conflicts, fast-forward success/divergent refusal and no-commit merge, cherry-pick/revert, ancestry/patch equivalence, auto-stash rebase, and interactive-rebase messages. |
@@ -162,7 +125,7 @@ These rendering assertions are smoke checks, not pixel baselines. Clipboard and 
 
 ## Known diff3 result-preview defect
 
-A separate diagnostic reproduction found a pre-existing issue in `MergeConflictEditor.RefreshDisplayData`. For this input:
+`MergeConflictEditor.RefreshDisplayData` has a pre-existing diff3 result-preview defect. For this input:
 
 ```csharp
 var input = """
@@ -182,7 +145,7 @@ Constructing the editor and selecting `UseOurs` should display `prefix`, `ours`,
 
 The parser removes the diff3 base section from display arrays, while refresh advances through them using original-file conflict indices. This implementation is identical before and after the Avalonia 12 migration. The separate save routine reconstructs content from `_originalContent`; the reproduction establishes a display defect, not saved-file corruption.
 
-The test-generation scope leaves production fixes separate. No passing test encodes the missing suffix as correct, and no skipped test hides this gap. Correct diff3 preview behavior needs a production fix and a regression test together.
+Correct diff3 preview behavior remains uncovered; its production fix should include a regression test.
 
 ## Remaining boundaries
 
