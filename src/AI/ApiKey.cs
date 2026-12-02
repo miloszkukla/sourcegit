@@ -27,7 +27,7 @@ namespace SourceGit.AI
             get => _storage;
             set
             {
-                if (SetProperty(ref _storage, value) && value == ApiKeyStorage.SystemKeychain)
+                if (SetProperty(ref _storage, value))
                     OnPropertyChanged(nameof(IsValidStorage));
             }
         }
