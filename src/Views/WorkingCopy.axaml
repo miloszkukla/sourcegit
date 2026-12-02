@@ -505,6 +505,7 @@
 
       <ToggleButton Grid.Row="3" Classes="line_path commit_pane_toggle"
                     Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Bottom" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    ToolTip.Placement="Top" ToolTip.VerticalOffset="0"
                     IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsWorkingCopyCommitPaneCollapsed, Mode=TwoWay}">
         <Path Width="14" Height="14" Data="{StaticResource Icons.CollapseToBottom}"/>
       </ToggleButton>

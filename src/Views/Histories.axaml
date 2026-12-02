@@ -463,6 +463,8 @@
                 Padding="0"
                 IsVisible="{Binding IsOpenAsStandaloneVisible, Mode=OneWay}"
                 Click="OnOpenDetailsAsStandalone"
+                ToolTip.Placement="Top"
+                ToolTip.VerticalOffset="0"
                 HotKey="{OnPlatform Ctrl+N, macOS=⌘+N}">
           <ToolTip.Tip>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -481,6 +483,8 @@
                       Width="28" Height="28"
                       Padding="0"
                       HotKey="{OnPlatform Ctrl+J, macOS=⌘+J}"
+                      ToolTip.Placement="Top"
+                      ToolTip.VerticalOffset="0"
                       IsChecked="{Binding IsCollapseDetails, Mode=TwoWay}"
                       IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseTwoColumnsLayoutInHistories, Mode=OneWay, Converter={x:Static BoolConverters.Not}}">
           <ToolTip.Tip>
@@ -499,6 +503,8 @@
         <ToggleButton Classes="line_path"
                       Width="28" Height="28"
                       Padding="0"
+                      ToolTip.Placement="Top"
+                      ToolTip.VerticalOffset="0"
                       IsChecked="{Binding IsMaximizeDetails, Mode=TwoWay}">
           <ToggleButton.Styles>
             <Style Selector="ToggleButton">
