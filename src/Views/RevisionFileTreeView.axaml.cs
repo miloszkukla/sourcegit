@@ -348,13 +348,13 @@ namespace SourceGit.Views
 
             if (change.Property == RevisionProperty)
             {
+                _treeGeneration++;
                 _tree.Clear();
                 _searchResult.Clear();
+                Rows.Clear();
 
                 if (DataContext is ViewModels.CommitDetail { ActiveTabIndex: 2 } vm)
                     await ReloadTreeData(vm);
-                else
-                    Rows.Clear();
             }
         }
 
@@ -362,7 +362,7 @@ namespace SourceGit.Views
         {
             base.OnLoaded(e);
 
-            if (DataContext is ViewModels.CommitDetail vm && _tree.Count == 0)
+            if (DataContext is ViewModels.CommitDetail vm && _tree.Count == 0 && _loadingTreeGeneration != _treeGeneration)
                 await ReloadTreeData(vm);
         }
 
@@ -453,25 +453,34 @@ namespace SourceGit.Views
 
         private async Task ReloadTreeData(ViewModels.CommitDetail vm)
         {
-            if (_isReloadingTreeData)
-                return;
+            var generation = ++_treeGeneration;
+            var revision = vm?.Commit?.SHA;
 
-            _isReloadingTreeData = true;
-
-            if (vm?.Commit == null)
+            if (revision == null)
             {
                 Rows.Clear();
-                _isReloadingTreeData = false;
                 return;
             }
 
-            var objects = await vm.GetRevisionFilesUnderFolderAsync(null);
+            _loadingTreeGeneration = generation;
+            List<Models.Object> objects;
+            try
+            {
+                objects = await vm.GetRevisionFilesUnderFolderAsync(null);
+            }
+            finally
+            {
+                if (_loadingTreeGeneration == generation)
+                    _loadingTreeGeneration = -1;
+            }
+
+            if (generation != _treeGeneration || DataContext != vm || vm.Commit?.SHA != revision)
+                return;
+
+            _tree.Clear();
+            Rows.Clear();
             if (objects == null || objects.Count == 0)
-            {
-                Rows.Clear();
-                _isReloadingTreeData = false;
                 return;
-            }
 
             foreach (var obj in objects)
                 _tree.Add(new ViewModels.RevisionFileTreeNode { Backend = obj });
@@ -481,9 +490,7 @@ namespace SourceGit.Views
             var topTree = new List<ViewModels.RevisionFileTreeNode>();
             MakeRows(topTree, _tree, 0);
 
-            Rows.Clear();
             Rows.AddRange(topTree);
-            _isReloadingTreeData = false;
         }
 
         private ContextMenu CreateRevisionFileContextMenuByFolder(ViewModels.Repository repo, Models.Commit commit, string path)
@@ -787,6 +794,7 @@ namespace SourceGit.Views
         private List<ViewModels.RevisionFileTreeNode> _tree = [];
         private bool _disableSelectionChangingEvent = false;
         private List<ViewModels.RevisionFileTreeNode> _searchResult = [];
-        private bool _isReloadingTreeData = false;
+        private int _treeGeneration = 0;
+        private int _loadingTreeGeneration = -1;
     }
 }

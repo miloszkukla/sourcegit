@@ -398,7 +398,7 @@ namespace SourceGit.ViewModels
             log.Complete();
         }
 
-        public async Task<List<Models.Object>> GetRevisionFilesUnderFolderAsync(string parentFolder)
+        public virtual async Task<List<Models.Object>> GetRevisionFilesUnderFolderAsync(string parentFolder)
         {
             return await new Commands.QueryRevisionObjects(_repo.FullPath, _commit.SHA, parentFolder)
                 .GetResultAsync()
