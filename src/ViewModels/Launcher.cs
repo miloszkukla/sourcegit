@@ -433,7 +433,12 @@ namespace SourceGit.ViewModels
             var page = new LauncherPage(node, repo);
             var idxOfOwner = Pages.IndexOf(ownerPage);
             Pages.Insert(idxOfOwner + 1, page);
-            _activeWorkspace.Repositories.Insert(idxOfOwner + 1, normalizedPath);
+            _activeWorkspace.Repositories.Clear();
+            foreach (var openPage in Pages)
+            {
+                if (openPage.Data is Repository openRepository)
+                    _activeWorkspace.Repositories.Add(openRepository.FullPath);
+            }
             ActivePage = page;
         }
 
