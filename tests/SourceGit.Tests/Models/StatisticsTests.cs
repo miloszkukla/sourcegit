@@ -105,9 +105,8 @@ namespace SourceGit.Tests
             var january = new DateTime(2024, 1, 1);
             var monthly = new StatisticsSamples(StatisticsMode.All, january, january, [], 0);
             var daily = new StatisticsSamples(StatisticsMode.ThisWeek, january, january, [], 0);
-            // Monthly buckets are stored as UTC month boundaries converted to local dates.
-            var precedingDecember = new DateTimeOffset(2023, 12, 1, 0, 0, 0, TimeSpan.Zero).ToLocalTime().Date;
-            var precedingFebruary = new DateTimeOffset(2024, 2, 1, 0, 0, 0, TimeSpan.Zero).ToLocalTime().Date;
+            var precedingDecember = new DateTime(2023, 12, 1);
+            var precedingFebruary = new DateTime(2024, 2, 1);
 
             Assert.Multiple(
                 () => Assert.Equal(precedingDecember, monthly.NextSampleTime(january)),
