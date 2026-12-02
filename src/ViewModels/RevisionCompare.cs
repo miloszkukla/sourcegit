@@ -19,13 +19,27 @@ namespace SourceGit.ViewModels
         public object StartPoint
         {
             get => _startPoint;
-            private set => SetProperty(ref _startPoint, value);
+            private set
+            {
+                if (SetProperty(ref _startPoint, value))
+                {
+                    OnPropertyChanged(nameof(LeftSideDesc));
+                    OnPropertyChanged(nameof(CanResetToLeft));
+                }
+            }
         }
 
         public object EndPoint
         {
             get => _endPoint;
-            private set => SetProperty(ref _endPoint, value);
+            private set
+            {
+                if (SetProperty(ref _endPoint, value))
+                {
+                    OnPropertyChanged(nameof(RightSideDesc));
+                    OnPropertyChanged(nameof(CanResetToRight));
+                }
+            }
         }
 
         public string LeftSideDesc
@@ -40,12 +54,12 @@ namespace SourceGit.ViewModels
 
         public bool CanResetToLeft
         {
-            get => !_repo.IsBare && _startPoint != null;
+            get => !_repo.IsBare && _startPoint is Models.Commit;
         }
 
         public bool CanResetToRight
         {
-            get => !_repo.IsBare && _endPoint != null;
+            get => !_repo.IsBare && _endPoint is Models.Commit;
         }
 
         public bool CanSaveAsPatch
@@ -121,8 +135,8 @@ namespace SourceGit.ViewModels
                 hashes.Contains(e.SHA))
                 return;
 
-            _startPoint = l;
-            _endPoint = r;
+            StartPoint = l;
+            EndPoint = r;
             Refresh();
         }
 
@@ -153,6 +167,9 @@ namespace SourceGit.ViewModels
 
         public async Task ResetToLeftAsync(Models.Change change)
         {
+            if (!CanResetToLeft)
+                return;
+
             var sha = GetSHA(_startPoint);
             var log = _repo.CreateLog($"Reset File to '{GetDesc(_startPoint)}'");
 
@@ -188,6 +205,9 @@ namespace SourceGit.ViewModels
 
         public async Task ResetToRightAsync(Models.Change change)
         {
+            if (!CanResetToRight)
+                return;
+
             var sha = GetSHA(_endPoint);
             var log = _repo.CreateLog($"Reset File to '{GetDesc(_endPoint)}'");
 
@@ -223,6 +243,9 @@ namespace SourceGit.ViewModels
 
         public async Task ResetMultipleToLeftAsync(List<Models.Change> changes)
         {
+            if (!CanResetToLeft)
+                return;
+
             var sha = GetSHA(_startPoint);
             var checkouts = new List<string>();
             var removes = new List<string>();
@@ -266,6 +289,9 @@ namespace SourceGit.ViewModels
 
         public async Task ResetMultipleToRightAsync(List<Models.Change> changes)
         {
+            if (!CanResetToRight)
+                return;
+
             var sha = GetSHA(_endPoint);
             var checkouts = new List<string>();
             var removes = new List<string>();
@@ -343,6 +369,7 @@ namespace SourceGit.ViewModels
 
         private void Refresh()
         {
+            IsLoading = true;
             Task.Run(async () =>
             {
                 _changes = await new Commands.CompareRevisions(_repo.FullPath, GetSHA(_startPoint), GetSHA(_endPoint))
