@@ -8,6 +8,37 @@ namespace SourceGit.Tests
     public class SubmoduleIndexFallbackTests
     {
         [AvaloniaFact]
+        public async Task AutoUpdateSubmodules_CommittedRepositoryWithoutModules_SkipsSubmoduleQuery()
+        {
+            using var git = new GitRepository();
+            git.WriteFile("tracked.txt", "committed content\n");
+            await git.CommitAsync("Create ordinary repository");
+            var gitDir = Path.Combine(git.Path, ".git");
+            Assert.True(File.Exists(Path.Combine(gitDir, "index")));
+            Assert.False(File.Exists(Path.Combine(git.Path, ".gitmodules")));
+            var repository = new ViewModels.Repository(false, git.Path, gitDir);
+            repository.Settings.AskBeforeAutoUpdatingSubmodules = false;
+            var trace = git.SiblingPath("git-trace.log");
+            var oldTrace = Environment.GetEnvironmentVariable("GIT_TRACE");
+            try
+            {
+                Environment.SetEnvironmentVariable("GIT_TRACE", trace);
+                await git.GitAsync("submodule", "status");
+                Assert.Contains("submodule status", File.ReadAllText(trace));
+                File.Delete(trace);
+
+                await repository.AutoUpdateSubmodulesAsync(null!);
+
+                var commands = File.Exists(trace) ? File.ReadAllText(trace) : string.Empty;
+                Assert.DoesNotContain("submodule status", commands);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("GIT_TRACE", oldTrace);
+            }
+        }
+
+        [AvaloniaFact]
         public async Task AutoUpdateSubmodules_MissingWorkingGitmodules_UsesIndexedConfiguration()
         {
             using var source = new GitRepository();
