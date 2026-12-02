@@ -1660,7 +1660,9 @@ namespace SourceGit.ViewModels
 
         public async Task AutoUpdateSubmodulesAsync(Models.ICommandLog log)
         {
-            if (!MayHaveSubmodules())
+            // Git can read .gitmodules from the index when the working file is deleted.
+            // Only an absent index makes the filesystem shortcut conclusive.
+            if (!MayHaveSubmodules() && !File.Exists(Path.Combine(GitDir, "index")))
                 return;
 
             var submodules = await new Commands.QueryUpdatableSubmodules(FullPath, false).GetResultAsync();
