@@ -200,15 +200,12 @@ namespace SourceGit.ViewModels
         public async Task CheckoutFilesAsync(List<Models.Change> changes)
         {
             var untracked = new List<string>();
-            var added = new List<string>();
             var modified = new List<string>();
 
             foreach (var c in changes)
             {
                 if (_untracked.Contains(c) && _selectedStash.Parents.Count == 3)
                     untracked.Add(c.Path);
-                else if (c.Index == Models.ChangeState.Added && _selectedStash.Parents.Count > 1)
-                    added.Add(c.Path);
                 else
                     modified.Add(c.Path);
             }
@@ -219,11 +216,6 @@ namespace SourceGit.ViewModels
                 await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
                     .MultipleFilesWithRevisionAsync(untracked, _selectedStash.Parents[2]);
-
-            if (added.Count > 0)
-                await new Commands.Checkout(_repo.FullPath)
-                    .Use(log)
-                    .MultipleFilesWithRevisionAsync(added, _selectedStash.Parents[1]);
 
             if (modified.Count > 0)
                 await new Commands.Checkout(_repo.FullPath)
