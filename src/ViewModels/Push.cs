@@ -214,7 +214,7 @@ namespace SourceGit.ViewModels
             remotes.AddRange(_repo.Remotes);
 
             // Respect the `branch.<name>.pushRemote` settings.
-            _preferredPushRemote = new Commands.Config(_repo.FullPath).Get($"branch.\"{_selectedLocalBranch.Name}\".pushRemote");
+            _preferredPushRemote = new Commands.Config(_repo.FullPath).Get($"branch.{_selectedLocalBranch.Name}.pushRemote");
             if (!string.IsNullOrEmpty(_preferredPushRemote))
             {
                 var remote = remotes.Find(IsPreferredPushRemote);
@@ -288,7 +288,7 @@ namespace SourceGit.ViewModels
             // Check `branch.<name>.merge` configuration if selected remote comes from an extra `branch.<name>.pushRemote`
             if (!string.IsNullOrEmpty(_preferredPushRemote) && IsPreferredPushRemote(_selectedRemote))
             {
-                var mergeTarget = new Commands.Config(_repo.FullPath).Get($"branch.\"{_selectedLocalBranch.Name}\".merge");
+                var mergeTarget = new Commands.Config(_repo.FullPath).Get($"branch.{_selectedLocalBranch.Name}.merge");
                 if (!string.IsNullOrEmpty(mergeTarget))
                 {
                     var cleanName = mergeTarget.StartsWith("refs/heads/", StringComparison.Ordinal) ? mergeTarget.Substring(11) : mergeTarget;

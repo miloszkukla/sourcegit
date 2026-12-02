@@ -23,7 +23,7 @@ namespace SourceGit.Commands
             if (noVerify)
                 builder.Append("--no-verify ");
 
-            builder.Append(remote.Name).Append(" refs/heads/").Append(local.Name).Append(":refs/heads/").Append(remoteBranch.Name);
+            builder.Append(remote.Name.Quoted()).Append(' ').Append($"refs/heads/{local.Name}:refs/heads/{remoteBranch.Name}".Quoted());
             Args = builder.ToString();
         }
 
@@ -38,7 +38,7 @@ namespace SourceGit.Commands
             if (force)
                 builder.Append("--force-with-lease ");
 
-            builder.Append(remote.Name).Append(' ').Append(revision.SHA).Append(":refs/heads/").Append(remoteBranch.Name);
+            builder.Append(remote.Name.Quoted()).Append(' ').Append($"{revision.SHA}:refs/heads/{remoteBranch.Name}".Quoted());
             Args = builder.ToString();
         }
 
@@ -52,7 +52,7 @@ namespace SourceGit.Commands
             builder.Append("push ");
             if (isDelete)
                 builder.Append("--delete ");
-            builder.Append(remote.Name).Append(' ').Append(refname);
+            builder.Append(remote.Name.Quoted()).Append(' ').Append(refname.Quoted());
 
             Args = builder.ToString();
         }

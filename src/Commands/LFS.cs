@@ -32,19 +32,19 @@ namespace SourceGit.Commands
 
         public async Task FetchAsync(string remote)
         {
-            Args = $"lfs fetch {remote}";
+            Args = $"lfs fetch {remote.Quoted()}";
             await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task PullAsync(string remote)
         {
-            Args = $"lfs pull {remote}";
+            Args = $"lfs pull {remote.Quoted()}";
             await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task PushAsync(string remote)
         {
-            Args = $"lfs push {remote}";
+            Args = $"lfs push {remote.Quoted()}";
             await ExecAsync().ConfigureAwait(false);
         }
 
@@ -56,7 +56,7 @@ namespace SourceGit.Commands
 
         public async Task<List<Models.LFSLock>> GetLocksAsync(string remote)
         {
-            Args = $"lfs locks --json --remote={remote}";
+            Args = $"lfs locks --json --remote={remote.Quoted()}";
 
             var rs = await ReadToEndAsync().ConfigureAwait(false);
             if (rs.IsSuccess)
@@ -77,7 +77,7 @@ namespace SourceGit.Commands
 
         public async Task<bool> LockAsync(string remote, string file)
         {
-            Args = $"lfs lock --remote={remote} {file.Quoted()}";
+            Args = $"lfs lock --remote={remote.Quoted()} {file.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
@@ -86,7 +86,7 @@ namespace SourceGit.Commands
             var builder = new StringBuilder();
             builder
                 .Append("lfs unlock --remote=")
-                .Append(remote)
+                .Append(remote.Quoted())
                 .Append(force ? " -f " : " ")
                 .Append(file.Quoted());
 
@@ -99,7 +99,7 @@ namespace SourceGit.Commands
             var builder = new StringBuilder();
             builder
                 .Append("lfs unlock --remote=")
-                .Append(remote)
+                .Append(remote.Quoted())
                 .Append(force ? " -f" : " ");
 
             foreach (string file in files)

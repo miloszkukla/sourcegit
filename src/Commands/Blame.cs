@@ -20,7 +20,7 @@ namespace SourceGit.Commands
             builder.Append("blame -f -t ");
             if (ignoreWhitespace)
                 builder.Append("-w ");
-            builder.Append(revision).Append(" -- ").Append(file.Quoted());
+            builder.Append(string.IsNullOrEmpty(revision) ? string.Empty : revision.Quoted()).Append(" -- ").Append(file.Quoted());
 
             Args = builder.ToString();
         }

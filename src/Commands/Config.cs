@@ -66,13 +66,13 @@ namespace SourceGit.Commands
 
         public string Get(string key)
         {
-            Args = $"config {key}";
+            Args = $"config {key.Quoted()}";
             return ReadToEnd().StdOut.Trim();
         }
 
         public async Task<string> GetAsync(string key)
         {
-            Args = $"config {key}";
+            Args = $"config {key.Quoted()}";
 
             var rs = await ReadToEndAsync().ConfigureAwait(false);
             return rs.StdOut.Trim();
@@ -83,9 +83,9 @@ namespace SourceGit.Commands
             var scope = _isLocal ? "--local" : "--global";
 
             if (!allowEmpty && string.IsNullOrWhiteSpace(value))
-                Args = $"config {scope} --unset {key}";
+                Args = $"config {scope} --unset {key.Quoted()}";
             else
-                Args = $"config {scope} {key} {value.Quoted()}";
+                Args = $"config {scope} {key.Quoted()} {value.Quoted()}";
 
             return await ExecAsync().ConfigureAwait(false);
         }

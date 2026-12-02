@@ -10,7 +10,7 @@ namespace SourceGit.Commands
             WorkingDirectory = repo;
             Context = repo;
             RaiseError = false;
-            Args = $"replay --onto {onto} {range}";
+            Args = $"replay --onto {onto.Quoted()} {range.Quoted()}";
         }
 
         public async Task<int> GetExitCodeAsync()

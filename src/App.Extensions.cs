@@ -11,7 +11,25 @@ namespace SourceGit
     {
         public static string Quoted(this string value)
         {
-            return $"\"{Escaped(value)}\"";
+            var builder = new StringBuilder(value.Length + 2);
+            builder.Append('"');
+            var backslashes = 0;
+            foreach (var c in value)
+            {
+                if (c == '\\')
+                {
+                    backslashes++;
+                    continue;
+                }
+
+                // ProcessStartInfo.Arguments treats backslashes before quotes specially.
+                builder.Append('\\', c == '"' ? backslashes * 2 + 1 : backslashes);
+                builder.Append(c);
+                backslashes = 0;
+            }
+
+            builder.Append('\\', backslashes * 2).Append('"');
+            return builder.ToString();
         }
 
         public static string Escaped(this string value)

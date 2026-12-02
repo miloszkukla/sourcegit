@@ -13,7 +13,7 @@ namespace SourceGit.Commands
             var builder = new StringBuilder();
             builder.Append("merge --progress ");
             builder.Append(edit ? "--edit " : "--no-edit ");
-            builder.Append(source);
+            builder.Append(source.Quoted());
             builder.Append(' ');
             builder.Append(mode);
 
@@ -34,7 +34,7 @@ namespace SourceGit.Commands
 
             foreach (var t in targets)
             {
-                builder.Append(t);
+                builder.Append(t.Quoted());
                 builder.Append(' ');
             }
 

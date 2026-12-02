@@ -6,7 +6,7 @@
         {
             WorkingDirectory = repo;
             Context = repo;
-            Args = $"reset {mode} {revision}";
+            Args = $"reset {mode} {(string.IsNullOrEmpty(revision) ? string.Empty : revision.Quoted())}";
         }
 
         public Reset(string repo, string pathspec)

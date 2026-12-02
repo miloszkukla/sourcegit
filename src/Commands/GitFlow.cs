@@ -20,14 +20,14 @@ namespace SourceGit.Commands
                     .Append("flow init --preset=classic ")
                     .Append("--main=").Append(production.Quoted()).Append(' ')
                     .Append("--develop=").Append(develop.Quoted()).Append(' ')
-                    .Append("--feature=").Append(feature).Append(' ')
+                    .Append("--feature=").Append(feature.Quoted()).Append(' ')
                     .Append("--bugfix=bugfix/ ")
-                    .Append("--release=").Append(release).Append(' ')
-                    .Append("--hotfix=").Append(hotfix).Append(' ')
+                    .Append("--release=").Append(release.Quoted()).Append(' ')
+                    .Append("--hotfix=").Append(hotfix.Quoted()).Append(' ')
                     .Append("--support=support/");
 
                 if (!string.IsNullOrEmpty(tag))
-                    builder.Append(" --tag=").Append(tag);
+                    builder.Append(" --tag=").Append(tag.Quoted());
 
                 Args = builder.ToString();
                 return await ExecAsync().ConfigureAwait(false);
@@ -68,9 +68,9 @@ namespace SourceGit.Commands
                     return false;
             }
 
-            builder.Append(" start ").Append(name);
+            builder.Append(" start ").Append(name.Quoted());
             if (based != null)
-                builder.Append(' ').Append(based.Name);
+                builder.Append(' ').Append(based.Name.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);
@@ -104,7 +104,7 @@ namespace SourceGit.Commands
                 builder.Append("--squash ");
             if (keepBranch)
                 builder.Append("--keep ");
-            builder.Append(name);
+            builder.Append(name.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);

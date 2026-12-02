@@ -67,14 +67,14 @@ namespace SourceGit.Commands
             if (string.IsNullOrEmpty(name))
                 Args = $"worktree add {fullpath.Quoted()}";
             else
-                Args = $"worktree add -b {name} {fullpath.Quoted()}";
+                Args = $"worktree add -b {name.Quoted()} {fullpath.Quoted()}";
 
             return await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task<bool> AddWithLocalBranchAsync(string fullpath, string localBranch)
         {
-            Args = $"worktree add -B {localBranch} {fullpath.Quoted()} {localBranch}";
+            Args = $"worktree add -B {localBranch.Quoted()} {fullpath.Quoted()} {localBranch.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
@@ -84,11 +84,11 @@ namespace SourceGit.Commands
             builder.Append("worktree add ");
 
             if (tracking)
-                builder.Append("--track -b ").Append(string.IsNullOrEmpty(name) ? Path.GetFileName(fullpath) : name).Append(' ');
+                builder.Append("--track -b ").Append((string.IsNullOrEmpty(name) ? Path.GetFileName(fullpath) : name).Quoted()).Append(' ');
             else if (!string.IsNullOrEmpty(name))
-                builder.Append("-b ").Append(name).Append(' ');
+                builder.Append("-b ").Append(name.Quoted()).Append(' ');
 
-            builder.Append(fullpath.Quoted()).Append(' ').Append(remoteBranch);
+            builder.Append(fullpath.Quoted()).Append(' ').Append(remoteBranch.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);

@@ -137,7 +137,7 @@ namespace SourceGit.Models
             if (!string.IsNullOrEmpty(_extra))
                 builder.Append($"{_extra} ");
             foreach (var r in _revisions)
-                builder.Append($"{r} ");
+                builder.Append(_ignorePaths || string.IsNullOrEmpty(r) ? r : r.Quoted()).Append(' ');
 
             if (_ignorePaths)
                 return builder.ToString();

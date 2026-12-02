@@ -15,7 +15,7 @@ namespace SourceGit.Commands
 
         public async Task<bool> AddAsync(string basedOn)
         {
-            Args = $"tag --no-sign {_name} {basedOn}";
+            Args = $"tag --no-sign {_name.Quoted()} {(string.IsNullOrEmpty(basedOn) ? string.Empty : basedOn.Quoted())}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
@@ -25,9 +25,9 @@ namespace SourceGit.Commands
             builder
                 .Append("tag ")
                 .Append(sign ? "--sign -a " : "--no-sign -a ")
-                .Append(_name)
+                .Append(_name.Quoted())
                 .Append(' ')
-                .Append(basedOn);
+                .Append(string.IsNullOrEmpty(basedOn) ? string.Empty : basedOn.Quoted());
 
             if (!string.IsNullOrEmpty(message))
             {
@@ -42,7 +42,7 @@ namespace SourceGit.Commands
             }
 
             builder.Append(" -m ");
-            builder.Append(_name);
+            builder.Append(_name.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);
@@ -50,7 +50,7 @@ namespace SourceGit.Commands
 
         public async Task<bool> DeleteAsync()
         {
-            Args = $"tag --delete {_name}";
+            Args = $"tag --delete {_name.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 

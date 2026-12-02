@@ -15,7 +15,7 @@ namespace SourceGit.Commands
             builder.Append(noTags ? "--no-tags " : "--tags ");
             if (force)
                 builder.Append("--force ");
-            builder.Append(remote.Name);
+            builder.Append(remote.Name.Quoted());
 
             Args = builder.ToString();
         }
@@ -26,7 +26,7 @@ namespace SourceGit.Commands
             Context = repo;
             SSHKey = remote.PrivateSSHKey;
             RaiseError = false;
-            Args = $"fetch --progress --verbose {remote.Name}";
+            Args = $"fetch --progress --verbose {remote.Name.Quoted()}";
         }
 
         public Fetch(string repo, Models.Remote remote, Models.Branch remoteBranch, Models.Branch local)
@@ -34,7 +34,7 @@ namespace SourceGit.Commands
             WorkingDirectory = repo;
             Context = repo;
             SSHKey = remote.PrivateSSHKey;
-            Args = $"fetch --progress --verbose {remote.Name} {remoteBranch.Name}:{local.Name}";
+            Args = $"fetch --progress --verbose {remote.Name.Quoted()} {(remoteBranch.Name + ":" + local.Name).Quoted()}";
         }
     }
 }

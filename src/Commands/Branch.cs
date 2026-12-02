@@ -18,9 +18,9 @@ namespace SourceGit.Commands
             builder.Append("branch ");
             if (force)
                 builder.Append("-f ");
-            builder.Append(_name);
+            builder.Append(_name.Quoted());
             builder.Append(" ");
-            builder.Append(basedOn);
+            builder.Append(string.IsNullOrEmpty(basedOn) ? string.Empty : basedOn.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);
@@ -28,29 +28,29 @@ namespace SourceGit.Commands
 
         public async Task<bool> RenameAsync(string to)
         {
-            Args = $"branch -M {_name} {to}";
+            Args = $"branch -M {_name.Quoted()} {to.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task<bool> SetUpstreamAsync(Models.Branch tracking)
         {
             if (tracking == null)
-                Args = $"branch {_name} --unset-upstream";
+                Args = $"branch {_name.Quoted()} --unset-upstream";
             else
-                Args = $"branch {_name} -u {tracking.FriendlyName}";
+                Args = $"branch {_name.Quoted()} -u {tracking.FriendlyName.Quoted()}";
 
             return await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task<bool> DeleteLocalAsync(bool force)
         {
-            Args = $"branch {(force ? "-D" : "-d")} {_name}";
+            Args = $"branch {(force ? "-D" : "-d")} {_name.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task<bool> DeleteRemoteAsync(string remote, bool force)
         {
-            Args = $"branch {(force ? "-D" : "-d")} -r {remote}/{_name}";
+            Args = $"branch {(force ? "-D" : "-d")} -r {(remote + "/" + _name).Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 

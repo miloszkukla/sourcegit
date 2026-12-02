@@ -19,7 +19,7 @@ namespace SourceGit.Commands
             Context = repo;
 
             var based = string.IsNullOrEmpty(start) ? "-R" : start;
-            Args = $"diff --name-status -z {based} {end}";
+            Args = $"diff --name-status -z {based.Quoted()} {(string.IsNullOrEmpty(end) ? string.Empty : end.Quoted())}";
         }
 
         public CompareRevisions(string repo, string start, string end, string path)
@@ -28,7 +28,7 @@ namespace SourceGit.Commands
             Context = repo;
 
             var based = string.IsNullOrEmpty(start) ? "-R" : start;
-            Args = $"diff --name-status -z {based} {end} -- {path.Quoted()}";
+            Args = $"diff --name-status -z {based.Quoted()} {(string.IsNullOrEmpty(end) ? string.Empty : end.Quoted())} -- {path.Quoted()}";
         }
 
         public async Task<List<Models.Change>> ReadAsync()

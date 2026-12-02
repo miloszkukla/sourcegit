@@ -1646,7 +1646,7 @@ namespace SourceGit.ViewModels
         public async Task ToggleAutoFetchOnRemoteAsync(Models.Remote remote)
         {
             var val = remote.DisableAutoFetch ? "false" : "true";
-            var succ = await new Commands.Config(FullPath).SetAsync($"remote.{remote.Name.Quoted()}.disableautofetch", val);
+            var succ = await new Commands.Config(FullPath).SetAsync($"remote.{remote.Name}.disableautofetch", val);
             if (succ)
                 remote.DisableAutoFetch = !remote.DisableAutoFetch;
         }

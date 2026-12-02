@@ -59,7 +59,7 @@ namespace SourceGit.Tests
             var option = new DiffOption(commit, new Change { Path = "file.txt" });
 
             Assert.Multiple(
-                () => Assert.Equal($"{baseRevision} {sha} -- \"file.txt\"", option.ToString()),
+                () => Assert.Equal($"\"{baseRevision}\" \"{sha}\" -- \"file.txt\"", option.ToString()),
                 () => Assert.Equal(new[] { baseRevision, sha }, option.Revisions),
                 () => Assert.False(option.IsLocalChange));
         }
@@ -73,7 +73,7 @@ namespace SourceGit.Tests
             var version = Version(sha, "file.txt");
             version.HasParent = hasParent;
 
-            Assert.Equal($"{baseRevision} {sha} -- \"file.txt\"", new DiffOption(version).ToString());
+            Assert.Equal($"\"{baseRevision}\" \"{sha}\" -- \"file.txt\"", new DiffOption(version).ToString());
         }
 
         [Fact]
@@ -91,10 +91,10 @@ namespace SourceGit.Tests
         }
 
         [Theory]
-        [InlineData(false, false, "file.txt", "file.txt", Sha + " " + OtherSha + " -- \"file.txt\"")]
+        [InlineData(false, false, "file.txt", "file.txt", "\"" + Sha + "\" \"" + OtherSha + "\" -- \"file.txt\"")]
         [InlineData(false, false, "old name", "new name", Sha + ":\"old name\" " + OtherSha + ":\"new name\" ")]
-        [InlineData(true, false, "old name", "new name", EmptySha1Tree + " " + OtherSha + " -- \"new name\"")]
-        [InlineData(false, true, "old name", "new name", Sha + " " + EmptySha1Tree + " -- \"old name\"")]
+        [InlineData(true, false, "old name", "new name", "\"" + EmptySha1Tree + "\" \"" + OtherSha + "\" -- \"new name\"")]
+        [InlineData(false, true, "old name", "new name", "\"" + Sha + "\" \"" + EmptySha1Tree + "\" -- \"old name\"")]
         public void ToString_FileVersionComparison_SelectsExistingPathOrBlobPair(bool startDeleted, bool endDeleted, string oldPath, string newPath, string expected)
         {
             var start = Version(Sha, oldPath, startDeleted);
@@ -104,8 +104,8 @@ namespace SourceGit.Tests
         }
 
         [Theory]
-        [InlineData("", "-R target -- \"file.txt\"")]
-        [InlineData("base", "base target -- \"file.txt\"")]
+        [InlineData("", "\"-R\" \"target\" -- \"file.txt\"")]
+        [InlineData("base", "\"base\" \"target\" -- \"file.txt\"")]
         public void ToString_ExplicitComparison_UsesReverseWhenBaseIsEmpty(string baseRevision, string expected)
         {
             var option = new DiffOption(baseRevision, "target", new Change { Path = "file.txt" });

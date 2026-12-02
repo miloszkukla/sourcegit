@@ -56,7 +56,7 @@ namespace SourceGit.ViewModels
                 var argsBuilder = new StringBuilder();
                 argsBuilder
                     .Append("--date-order -n 10000 ")
-                    .Append(revision ?? string.Empty)
+                    .Append(string.IsNullOrEmpty(revision) ? string.Empty : revision.Quoted())
                     .Append(" -- ")
                     .Append(dir.Quoted());
 

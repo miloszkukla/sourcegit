@@ -120,18 +120,18 @@ namespace SourceGit.Tests
 
             Assert.Multiple(
                 () => Assert.Equal("--topo-order --reflog --first-parent --simplify-by-decoration --branches --remotes --tags HEAD", state.BuildHistoryParams_NormalMode("")),
-                () => Assert.Equal("--topo-order --first-parent --simplify-by-decoration HEAD refs/remotes/origin/main", state.BuildHistoryParams_FocusOnCurrentBranchMode("refs/remotes/origin/main")));
+                () => Assert.Equal("--topo-order --first-parent --simplify-by-decoration HEAD \"refs/remotes/origin/main\"", state.BuildHistoryParams_FocusOnCurrentBranchMode("refs/remotes/origin/main")));
         }
 
         [Theory]
         [InlineData(HistoryShowFlags.Reflog,
-            "--date-order --reflog --branches --remotes --tags HEAD", "--date-order HEAD refs/remotes/origin/main",
+            "--date-order --reflog --branches --remotes --tags HEAD", "--date-order HEAD \"refs/remotes/origin/main\"",
             TestDisplayName = "BuildHistoryParams_SingleFlags_KeepHistoryOptionsIndependent_Reflog", Label = "")]
         [InlineData(HistoryShowFlags.FirstParentOnly,
-            "--date-order --first-parent --branches --remotes --tags HEAD", "--date-order --first-parent HEAD refs/remotes/origin/main",
+            "--date-order --first-parent --branches --remotes --tags HEAD", "--date-order --first-parent HEAD \"refs/remotes/origin/main\"",
             TestDisplayName = "BuildHistoryParams_SingleFlags_KeepHistoryOptionsIndependent_FirstParent", Label = "")]
         [InlineData(HistoryShowFlags.SimplifyByDecoration,
-            "--date-order --simplify-by-decoration --branches --remotes --tags HEAD", "--date-order --simplify-by-decoration HEAD refs/remotes/origin/main",
+            "--date-order --simplify-by-decoration --branches --remotes --tags HEAD", "--date-order --simplify-by-decoration HEAD \"refs/remotes/origin/main\"",
             TestDisplayName = "BuildHistoryParams_SingleFlags_KeepHistoryOptionsIndependent_SimplifyByDecoration", Label = "")]
         public void BuildHistoryParams_SingleFlags_KeepHistoryOptionsIndependent(HistoryShowFlags flags, string normalExpected, string focusedExpected)
         {
@@ -157,7 +157,7 @@ namespace SourceGit.Tests
                 ],
             };
 
-            Assert.Equal("--date-order refs/heads/main --branches=feature/* refs/remotes/origin/main --remotes=origin/topic/* refs/tags/v1 ", state.BuildHistoryParams_NormalMode(""));
+            Assert.Equal("--date-order \"refs/heads/main\" --branches=\"feature/*\" \"refs/remotes/origin/main\" --remotes=\"origin/topic/*\" \"refs/tags/v1\" ", state.BuildHistoryParams_NormalMode(""));
         }
 
         [Theory]

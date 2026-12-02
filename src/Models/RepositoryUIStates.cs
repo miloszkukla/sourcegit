@@ -476,7 +476,7 @@ namespace SourceGit.Models
             builder.Append("HEAD ");
 
             if (!string.IsNullOrEmpty(upstream))
-                builder.Append(upstream);
+                builder.Append(upstream.Quoted());
 
             return builder.ToString();
         }
@@ -486,15 +486,15 @@ namespace SourceGit.Models
             foreach (var filter in HistoryFilters)
             {
                 if (filter.Type == FilterType.LocalBranch)
-                    builder.Append(filter.Pattern).Append(' ');
+                    builder.Append(filter.Pattern.Quoted()).Append(' ');
                 else if (filter.Type == FilterType.LocalBranchFolder)
-                    builder.Append($"--branches={filter.Pattern.AsSpan(11)}/* ");
+                    builder.Append("--branches=").Append((filter.Pattern.Substring(11) + "/*").Quoted()).Append(' ');
                 else if (filter.Type == FilterType.RemoteBranch)
-                    builder.Append(filter.Pattern).Append(' ');
+                    builder.Append(filter.Pattern.Quoted()).Append(' ');
                 else if (filter.Type == FilterType.RemoteBranchFolder)
-                    builder.Append($"--remotes={filter.Pattern.AsSpan(13)}/* ");
+                    builder.Append("--remotes=").Append((filter.Pattern.Substring(13) + "/*").Quoted()).Append(' ');
                 else if (filter.Type == FilterType.Tag)
-                    builder.Append($"refs/tags/{filter.Pattern} ");
+                    builder.Append(("refs/tags/" + filter.Pattern).Quoted()).Append(' ');
             }
         }
 
@@ -506,15 +506,15 @@ namespace SourceGit.Models
             foreach (var filter in HistoryFilters)
             {
                 if (filter.Type == FilterType.LocalBranch)
-                    excludedBranches.Add($"--exclude=\"{filter.Pattern.AsSpan(11)}\" --decorate-refs-exclude=\"{filter.Pattern}\" ");
+                    excludedBranches.Add($"--exclude={filter.Pattern.Substring(11).Quoted()} --decorate-refs-exclude={filter.Pattern.Quoted()} ");
                 else if (filter.Type == FilterType.LocalBranchFolder)
-                    excludedBranches.Add($"--exclude=\"{filter.Pattern.AsSpan(11)}/*\" --decorate-refs-exclude=\"{filter.Pattern}/*\" ");
+                    excludedBranches.Add($"--exclude={(filter.Pattern.Substring(11) + "/*").Quoted()} --decorate-refs-exclude={(filter.Pattern + "/*").Quoted()} ");
                 else if (filter.Type == FilterType.RemoteBranch)
-                    excludedRemotes.Add($"--exclude=\"{filter.Pattern.AsSpan(13)}\" --decorate-refs-exclude=\"{filter.Pattern}\" ");
+                    excludedRemotes.Add($"--exclude={filter.Pattern.Substring(13).Quoted()} --decorate-refs-exclude={filter.Pattern.Quoted()} ");
                 else if (filter.Type == FilterType.RemoteBranchFolder)
-                    excludedRemotes.Add($"--exclude=\"{filter.Pattern.AsSpan(13)}/*\" --decorate-refs-exclude=\"{filter.Pattern}/*\" ");
+                    excludedRemotes.Add($"--exclude={(filter.Pattern.Substring(13) + "/*").Quoted()} --decorate-refs-exclude={(filter.Pattern + "/*").Quoted()} ");
                 else if (filter.Type == FilterType.Tag)
-                    excludedTags.Add($"--exclude=\"{filter.Pattern}\" --decorate-refs-exclude=\"refs/tags/{filter.Pattern}\" ");
+                    excludedTags.Add($"--exclude={filter.Pattern.Quoted()} --decorate-refs-exclude={("refs/tags/" + filter.Pattern).Quoted()} ");
             }
 
             foreach (var b in excludedBranches)

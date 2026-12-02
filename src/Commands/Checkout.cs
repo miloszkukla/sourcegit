@@ -18,7 +18,7 @@ namespace SourceGit.Commands
             builder.Append("checkout --progress ");
             if (force)
                 builder.Append("--force ");
-            builder.Append(branch);
+            builder.Append(branch.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);
@@ -31,9 +31,9 @@ namespace SourceGit.Commands
             if (force)
                 builder.Append("--force ");
             builder.Append(allowOverwrite ? "-B " : "-b ");
-            builder.Append(branch);
+            builder.Append(branch.Quoted());
             builder.Append(" ");
-            builder.Append(basedOn);
+            builder.Append(string.IsNullOrEmpty(basedOn) ? string.Empty : basedOn.Quoted());
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);
@@ -42,7 +42,7 @@ namespace SourceGit.Commands
         public async Task<bool> CommitAsync(string commitId, bool force)
         {
             var option = force ? "--force" : string.Empty;
-            Args = $"checkout {option} --detach --progress {commitId}";
+            Args = $"checkout {option} --detach --progress {commitId.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
@@ -69,7 +69,7 @@ namespace SourceGit.Commands
 
         public async Task<bool> FileWithRevisionAsync(string file, string revision)
         {
-            Args = $"--literal-pathspecs checkout --no-overlay {revision} -- {file.Quoted()}";
+            Args = $"--literal-pathspecs checkout --no-overlay {revision.Quoted()} -- {file.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
@@ -78,7 +78,7 @@ namespace SourceGit.Commands
             var builder = new StringBuilder();
             builder
                 .Append("--literal-pathspecs checkout --no-overlay ")
-                .Append(revision)
+                .Append(revision.Quoted())
                 .Append(" --");
 
             foreach (var f in files)

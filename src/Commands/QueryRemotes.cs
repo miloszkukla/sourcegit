@@ -27,26 +27,26 @@ namespace SourceGit.Commands
 
                 if (k.EndsWith(".url", StringComparison.Ordinal))
                 {
-                    var name = k.Substring(7, k.Length - 11).Trim('"');
+                    var name = k.Substring(7, k.Length - 11);
                     names.Add(name);
                     urls[name] = v;
                 }
                 else if (k.EndsWith(".pushurl", StringComparison.OrdinalIgnoreCase))
                 {
-                    var name = k.Substring(7, k.Length - 15).Trim('"');
+                    var name = k.Substring(7, k.Length - 15);
                     names.Add(name);
                     pushUrls[name] = v;
                 }
                 else if (k.EndsWith(".sshkey", StringComparison.OrdinalIgnoreCase))
                 {
-                    var name = k.Substring(7, k.Length - 14).Trim('"');
+                    var name = k.Substring(7, k.Length - 14);
                     names.Add(name);
                     privateSSHKeys[name] = v;
                 }
                 else if (k.EndsWith(".disableautofetch", StringComparison.OrdinalIgnoreCase) &&
                          v.Equals("true", StringComparison.OrdinalIgnoreCase))
                 {
-                    var name = k.Substring(7, k.Length - 24).Trim('"');
+                    var name = k.Substring(7, k.Length - 24);
                     disableAutoFetchRemotes.Add(name);
                 }
             }

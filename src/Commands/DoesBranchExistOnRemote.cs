@@ -9,7 +9,7 @@ namespace SourceGit.Commands
             WorkingDirectory = repo;
             SSHKey = remote.PrivateSSHKey;
             RaiseError = false;
-            Args = $"ls-remote {remote.Name} {branch.Name}";
+            Args = $"ls-remote {remote.Name.Quoted()} {branch.Name.Quoted()}";
         }
 
         public async Task<bool> GetResultAsync()

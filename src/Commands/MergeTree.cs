@@ -8,7 +8,7 @@ namespace SourceGit.Commands
         public MergeTree(string repo, string source, string dest)
         {
             WorkingDirectory = repo;
-            Args = $"merge-tree --write-tree {source} {dest}";
+            Args = $"merge-tree --write-tree {source.Quoted()} {dest.Quoted()}";
         }
 
         public async Task<int> GetExitCodeAsync()
