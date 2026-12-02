@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace SourceGit.Models
@@ -264,14 +266,16 @@ namespace SourceGit.Models
         private StreamWriter CreateWriter(string saveTo, bool revert)
         {
             var writer = new StreamWriter(saveTo) { NewLine = "\n" };
-            writer.WriteLine($"diff --git \"a/{_targetFile}\" \"b/{_targetFile}\"");
+            var oldPath = QuotePath("a/" + _targetFile);
+            var newPath = QuotePath("b/" + _targetFile);
+            writer.WriteLine($"diff --git {QuotePath("a/" + _targetFile, true)} {QuotePath("b/" + _targetFile, true)}");
 
             if (_diff.OldMode == 0)
             {
                 if (_diff.NewMode == 0 || revert)
                 {
                     writer.WriteLine($"index {_diff.OldHash}..{_diff.NewHash}");
-                    writer.WriteLine($"--- a/{_targetFile}");
+                    writer.WriteLine($"--- {oldPath}");
                 }
                 else
                 {
@@ -282,15 +286,60 @@ namespace SourceGit.Models
             else if (_diff.NewMode == 0)
             {
                 writer.WriteLine($"index {_diff.OldHash}..{_diff.NewHash} {_diff.OldMode}");
-                writer.WriteLine($"--- a/{_targetFile}");
+                writer.WriteLine($"--- {oldPath}");
             }
             else
             {
-                writer.WriteLine($"--- a/{_targetFile}");
+                writer.WriteLine($"--- {oldPath}");
             }
 
-            writer.WriteLine($"+++ b/{_targetFile}");
+            writer.WriteLine($"+++ {newPath}");
             return writer;
+        }
+
+        private static string QuotePath(string path, bool alwaysQuote = false)
+        {
+            var escaped = new StringBuilder();
+            var needsQuotes = alwaysQuote;
+            foreach (var c in path)
+            {
+                switch (c)
+                {
+                    case '"':
+                        escaped.Append("\\\"");
+                        needsQuotes = true;
+                        break;
+                    case '\\':
+                        escaped.Append("\\\\");
+                        needsQuotes = true;
+                        break;
+                    case '\t':
+                        escaped.Append("\\t");
+                        needsQuotes = true;
+                        break;
+                    case '\n':
+                        escaped.Append("\\n");
+                        needsQuotes = true;
+                        break;
+                    case '\r':
+                        escaped.Append("\\r");
+                        needsQuotes = true;
+                        break;
+                    default:
+                        if (c < ' ' || c == 127)
+                        {
+                            escaped.Append('\\').Append(Convert.ToString(c, 8).PadLeft(3, '0'));
+                            needsQuotes = true;
+                        }
+                        else
+                        {
+                            escaped.Append(c);
+                        }
+                        break;
+                }
+            }
+
+            return needsQuotes ? $"\"{escaped}\"" : path;
         }
 
         private TextDiffLine FindTail(bool revert)
