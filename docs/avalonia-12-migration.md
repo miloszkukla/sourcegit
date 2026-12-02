@@ -1,7 +1,7 @@
 # Avalonia 12 migration
 
 This document records the migration, its initial validation, and subsequent
-Native AOT publish results from CI. The application suite uses xUnit v3 /
+Native AOT publish and packaging results from CI. The application suite uses xUnit v3 /
 Microsoft.Testing.Platform. See [the current test instructions](../tests/README.md)
 and [whole-suite coverage metrics](../tests/coverage.md) for test execution and
 the measured Linux, Windows, and macOS coverage.
@@ -67,20 +67,22 @@ The CI test workflow runs the same suite on Linux, Windows, and macOS.
 
 ## CI publish validation
 
-[CI run 46675179741](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741) on **2026-12-01** completed Native AOT publishing for all six targets at commit [`b9613358`](https://github.com/miloszkukla/sourcegit/commit/b961335810a4afe57031acd9b7e8d5ae5770b432). Each job used the normal Release configuration with `PublishAot=true` and no `DisableAOT` override. The logs show native-code generation, completed publish output, and a successful build-artifact upload.
+[CI run 46789194614](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614) on **2026-12-02** passed all **16 jobs** at commit [`e4e6d576`](https://github.com/miloszkukla/sourcegit/commit/e4e6d5769f2ec712de9334e9ca8dfd59420855af): six build/publish jobs, three application test jobs, six packaging jobs, and version preparation. Each publish used the normal Release configuration with `PublishAot=true` and no `DisableAOT` override. The logs show native-code generation, completed publish output, and successful artifact uploads. The build and test jobs used .NET SDK 10.0.404 / host runtime 10.0.15.
 
-| Target | Native AOT publish |
-| --- | --- |
-| Windows x64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960906214) |
-| Windows ARM64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142961017957) |
-| macOS Intel | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960995828) |
-| macOS Apple Silicon | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960972960) |
-| Linux x64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960908245) |
-| Linux ARM64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960996244) |
+| Target | Native AOT publish | Packaging | Package artifact |
+| --- | --- | --- | --- |
+| Windows x64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999229) | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143151322992) | [package.win-x64](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561641480) |
+| Windows ARM64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999669) | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143151323078) | [package.win-arm64](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561002501) |
+| macOS Intel | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999450) | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143151323127) | [package.osx-x64](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561046719) |
+| macOS Apple Silicon | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999475) | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143151323128) | [package.osx-arm64](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15560537544) |
+| Linux x64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999511) | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143151322970) | [package.linux-x64](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561442968) |
+| Linux ARM64 | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999629) | [Passed](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143151323090) | [package.linux-arm64](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561313341) |
 
-The same run passed all 539 application tests on each of Linux, Windows, and macOS with Microsoft coverage; [test counts, coverage reports, and artifacts](../tests/coverage.md#microsoft-ci-measurements) are recorded separately. These results belong to the commit before the `develop` merge; the current branch has 551 tests and subsequent production changes.
+Packaging produced Windows ZIPs, macOS ZIPs containing `SourceGit.app`, and Linux AppImage, `.AppImage.zsync`, DEB, and RPM files for both architectures. macOS packaging completed ad-hoc signing and signature verification. All six package artifacts were uploaded successfully.
 
-The workflow compiles and publishes native executables but does not launch them. Interactive native desktop behavior and execution of the published binaries remain separate from the managed/headless test results.
+The same run passed all **551 application tests on each of Linux, Windows, and macOS** with Microsoft coverage, with zero failures or skips. This includes the merged `develop` changes; [test counts, coverage reports, and artifacts](../tests/coverage.md#microsoft-ci-measurements) are recorded separately.
+
+The workflow compiles, publishes, and packages native executables but does not launch them. Interactive native desktop behavior and execution of the published binaries remain separate from the managed/headless test results.
 
 ## DataGrid and Native AOT
 

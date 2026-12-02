@@ -96,6 +96,8 @@ The tests do not start SourceGit's desktop lifetime, repository watchers, or lau
 
 The reusable [Tests workflow](../.github/workflows/test.yml) runs the entire project with coverage on Linux, Windows, and macOS and uploads the TRX report, Cobertura report, Markdown coverage summary, and rendered frames. Each job also displays its actual test count and line/branch totals in the GitHub Actions summary. Its environment disables Avalonia, .NET CLI, and test-platform telemetry using their documented opt-outs.
 
+The [recorded CI run on 2026-12-02](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614) at [`e4e6d576`](https://github.com/miloszkukla/sourcegit/commit/e4e6d5769f2ec712de9334e9ca8dfd59420855af) passed **551 / 551 tests on each OS** with coverage and completed Native AOT publishing and packaging for all six runtimes. See the [coverage measurements](coverage.md#microsoft-ci-measurements) and [publish and packaging results](../docs/avalonia-12-migration.md#ci-publish-validation) for job and artifact links.
+
 Both [CI](../.github/workflows/ci.yml) and [Release](../.github/workflows/release.yml) invoke this workflow. Their package jobs require `needs: [build, tests, version]`: build, tests, and version preparation can run in parallel, but packaging waits for all three to succeed, including the complete test matrix. Release creation and asset upload follow successful packaging.
 
 CI runs on pushes to `develop` and pull requests targeting `develop`; Release runs on `v*` tag pushes. The Tests workflow exposes `workflow_call` and `workflow_dispatch`, so it supports manual test-only runs without duplicating CI's push/PR triggers.

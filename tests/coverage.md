@@ -23,7 +23,7 @@ Unit/component includes some isolated temporary-file checks. The nine Git fixtur
 
 ## Microsoft coverage configuration
 
-The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. The [Microsoft CI measurements below](#microsoft-ci-measurements) cover the complete **539-case suite before the `develop` merge**. The current **551-case suite** passed an unfiltered Release run with zero failures or skips using direct xUnit/MTP execution without coverage; its updated coverage remains to be measured.
+The active collector is **Microsoft.Testing.Extensions.CodeCoverage 18.12.0**. The [Microsoft CI measurements below](#microsoft-ci-measurements) cover the complete **551-case suite** on Linux, Windows, and macOS at commit `e4e6d576`, including the merged `develop` changes. Each unfiltered Release run passed with zero failures or skips while collecting production-code coverage.
 
 ### Instrumentation scope
 
@@ -44,19 +44,19 @@ The normal CI command is documented in [README.md](README.md). It uses the nativ
 
 ### Microsoft CI measurements
 
-[CI run 46675179741](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741) on **2026-12-01** tested commit [`b9613358`](https://github.com/miloszkukla/sourcegit/commit/b961335810a4afe57031acd9b7e8d5ae5770b432). Linux, Windows, and macOS each ran all 539 application tests with Microsoft coverage enabled, with zero failures or skips. All three used .NET SDK 10.0.404 / runtime 10.0.15 and the collector configuration documented above.
+[CI run 46789194614](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614) on **2026-12-02** tested commit [`e4e6d576`](https://github.com/miloszkukla/sourcegit/commit/e4e6d5769f2ec712de9334e9ca8dfd59420855af). Linux, Windows, and macOS each ran all **551 application tests** with Microsoft coverage enabled, with zero failures or skips. All three used .NET SDK 10.0.404 / runtime 10.0.15 and the collector configuration documented above.
 
 | CI job | Passed / total | Lines covered / coverable | Line coverage | Branches covered / coverable | Branch coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Linux (`ubuntu-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142961010846) | 539 / 539 | 10,220 / 63,821 | **16.01%** | 3,391 / 16,568 | **20.47%** |
-| [Windows (`windows-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960975602) | 539 / 539 | 10,212 / 63,821 | **16.00%** | 3,383 / 16,568 | **20.42%** |
-| [macOS (`macos-latest`, ARM64)](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/job/142960904253) | 539 / 539 | 10,219 / 63,821 | **16.01%** | 3,376 / 16,568 | **20.38%** |
+| [Linux (`ubuntu-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999487) | 551 / 551 | 10,421 / 63,835 | **16.32%** | 3,514 / 16,625 | **21.14%** |
+| [Windows (`windows-latest`)](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999224) | 551 / 551 | 10,409 / 63,835 | **16.31%** | 3,504 / 16,625 | **21.08%** |
+| [macOS (`macos-latest`, ARM64)](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/job/143146999227) | 551 / 551 | 10,420 / 63,835 | **16.32%** | 3,499 / 16,625 | **21.05%** |
 
-The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15505434208), [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15504869955), and [macOS report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46675179741/artifacts/15536357162) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. Each TRX contains 539 passing results across 39 fixtures and four PNG attachments. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
+The uploaded [Linux report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561805209), [Windows report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15561915127), and [macOS report artifact](https://github.com/miloszkukla/sourcegit/actions/runs/46789194614/artifacts/15560901785) each contain a Cobertura report with one production module, `SourceGit`, and source mappings for **507 C# documents and 172 XAML documents**. Each TRX contains **551 passing results across 273 methods and 41 fixtures**, with identical case identities across all three operating systems. Each report retains four PNG attachments matching the files under `TestScreenshots`. The integer coverage counts agree with the GitHub Actions summaries; percentages above are calculated from those counts and rounded to two decimals. The OS reports are separate measurements and are not averaged or added together.
 
-The tested commit precedes the `develop` merge. Its collector configuration, test project, and reusable test workflow match the current branch, but the subsequent source and test changes require a new measurement for the 551-case suite. These CI results cover all tests at the tested commit, including unit, Git integration, and headless tests.
+These CI results include all **360 unit/component, 115 Git integration, and 76 headless cases**, including the added coverage for Git path parsing and pinned-branch refresh behavior after the `develop` merge.
 
-The same run completed all six Native AOT publishes. See [CI publish validation](../docs/avalonia-12-migration.md#ci-publish-validation) for target-specific evidence and the observed DataGrid diagnostics.
+The same run completed all six Native AOT publishes and all six packaging jobs, with package artifacts uploaded for every runtime. See [CI publish and packaging validation](../docs/avalonia-12-migration.md#ci-publish-validation) for target-specific evidence, artifact links, and the observed DataGrid diagnostics.
 
 ## Develop merge validation
 
@@ -89,7 +89,7 @@ Percentages are calculated from the report's integer counts and rounded to two d
 
 These historical metrics included contributions from **all 519 tests**, not just the original 12 migration cases. The earlier framework-migration validation also reconciled all 519 case identities and per-method counts with the NUnit baseline, retained all four screenshot attachments, and verified the report summary and instrumentation cleanup. The linked snapshot records that evidence.
 
-The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. The 519-case Coverlet and 539-case Microsoft measurements also test different commits, so a percentage difference alone does not establish a coverage improvement or regression. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
+The Microsoft settings preserve the intended production-code scope, but different instrumentation and counting rules can still change the totals. The 519-case Coverlet and 551-case Microsoft measurements also test different commits, so a percentage difference alone does not establish a coverage improvement or regression. The number of test cases is not a completeness score: many parameterized cases exercise the same method, and substantial application startup, UI lifetime, platform, and workflow code remains uncovered.
 
 The original 12-case and subsequent 503/519-case NUnit notes are historical snapshots that did not collect numerical line or branch coverage.
 
