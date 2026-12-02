@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Diagnostics;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace SourceGit.Commands
@@ -10,30 +10,23 @@ namespace SourceGit.Commands
         {
             WorkingDirectory = repo;
             Context = repo;
-            Args = $"ls-tree -r --name-only {revision}";
+            Args = $"ls-tree -r -z --name-only {revision.Quoted()}";
         }
 
         public async Task<List<string>> GetResultAsync()
         {
-            var outs = new List<string>();
-
             try
             {
-                using var proc = new Process();
-                proc.StartInfo = CreateGitStartInfo(true);
-                proc.Start();
-
-                while (await proc.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { Length: > 0 } line)
-                    outs.Add(line);
-
-                await proc.WaitForExitAsync().ConfigureAwait(false);
+                var result = await ReadToEndAsync().ConfigureAwait(false);
+                if (result.IsSuccess)
+                    return new List<string>(result.StdOut.Split('\0', StringSplitOptions.RemoveEmptyEntries));
             }
             catch
             {
                 // Ignore exceptions.
             }
 
-            return outs;
+            return [];
         }
     }
 }

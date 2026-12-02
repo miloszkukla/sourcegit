@@ -1,23 +1,19 @@
-﻿using System.Collections.Generic;
-using System.Diagnostics;
+using System;
+using System.Collections.Generic;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace SourceGit.Commands
 {
-    public partial class QueryRevisionObjects : Command
+    public class QueryRevisionObjects : Command
     {
-        [GeneratedRegex(@"^\d+\s+(\w+)\s+([0-9a-f]+)\s+(.*)$")]
-        private static partial Regex REG_FORMAT();
-
         public QueryRevisionObjects(string repo, string sha, string parentFolder)
         {
             WorkingDirectory = repo;
             Context = repo;
 
             var builder = new StringBuilder(1024);
-            builder.Append("ls-tree ").Append(sha);
+            builder.Append("--literal-pathspecs ls-tree -z ").Append(sha.Quoted());
             if (!string.IsNullOrEmpty(parentFolder))
                 builder.Append(" -- ").Append(parentFolder.Quoted());
 
@@ -26,45 +22,43 @@ namespace SourceGit.Commands
 
         public async Task<List<Models.Object>> GetResultAsync()
         {
-            var outs = new List<Models.Object>();
-
+            var objects = new List<Models.Object>();
             try
             {
-                using var proc = new Process();
-                proc.StartInfo = CreateGitStartInfo(true);
-                proc.Start();
+                var result = await ReadToEndAsync().ConfigureAwait(false);
+                if (!result.IsSuccess)
+                    return objects;
 
-                while (await proc.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { } line)
+                foreach (var record in result.StdOut.Split('\0', StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var match = REG_FORMAT().Match(line);
-                    if (!match.Success)
+                    var tab = record.IndexOf('\t');
+                    if (tab < 0)
                         continue;
 
-                    var obj = new Models.Object();
-                    obj.SHA = match.Groups[2].Value;
-                    obj.Type = Models.ObjectType.Blob;
-                    obj.Path = match.Groups[3].Value;
+                    var metadata = record.Substring(0, tab).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    if (metadata.Length != 3)
+                        continue;
 
-                    obj.Type = match.Groups[1].Value switch
+                    objects.Add(new Models.Object()
                     {
-                        "blob" => Models.ObjectType.Blob,
-                        "tree" => Models.ObjectType.Tree,
-                        "tag" => Models.ObjectType.Tag,
-                        "commit" => Models.ObjectType.Commit,
-                        _ => obj.Type,
-                    };
-
-                    outs.Add(obj);
+                        SHA = metadata[2],
+                        Path = record.Substring(tab + 1),
+                        Type = metadata[1] switch
+                        {
+                            "tree" => Models.ObjectType.Tree,
+                            "tag" => Models.ObjectType.Tag,
+                            "commit" => Models.ObjectType.Commit,
+                            _ => Models.ObjectType.Blob,
+                        },
+                    });
                 }
-
-                await proc.WaitForExitAsync().ConfigureAwait(false);
             }
             catch
             {
                 // Ignore exceptions.
             }
 
-            return outs;
+            return objects;
         }
     }
 }

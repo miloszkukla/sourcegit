@@ -1,18 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace SourceGit.Commands
 {
-    public partial class QueryFileHistory : Command
+    public class QueryFileHistory : Command
     {
-        [GeneratedRegex(@"^([MADT])\s+(.+)$")]
-        private static partial Regex REG_FORMAT();
-        [GeneratedRegex(@"^([CR])[0-9]{0,4}\s+(.+)\t(.+)$")]
-        private static partial Regex REG_RENAME_FORMAT();
-
         public QueryFileHistory(string repo, string path, string head)
         {
             WorkingDirectory = repo;
@@ -20,9 +14,9 @@ namespace SourceGit.Commands
             RaiseError = false;
 
             var builder = new StringBuilder();
-            builder.Append("log --no-show-signature --date-order -n 10000 --decorate=no --format=\"@%H%x00%P%x00%aN±%aE%x00%at%x00%s\" --follow --name-status ");
+            builder.Append("--literal-pathspecs log --no-show-signature --date-order -n 10000 --decorate=no --format=\"@%H%x00%P%x00%aN±%aE%x00%at%x00%s%x00\" --follow --name-status -z ");
             if (!string.IsNullOrEmpty(head))
-                builder.Append(head).Append(" ");
+                builder.Append(head.Quoted()).Append(" ");
             builder.Append("-- ").Append(path.Quoted());
 
             Args = builder.ToString();
@@ -35,44 +29,46 @@ namespace SourceGit.Commands
             if (!rs.IsSuccess)
                 return versions;
 
-            var lines = rs.StdOut.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-            if (lines.Length == 0)
-                return versions;
-
+            var records = rs.StdOut.Split('\0');
             Models.FileVersion last = null;
-            foreach (var line in lines)
+            for (var i = 0; i < records.Length; i++)
             {
-                if (line.StartsWith('@'))
+                var record = records[i].TrimStart('\r', '\n');
+                if (record.StartsWith('@') && i + 4 < records.Length)
                 {
-                    var parts = line.Split('\0');
-                    if (parts.Length != 5)
-                        continue;
-
-                    last = new Models.FileVersion();
-                    last.SHA = parts[0].Substring(1);
-                    last.HasParent = !string.IsNullOrEmpty(parts[1]);
-                    last.Author = Models.User.FindOrAdd(parts[2]);
-                    last.AuthorTime = ulong.Parse(parts[3]);
-                    last.Subject = parts[4];
-                    versions.Add(last);
-                }
-                else if (last != null)
-                {
-                    var match = REG_FORMAT().Match(line);
-                    if (match.Success)
+                    var parents = records[++i];
+                    var author = records[++i];
+                    var timestamp = records[++i];
+                    var subject = records[++i];
+                    if (!ulong.TryParse(timestamp, out var authorTime))
                     {
-                        last.Change.Path = match.Groups[2].Value;
-                        last.Change.Index = Models.Change.ParseState(match.Groups[1].Value[0]);
+                        last = null;
                         continue;
                     }
 
-                    match = REG_RENAME_FORMAT().Match(line);
-                    if (match.Success)
+                    last = new Models.FileVersion()
                     {
-                        var type = match.Groups[1].Value;
-                        last.Change.OriginalPath = match.Groups[2].Value;
-                        last.Change.Path = match.Groups[3].Value;
-                        last.Change.Index = Models.Change.ParseState(type[0]);
+                        SHA = record.Substring(1),
+                        HasParent = !string.IsNullOrEmpty(parents),
+                        Author = Models.User.FindOrAdd(author),
+                        AuthorTime = authorTime,
+                        Subject = subject,
+                    };
+                    versions.Add(last);
+                }
+                else if (last != null && record.Length > 0)
+                {
+                    var state = record[0];
+                    if ((state == 'R' || state == 'C') && i + 2 < records.Length)
+                    {
+                        last.Change.Index = Models.Change.ParseState(state);
+                        last.Change.OriginalPath = records[++i];
+                        last.Change.Path = records[++i];
+                    }
+                    else if ((state == 'M' || state == 'A' || state == 'D' || state == 'T') && i + 1 < records.Length)
+                    {
+                        last.Change.Index = Models.Change.ParseState(state);
+                        last.Change.Path = records[++i];
                     }
                 }
             }
