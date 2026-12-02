@@ -862,6 +862,19 @@ namespace SourceGit.Views
                 SelectedChunk = chunk;
         }
 
+        protected (int Start, int End) GetSelectedLineRange(int lineCount)
+        {
+            var selection = TextArea.Selection;
+            var start = selection.StartPosition;
+            var end = selection.EndPosition;
+            if (start.Location > end.Location)
+                (start, end) = (end, start);
+
+            // Text selections have an exclusive upper endpoint; patch ranges are inclusive.
+            var endLine = end.Column == 1 && end.Line > start.Line ? end.Line - 1 : end.Line;
+            return (Math.Min(start.Line - 1, lineCount - 1), Math.Min(endLine - 1, lineCount - 1));
+        }
+
         private List<Models.TextDiffLine> GetLines()
         {
             if (DataContext is ViewModels.CombinedTextDiff combined)
@@ -983,16 +996,7 @@ namespace SourceGit.Views
             if (DataContext is not ViewModels.TextDiffContext { Data: { } diff, Option: { } option } ctx)
                 return;
 
-            var selection = TextArea.Selection;
-            var startPosition = selection.StartPosition;
-            var endPosition = selection.EndPosition;
-
-            if (startPosition.Location > endPosition.Location)
-                (startPosition, endPosition) = (endPosition, startPosition);
-
-            var maxIdx = GetLines().Count - 1;
-            var startIdx = Math.Min(startPosition.Line - 1, maxIdx);
-            var endIdx = Math.Min(endPosition.Line - 1, maxIdx);
+            var (startIdx, endIdx) = GetSelectedLineRange(GetLines().Count);
             var isCombined = true;
             if (ctx is ViewModels.TwoSideTextDiff twoSides)
             {
@@ -1113,11 +1117,7 @@ namespace SourceGit.Views
             var selection = TextArea.Selection;
             if (!selection.IsEmpty)
             {
-                var startIdx = Math.Min(selection.StartPosition.Line - 1, diff.Lines.Count - 1);
-                var endIdx = Math.Min(selection.EndPosition.Line - 1, diff.Lines.Count - 1);
-
-                if (startIdx > endIdx)
-                    (startIdx, endIdx) = (endIdx, startIdx);
+                var (startIdx, endIdx) = GetSelectedLineRange(diff.Lines.Count);
 
                 var hasChanges = false;
                 for (var i = startIdx; i <= endIdx; i++)
@@ -1306,11 +1306,7 @@ namespace SourceGit.Views
             var selection = TextArea.Selection;
             if (!selection.IsEmpty)
             {
-                var startIdx = Math.Min(selection.StartPosition.Line - 1, lines.Count - 1);
-                var endIdx = Math.Min(selection.EndPosition.Line - 1, lines.Count - 1);
-
-                if (startIdx > endIdx)
-                    (startIdx, endIdx) = (endIdx, startIdx);
+                var (startIdx, endIdx) = GetSelectedLineRange(lines.Count);
 
                 var hasChanges = false;
                 for (var i = startIdx; i <= endIdx; i++)
