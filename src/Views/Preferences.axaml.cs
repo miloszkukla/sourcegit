@@ -492,10 +492,7 @@ namespace SourceGit.Views
                 foreach (var s in ViewModels.Preferences.Instance.OpenAIServices)
                 {
                     if (s.Server.Equals(editKey.Service, StringComparison.Ordinal))
-                    {
                         s.CachedApiKey = string.Empty;
-                        break;
-                    }
                 }
             }
             catch (Exception ex)
