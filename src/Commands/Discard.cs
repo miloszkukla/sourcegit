@@ -21,9 +21,9 @@ namespace SourceGit.Commands
                     foreach (var c in changes)
                     {
                         if (c.WorkTree == Models.ChangeState.Untracked ||
-                            c.WorkTree == Models.ChangeState.Added ||
-                            c.Index == Models.ChangeState.Added ||
-                            c.Index == Models.ChangeState.Renamed)
+                            (includeModified && (c.WorkTree == Models.ChangeState.Added ||
+                                                 c.Index == Models.ChangeState.Added ||
+                                                 c.Index == Models.ChangeState.Renamed)))
                         {
                             var fullPath = Path.Combine(repo, c.Path);
                             if (Directory.Exists(fullPath))
