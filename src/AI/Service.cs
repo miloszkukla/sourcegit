@@ -24,7 +24,11 @@ namespace SourceGit.AI
             set
             {
                 if (SetProperty(ref _server, value))
+                {
+                    CachedApiKey = string.Empty;
+                    CachedAvailableModels = !_autoFetchAvailableModels && !string.IsNullOrEmpty(_model) ? [_model] : [];
                     OnPropertyChanged(nameof(HasValidApiKey));
+                }
             }
         }
 
