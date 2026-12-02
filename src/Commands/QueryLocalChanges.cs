@@ -44,8 +44,15 @@ namespace SourceGit.Commands
                     {
                         lock (capturedLock)
                         {
-                            if (captured is { Process: { HasExited: false } proc })
-                                Native.OS.TerminateProcess(proc);
+                            try
+                            {
+                                if (captured is { Process: { HasExited: false } proc })
+                                    Native.OS.TerminateProcess(proc);
+                            }
+                            catch
+                            {
+                                // Ignore errors when trying to terminate the process.
+                            }
                         }
                     });
                 }

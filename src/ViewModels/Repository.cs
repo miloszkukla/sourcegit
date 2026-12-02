@@ -1660,6 +1660,9 @@ namespace SourceGit.ViewModels
 
         public async Task AutoUpdateSubmodulesAsync(Models.ICommandLog log)
         {
+            if (!MayHaveSubmodules())
+                return;
+
             var submodules = await new Commands.QueryUpdatableSubmodules(FullPath, false).GetResultAsync();
             if (submodules.Count == 0)
                 return;
