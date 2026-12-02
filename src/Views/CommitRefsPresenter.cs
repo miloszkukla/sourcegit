@@ -159,11 +159,9 @@ namespace SourceGit.Views
 
         public Models.Decorator DecoratorAt(Point point)
         {
-            var x = 0.0;
-            foreach (var item in _items)
+            foreach (var (item, bounds) in GetRenderedItems())
             {
-                x += item.Width;
-                if (point.X < x)
+                if (bounds.Contains(point))
                     return item.Decorator;
             }
 
@@ -178,23 +176,16 @@ namespace SourceGit.Views
             var useGraphColor = UseGraphColor;
             var fg = Foreground;
             var bg = Background;
-            var allowWrap = AllowWrap;
-            var x = 1.5;
-            var y = 0.5;
             var remoteIcon = CommitRefsIconCache.Instance.GetIcon(Models.DecoratorType.RemoteBranchHead);
             var hasSingleRemote = HasSingleRemote;
 
             context.FillRectangle(Brushes.Transparent, Bounds);
 
-            foreach (var item in _items)
+            foreach (var (item, bounds) in GetRenderedItems())
             {
-                if (allowWrap && x > 1.5 && x + item.Width > Bounds.Width)
-                {
-                    x = 1.5;
-                    y += 20.0;
-                }
-
-                var entireRect = new RoundedRect(new Rect(x, y, item.Width, 16), new CornerRadius(4));
+                var x = bounds.X;
+                var y = bounds.Y;
+                var entireRect = new RoundedRect(bounds, new CornerRadius(4));
                 if (item.IsHead)
                 {
                     if (useGraphColor)
@@ -247,7 +238,23 @@ namespace SourceGit.Views
                 var icon = CommitRefsIconCache.Instance.GetIcon(item.Decorator.Type);
                 using (context.PushTransform(Matrix.CreateTranslation(x + 3, y + 3)))
                     context.DrawGeometry(fg, null, icon);
+            }
+        }
 
+        private IEnumerable<(RenderItem Item, Rect Bounds)> GetRenderedItems()
+        {
+            var x = 1.5;
+            var y = 0.5;
+            var allowWrap = AllowWrap;
+            foreach (var item in _items)
+            {
+                if (allowWrap && x > 1.5 && x + item.Width > Bounds.Width)
+                {
+                    x = 1.5;
+                    y += 20.0;
+                }
+
+                yield return (item, new Rect(x, y, item.Width, 16));
                 x += item.Width + 4;
             }
         }
