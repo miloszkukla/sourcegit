@@ -86,7 +86,7 @@ namespace SourceGit.Commands
             if (restores.Count > 0)
             {
                 var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, restores).ConfigureAwait(false);
+                await PathspecFile.WriteAsync(pathSpecFile, restores).ConfigureAwait(false);
                 await new Restore(repo, pathSpecFile).Use(log).ExecAsync().ConfigureAwait(false);
                 File.Delete(pathSpecFile);
             }

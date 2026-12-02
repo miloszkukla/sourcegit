@@ -389,7 +389,7 @@ namespace SourceGit.ViewModels
                 await using (var writer = new StreamWriter(pathSpecFile))
                 {
                     foreach (var c in canStaged)
-                        await writer.WriteLineAsync(c.Path);
+                        await writer.WriteAsync(c.Path + "\0");
                 }
 
                 var succ = await new Commands.Add(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
@@ -435,9 +435,9 @@ namespace SourceGit.ViewModels
                     {
                         foreach (var c in changes)
                         {
-                            await writer.WriteLineAsync(c.Path);
+                            await writer.WriteAsync(c.Path + "\0");
                             if (c.Index == Models.ChangeState.Renamed)
-                                await writer.WriteLineAsync(c.OriginalPath);
+                                await writer.WriteAsync(c.OriginalPath + "\0");
                         }
                     }
 
@@ -520,7 +520,7 @@ namespace SourceGit.ViewModels
             if (needStage.Count > 0)
             {
                 var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, needStage);
+                await Commands.PathspecFile.WriteAsync(pathSpecFile, needStage);
                 await new Commands.Add(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
                 File.Delete(pathSpecFile);
             }
@@ -566,7 +566,7 @@ namespace SourceGit.ViewModels
             if (needStage.Count > 0)
             {
                 var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, needStage);
+                await Commands.PathspecFile.WriteAsync(pathSpecFile, needStage);
                 await new Commands.Add(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
                 File.Delete(pathSpecFile);
             }

@@ -123,7 +123,7 @@ namespace SourceGit.ViewModels
                     paths.Add(c.Path);
 
                 var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, paths);
+                await Commands.PathspecFile.WriteAsync(pathSpecFile, paths);
                 succ = await new Commands.Stash(_repo.FullPath)
                     .Use(log)
                     .PushAsync(Message, pathSpecFile, keepIndex)

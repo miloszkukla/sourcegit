@@ -58,7 +58,7 @@ namespace SourceGit.Tests
         public string CreatePathspec(params string[] paths)
         {
             var path = SiblingPath($"pathspec-{Guid.NewGuid():N}.txt");
-            File.WriteAllLines(path, paths, new UTF8Encoding(false));
+            File.WriteAllText(path, string.Join('\0', paths) + "\0", new UTF8Encoding(false));
             return path;
         }
 
