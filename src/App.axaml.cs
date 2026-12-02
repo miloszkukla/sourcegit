@@ -15,6 +15,10 @@ using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 
+#if XAML_MCP_DIAGNOSTICS
+using XamlMcp.Avalonia;
+#endif
+
 namespace SourceGit
 {
     public partial class App : Application
@@ -54,6 +58,9 @@ namespace SourceGit
         {
             var builder = AppBuilder.Configure<App>();
             builder.UsePlatformDetect();
+#if XAML_MCP_DIAGNOSTICS
+            builder.AttachXamlMcp();
+#endif
             builder.LogToTrace();
             builder.WithInterFont();
             builder.With(new FontManagerOptions()
