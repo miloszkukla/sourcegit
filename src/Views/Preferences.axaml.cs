@@ -182,6 +182,8 @@ namespace SourceGit.Views
                     GPGExecutableFile = openpgp;
                 else if (config.TryGetValue($"gpg.{GPGFormat.Value}.program", out var gpgProgram))
                     GPGExecutableFile = gpgProgram;
+                else
+                    GPGExecutableFile = string.Empty;
             }
         }
 
