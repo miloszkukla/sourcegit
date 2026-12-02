@@ -36,19 +36,27 @@ namespace SourceGit.Commands
                 var capturedLock = new object();
 
                 proc.StartInfo = CreateGitStartInfo(true);
-                proc.Start();
+                StartGitProcess(proc);
 
-                if (CancellationToken.CanBeCanceled)
+                using var cancellationRegistration = CancellationToken.Register(() =>
                 {
-                    CancellationToken.Register(() =>
+                    lock (capturedLock)
                     {
-                        lock (capturedLock)
+                        try
                         {
                             if (captured is { Process: { HasExited: false } proc })
                                 Native.OS.TerminateProcess(proc);
                         }
-                    });
-                }
+                        catch (InvalidOperationException)
+                        {
+                            // The process may exit between the check and termination.
+                        }
+                        catch (System.ComponentModel.Win32Exception)
+                        {
+                            // The process may exit between the check and termination.
+                        }
+                    }
+                });
 
                 using var ms = new MemoryStream();
                 await proc.StandardOutput.BaseStream.CopyToAsync(ms, CancellationToken).ConfigureAwait(false);

@@ -18,12 +18,42 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        private void OnChangePanelToggled(object sender, RoutedEventArgs e)
+        {
+            var unstagedRow = ChangesPanelGrid.RowDefinitions[1];
+            var splitterRow = ChangesPanelGrid.RowDefinitions[2];
+            var stagedRow = ChangesPanelGrid.RowDefinitions[3];
+            var unstagedExpanded = UnstagedExpander.IsChecked == true;
+            var stagedExpanded = StagedExpander.IsChecked == true;
+
+            if (_bothChangePanelsExpanded)
+            {
+                _unstagedHeight = unstagedRow.Height;
+                _stagedHeight = stagedRow.Height;
+            }
+
+            _bothChangePanelsExpanded = unstagedExpanded && stagedExpanded;
+            unstagedRow.MinHeight = unstagedExpanded ? 100 : 28;
+            stagedRow.MinHeight = stagedExpanded ? 100 : 27;
+            unstagedRow.Height = unstagedExpanded ? (_bothChangePanelsExpanded ? _unstagedHeight : GridLength.Star) : new GridLength(28);
+            stagedRow.Height = stagedExpanded ? (_bothChangePanelsExpanded ? _stagedHeight : GridLength.Star) : new GridLength(27);
+            splitterRow.Height = new GridLength(_bothChangePanelsExpanded ? 1 : 0);
+            ChangesPanelSplitter.IsVisible = _bothChangePanelsExpanded;
+        }
+
+        private GridLength _unstagedHeight = GridLength.Star;
+        private GridLength _stagedHeight = GridLength.Star;
+        private bool _bothChangePanelsExpanded = true;
+
         private void OnMainLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (sender is not Grid grid)
                 return;
 
             var layout = ViewModels.Preferences.Instance.Layout;
+            if (layout.IsWorkingCopyPaneCollapsed)
+                return;
+
             var width = grid.Bounds.Width;
             var leftWidth = Math.Max(width - 304, 300);
 

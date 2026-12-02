@@ -460,6 +460,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Submòdul</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Enllaç simbòlic</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Desconegut</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Activitat de Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Ordre:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Mostra els 4.096 processos Git més recents iniciats directament per SourceGit en aquesta sessió. No es registren l'entrada ni la sortida.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branca de desenvolupament:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Funcionalitat:</x:String>
@@ -519,6 +522,8 @@
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">Segueix tots els fitxers *{0}</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">Selecciona una comissió</x:String>
   <x:String x:Key="Text.Histories.AdvancedOptions" xml:space="preserve">Opcions avançades</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">Filtre</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">Filtra els commits carregats, limitats per la preferència de commits a l’historial.</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">AUTOR</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">DATA DE L'AUTOR</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">DATA DE LA COMISSIÓ</x:String>
@@ -530,8 +535,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Branca actual i comissions seleccionades</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Només les comissions seleccionades</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">Comissions seleccionades (només el primer pare)</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Amaga la llista de commits</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Mostra la llista de commits</x:String>
+  <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Maximitza els detalls</x:String>
+  <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Restaura els detalls</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMISSIONS SELECCIONADES</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">MOSTRA LES COLUMNES</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Directori de treball:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Els filtres de columna s'apliquen després d'aquesta consulta.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Consulta de l'historial</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Mantingueu premuda «Ctrl» o «Maj» per seleccionar diverses comissions.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Mantingueu premut ⌘ o ⇧ per seleccionar diverses comissions.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">CONSELLS:</x:String>
@@ -686,6 +698,7 @@
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">Tema</x:String>
   <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">Sobreescriptures del tema</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">Utilitza barres de desplaçament d'ocultació automàtica</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ColorDiffLineNumbers" xml:space="preserve">Acoloreix els números de línia afegits i suprimits</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">Utilitza una amplada de pestanya fixa a la barra de títol</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">Utilitza el marc de finestra natiu</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">EINA DE DIFERÈNCIES/FUSIÓ</x:String>
@@ -707,6 +720,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">Mostra el temps relatiu al graf de comissions</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">Mostra les etiquetes al graf de comissions</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Llargada de la guia de l'assumpte</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">Mostra la guia de 80 caràcters als missatges de commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24 hores</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">Utilitza noms de branca compactes al graf de comissions</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">Genera un avatar per defecte amb l'estil de GitHub</x:String>
@@ -809,9 +823,11 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Neteja (GC i poda)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Executa l'ordre `git gc` per a aquest repositori.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">Esborra-ho tot</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Esborra</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Esborra tots els «stashes»</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Configura aquest repositori</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">CONTINUA</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">Només la branca actual i la branca remota de seguiment</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">En activar aquesta opció s'esborren els filtres de branques i etiquetes. Afegir-ne un la desactiva.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Accions personalitzades</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">No hi ha accions personalitzades</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">Descarta tots els canvis</x:String>
@@ -824,6 +840,7 @@
   <x:String x:Key="Text.Repository.FilterCommits.Expand" xml:space="preserve">Desplega els filtres</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">Filtra al graf de comissions</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Summary" xml:space="preserve">filtre(s) actiu(s)</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">Amaga els commits de fusió</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">DISPOSICIÓ</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">Horitzontal</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">Vertical</x:String>
@@ -950,6 +967,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Descarta l'«stash»</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Descarta:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">Stashes</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Mostra els stashes i els canvis</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Amaga els stashes i els canvis</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">CANVIS</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Estadístiques</x:String>
@@ -1036,6 +1055,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Torna a escanejar els repositoris al directori de clonació per defecte</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Cerca repositoris...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Canvis locals</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Mostra els canvis preparats i no preparats</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Amaga els canvis preparats i no preparats</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Ignora tots els fitxers *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Ignora els fitxers *{0} a la mateixa carpeta</x:String>
@@ -1065,12 +1086,17 @@
   <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">DESCARTA-HO TOT</x:String>
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">Mostra la barra lateral</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">Filtra els canvis...</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">EXCLOU ELS FITXERS NO SEGUITS</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">Amaga el panell de commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">Mostra el panell de commit</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLOU ELS FITXERS NO SEGUITS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NO HI HA MISSATGES D'ENTRADA RECENTS</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO HI HA PLANTILLES DE COMISSIÓ</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">Sense verificació</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (Omet els hooks pre-commit i commit-msg)</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Restableix l'autor</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">SignOff</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (Afegeix una línia Signed-off-by amb el nom i el correu electrònic de qui fa el commit)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">PREPARATS</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">FES «UNSTAGE»</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">FES «UNSTAGE» DE TOT</x:String>

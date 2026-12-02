@@ -42,7 +42,7 @@ namespace SourceGit.Commands
             {
                 try
                 {
-                    using var proc = Process.Start(starter)!;
+                    using var proc = Models.GitProcessMonitor.Start(starter, typeof(SaveRevisionFile));
 
                     if (input != null)
                     {

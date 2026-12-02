@@ -444,6 +444,9 @@ namespace SourceGit.Models
             if (HistoryShowFlags.HasFlag(HistoryShowFlags.FirstParentOnly))
                 builder.Append("--first-parent ");
 
+            if (HistoryShowFlags.HasFlag(HistoryShowFlags.HideMergeCommits))
+                builder.Append("--no-merges ");
+
             if (HistoryShowFlags.HasFlag(HistoryShowFlags.SimplifyByDecoration))
                 builder.Append("--simplify-by-decoration ");
 
@@ -469,6 +472,9 @@ namespace SourceGit.Models
 
             if (HistoryShowFlags.HasFlag(HistoryShowFlags.FirstParentOnly))
                 builder.Append("--first-parent ");
+
+            if (HistoryShowFlags.HasFlag(HistoryShowFlags.HideMergeCommits))
+                builder.Append("--no-merges ");
 
             if (HistoryShowFlags.HasFlag(HistoryShowFlags.SimplifyByDecoration))
                 builder.Append("--simplify-by-decoration ");

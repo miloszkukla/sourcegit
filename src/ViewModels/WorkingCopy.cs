@@ -56,6 +56,12 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _isStaging, value);
         }
 
+        public bool IsLoading
+        {
+            get => _isLoading;
+            set => SetProperty(ref _isLoading, value);
+        }
+
         public bool IsUnstaging
         {
             get => _isUnstaging;
@@ -977,6 +983,7 @@ namespace SourceGit.ViewModels
         }
 
         private Repository _repo = null;
+        private bool _isLoading = false;
         private bool _isLoadingData = false;
         private bool _isStaging = false;
         private bool _isUnstaging = false;

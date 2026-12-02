@@ -562,6 +562,17 @@ namespace SourceGit.Views
             showFlags.Header = new TextBlock() { Text = App.Text("Repository.ShowFlags"), FontWeight = FontWeight.Bold };
             showFlags.IsEnabled = false;
 
+            var focusBranch = new MenuItem();
+            focusBranch.Header = App.Text("Repository.CurrentBranchAndUpstreamOnly");
+            ToolTip.SetTip(focusBranch, new ToolTip { MaxWidth = 400, Content = App.Text("Repository.CurrentBranchAndUpstreamOnlyTip") });
+            if (histories.FocusOnCurrentBranch)
+                focusBranch.Icon = this.CreateMenuIcon("Icons.Check");
+            focusBranch.Click += (_, ev) =>
+            {
+                histories.FocusOnCurrentBranch = !histories.FocusOnCurrentBranch;
+                ev.Handled = true;
+            };
+
             var reflog = new MenuItem();
             reflog.Header = App.Text("Repository.ShowLostCommits");
             reflog.Tag = "--reflog";
@@ -582,6 +593,17 @@ namespace SourceGit.Views
             firstParentOnly.Click += (_, ev) =>
             {
                 histories.ToggleShowFlag(Models.HistoryShowFlags.FirstParentOnly);
+                ev.Handled = true;
+            };
+
+            var hideMergeCommits = new MenuItem();
+            hideMergeCommits.Header = App.Text("Repository.HideMergeCommits");
+            hideMergeCommits.Tag = "--no-merges";
+            if (histories.HasShowFlag(Models.HistoryShowFlags.HideMergeCommits))
+                hideMergeCommits.Icon = this.CreateMenuIcon("Icons.Check");
+            hideMergeCommits.Click += (_, ev) =>
+            {
+                histories.ToggleShowFlag(Models.HistoryShowFlags.HideMergeCommits);
                 ev.Handled = true;
             };
 
@@ -727,8 +749,10 @@ namespace SourceGit.Views
             menu.Items.Add(vertical);
             menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(showFlags);
+            menu.Items.Add(focusBranch);
             menu.Items.Add(reflog);
             menu.Items.Add(firstParentOnly);
+            menu.Items.Add(hideMergeCommits);
             menu.Items.Add(simplifyByDecoration);
             menu.Items.Add(new MenuItem() { Header = "-" });
             menu.Items.Add(order);
@@ -747,6 +771,17 @@ namespace SourceGit.Views
             menu.Items.Add(shaColumn);
             menu.Items.Add(authorTimeColumn);
             menu.Items.Add(commitTimeColumn);
+            menu.Items.Add(new MenuItem() { Header = "-" });
+            var showQuery = new MenuItem();
+            showQuery.Header = App.Text("Histories.ShowQuery");
+            showQuery.IsEnabled = histories.LatestQuery != null;
+            showQuery.Click += (_, ev) =>
+            {
+                if (histories.LatestQuery != null)
+                    this.ShowDialogAsync(new HistoryQuery { DataContext = histories.LatestQuery });
+                ev.Handled = true;
+            };
+            menu.Items.Add(showQuery);
             menu.Open(button);
         }
 

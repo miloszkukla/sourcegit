@@ -419,6 +419,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">파일 히스토리</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">변경 사항</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">내용</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git 활동</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">명령:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">이 세션에서 SourceGit이 직접 시작한 최근 Git 프로세스 4,096개를 표시합니다. 표준 입력과 출력은 기록하지 않습니다.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">개발 브랜치:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -473,6 +476,8 @@
   <x:String x:Key="Text.GitLFS.Track" xml:space="preserve">'{0}' 이름의 파일 추적</x:String>
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">모든 *{0} 파일 추적</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">커밋 선택</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">필터</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">환경 설정의 기록 커밋 수 제한까지 불러온 커밋을 필터링합니다.</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">작성자</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">작성 시간</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">커밋 시간</x:String>
@@ -483,8 +488,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">현재 브랜치만</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">현재 브랜치와 선택한 커밋</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">선택한 커밋만</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">커밋 목록 숨기기</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">커밋 목록 표시</x:String>
+  <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">상세 정보 최대화</x:String>
+  <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">상세 정보 복원</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0}개 커밋 선택됨</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">표시할 역</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">작업 디렉터리:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">열 필터는 이 쿼리 이후에 적용됩니다.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">기록 쿼리</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">'Ctrl' 또는 'Shift' 키를 누른 채로 여러 커밋을 선택하세요.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">⌘ 또는 ⇧ 키를 누른 채로 여러 커밋을 선택하세요.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">팁:</x:String>
@@ -631,6 +643,7 @@
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">테마</x:String>
   <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">테마 재정의</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">스크롤바 자동 숨기기 사용</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ColorDiffLineNumbers" xml:space="preserve">추가 및 삭제된 줄의 줄 번호에 색상 표시</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">제목 표시줄에서 고정 탭 너비 사용</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">네이티브 윈도우 프레임 사용</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">DIFF/MERGE 도구</x:String>
@@ -652,6 +665,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">커밋 그래프에 상대 시간 표시</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">커밋 그래프에 태그 표시</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">제목 가이드 길이</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">커밋 메시지에 80자 가이드 표시</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24시간 형식</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">커밋 그래프에서 축약 브랜치 이름 사용</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">GitHub 스타일 기본 아바타 생성</x:String>
@@ -751,9 +765,11 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">정리 (GC &amp; Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">이 저장소에 대해 `git gc` 명령을 실행합니다.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">모두 지우기</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">지우기</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">모든 스태시 지우기</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">이 저장소 설정</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">계속</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">현재 브랜치와 업스트림만</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">활성화하면 브랜치 및 태그 필터가 지워집니다. 필터를 추가하면 이 옵션이 비활성화됩니다.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">사용자 지정 작업</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">사용자 지정 작업 없음</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">모든 변경 사항 폐기</x:String>
@@ -763,6 +779,7 @@
   <x:String x:Key="Text.Repository.FilterCommits.Default" xml:space="preserve">설정 안 함</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">커밋 그래프에서 숨기기</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">커밋 그래프에서 필터링</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">병합 커밋 숨기기</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">레이아웃</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">수평</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">수직</x:String>
@@ -867,6 +884,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">스태시 삭제</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">삭제:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">스태시</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">스태시와 변경 사항 표시</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">스태시와 변경 사항 숨기기</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">변경 사항</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">스태시</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">통계</x:String>
@@ -938,6 +957,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">기본 복제 디렉터리의 저장소 다시 스캔</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">저장소 검색...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">로컬 변경 사항</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">스테이징된 변경과 스테이징되지 않은 변경 표시</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">스테이징된 변경과 스테이징되지 않은 변경 숨기기</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git 무시</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">모든 *{0} 파일 무시</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">같은 폴더의 *{0} 파일 무시</x:String>
@@ -962,12 +983,17 @@
   <x:String x:Key="Text.WorkingCopy.Conflicts.Resolved" xml:space="preserve">파일 충돌 해결됨</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseMine" xml:space="preserve">내 것 사용</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseTheirs" xml:space="preserve">상대방 것 사용</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">추적하지 않는 파일 제외</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">커밋 패널 숨기기</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">커밋 패널 표시</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">추적하지 않는 파일 포함</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">최근 입력한 메시지 없음</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">커밋 템플릿 없음</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">검증 안 함</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (pre-commit 및 commit-msg 훅 건너뛰기)</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">작성자 리셋</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">서명(SignOff)</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (커밋하는 사람의 이름과 이메일이 포함된 Signed-off-by 줄 추가)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">스테이징됨</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">언스테이지</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">모두 언스테이지</x:String>

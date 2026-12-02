@@ -21,6 +21,7 @@
                                 Text="{Binding #ThisControl.CommitMessage, Mode=TwoWay}"
                                 PlaceholderText="{DynamicResource Text.CommitMessageTextBox.Placeholder}"
                                 SubjectGuideLength="{Binding Source={x:Static vm:Preferences.Instance}, Path=SubjectGuideLength, Mode=OneWay}"
+                                ShowBodyGuide="{Binding Source={x:Static vm:Preferences.Instance}, Path=ShowCommitMessageBodyGuide, Mode=OneWay}"
                                 GuideLineBrush="{DynamicResource Brush.Border2}"
                                 FontFamily="{DynamicResource Fonts.Monospace}">
           <v:CommitMessageTextBox.Styles>

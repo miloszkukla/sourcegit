@@ -12,18 +12,18 @@
              x:Name="ThisControl">
   <v:HistoriesLayout UseHorizontal="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseTwoColumnsLayoutInHistories}">
     <v:HistoriesLayout.RowDefinitions>
-      <RowDefinition Height="{Binding TopArea, Mode=TwoWay}" MinHeight="100"/>
-      <RowDefinition Height="3"/>
+      <RowDefinition Height="{Binding TopArea, Mode=TwoWay}" MinHeight="{Binding HistoryAreaMinSize}"/>
+      <RowDefinition Height="{Binding HistorySplitterSize}"/>
       <RowDefinition Height="{Binding BottomArea, Mode=TwoWay}" MinHeight="28"/>
     </v:HistoriesLayout.RowDefinitions>
 
     <v:HistoriesLayout.ColumnDefinitions>
-      <ColumnDefinition Width="{Binding LeftArea, Mode=TwoWay}" MinWidth="100"/>
-      <ColumnDefinition Width="3"/>
+      <ColumnDefinition Width="{Binding LeftArea, Mode=TwoWay}" MinWidth="{Binding HistoryAreaMinSize}"/>
+      <ColumnDefinition Width="{Binding HistorySplitterSize}"/>
       <ColumnDefinition Width="{Binding RightArea, Mode=TwoWay}" MinWidth="100"/>
     </v:HistoriesLayout.ColumnDefinitions>
 
-    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3">
+    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" IsVisible="{Binding !IsMaximizeDetails}">
       <v:HistoriesCommitList x:Name="CommitListContainer"
                              Classes="static_scrollbar"
                              ScrollViewer.AllowAutoHide="False"
@@ -31,7 +31,7 @@
                              ItemsSource="{Binding Commits, Mode=OneWay}"
                              TotalCommits="{Binding Commits.Count, Mode=OneWay}"
                              SelectedCommits="{Binding SelectedCommits, Mode=TwoWay}"
-                             ColumnHeaderHeight="24"
+                             ColumnHeaderHeight="{Binding CommitHeaderHeight}"
                              RowHeight="26"
                              LayoutUpdated="OnCommitListLayoutUpdated"
                              ContextRequested="OnCommitListContextRequested"
@@ -105,9 +105,14 @@
         <DataGrid.Columns>
           <DataGridTemplateColumn Width="*" IsReadOnly="True">
             <DataGridTemplateColumn.Header>
-              <Border Padding="48,0">
-                <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.GraphAndSubject}" HorizontalAlignment="Center"/>
-              </Border>
+              <StackPanel>
+                <Border Height="24" Padding="72,0">
+                  <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.GraphAndSubject}" HorizontalAlignment="Center"/>
+                </Border>
+                <TextBox Height="24" Margin="2,0,2,2" Padding="4,0" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="{DynamicResource Text.Histories.Header.GraphAndSubject}"
+                         IsVisible="{Binding IsColumnFilterVisible}" Text="{Binding SubjectFilter, Mode=TwoWay}"/>
+              </StackPanel>
             </DataGridTemplateColumn.Header>
 
             <DataGridTemplateColumn.CellTemplate>
@@ -157,7 +162,12 @@
 
           <DataGridTemplateColumn MinWidth="80" IsReadOnly="True" IsVisible="{Binding IsAuthorColumnVisible, Mode=OneWay}">
             <DataGridTemplateColumn.Header>
-              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.Author}" HorizontalAlignment="Center"/>
+              <StackPanel>
+                <TextBlock Height="24" Classes="table_header" Text="{DynamicResource Text.Histories.Header.Author}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBox Height="24" Margin="2,0,2,2" Padding="4,0" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="{DynamicResource Text.Histories.Header.Author}"
+                         IsVisible="{Binding IsColumnFilterVisible}" Text="{Binding AuthorFilter, Mode=TwoWay}"/>
+              </StackPanel>
             </DataGridTemplateColumn.Header>
 
             <DataGridTemplateColumn.CellTemplate>
@@ -185,7 +195,12 @@
 
           <DataGridTemplateColumn MinWidth="100" IsReadOnly="True" IsVisible="{Binding IsSHAColumnVisible, Mode=OneWay}">
             <DataGridTemplateColumn.Header>
-              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.SHA}" HorizontalAlignment="Center"/>
+              <StackPanel>
+                <TextBlock Height="24" Classes="table_header" Text="{DynamicResource Text.Histories.Header.SHA}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBox Height="24" Margin="2,0,2,2" Padding="4,0" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="{DynamicResource Text.Histories.Header.SHA}"
+                         IsVisible="{Binding IsColumnFilterVisible}" Text="{Binding SHAFilter, Mode=TwoWay}"/>
+              </StackPanel>
             </DataGridTemplateColumn.Header>
 
             <DataGridTemplateColumn.CellTemplate>
@@ -202,7 +217,12 @@
 
           <DataGridTemplateColumn MinWidth="160" IsReadOnly="True" IsVisible="{Binding IsAuthorTimeColumnVisible, Mode=OneWay}">
             <DataGridTemplateColumn.Header>
-              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.AuthorTime}" HorizontalAlignment="Center"/>
+              <StackPanel>
+                <TextBlock Height="24" Classes="table_header" Text="{DynamicResource Text.Histories.Header.AuthorTime}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBox Height="24" Margin="2,0,2,2" Padding="4,0" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="{DynamicResource Text.Histories.Header.AuthorTime}"
+                         IsVisible="{Binding IsColumnFilterVisible}" Text="{Binding AuthorTimeFilter, Mode=TwoWay}"/>
+              </StackPanel>
             </DataGridTemplateColumn.Header>
 
             <DataGridTemplateColumn.CellTemplate>
@@ -222,7 +242,12 @@
 
           <DataGridTemplateColumn MinWidth="160" IsReadOnly="True" IsVisible="{Binding IsCommitTimeColumnVisible, Mode=OneWay}">
             <DataGridTemplateColumn.Header>
-              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.CommitTime}" HorizontalAlignment="Center"/>
+              <StackPanel>
+                <TextBlock Height="24" Classes="table_header" Text="{DynamicResource Text.Histories.Header.CommitTime}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBox Height="24" Margin="2,0,2,2" Padding="4,0" VerticalContentAlignment="Center"
+                         AutomationProperties.Name="{DynamicResource Text.Histories.Header.CommitTime}"
+                         IsVisible="{Binding IsColumnFilterVisible}" Text="{Binding CommitTimeFilter, Mode=TwoWay}"/>
+              </StackPanel>
             </DataGridTemplateColumn.Header>
 
             <DataGridTemplateColumn.CellTemplate>
@@ -272,11 +297,18 @@
             <Path Width="12" Height="12"
                   Data="{StaticResource Icons.Settings2}"/>
           </Button>
+
+          <ToggleButton Classes="line_path" Width="18" Height="18" VerticalAlignment="Center"
+                        IsChecked="{Binding IsColumnFilterVisible, Mode=TwoWay}"
+                        AutomationProperties.Name="{DynamicResource Text.Histories.Filter}"
+                        ToolTip.Tip="{DynamicResource Text.Histories.Filter.Tip}">
+            <Path Width="14" Height="14" Data="{StaticResource Icons.Filter}"/>
+          </ToggleButton>
         </StackPanel>
       </Border>
 
       <v:CommitGraph x:Name="CommitGraph"
-                     Margin="0,24,0,0"
+                     Margin="{Binding CommitGraphMargin}"
                      Graph="{Binding Graph}"
                      DotBrush="{DynamicResource Brush.Contents}"
                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
@@ -307,6 +339,7 @@
                   Background="Transparent"
                   BorderBrush="{DynamicResource Brush.Border0}"
                   Focusable="False"
+                  IsVisible="{Binding !IsMaximizeDetails}"
                   IsEnabled="{Binding #ThisControl.IsDetailsPanelExpanded, Mode=OneWay}"/>
 
     <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" >
@@ -430,6 +463,8 @@
                 Padding="0"
                 IsVisible="{Binding IsOpenAsStandaloneVisible, Mode=OneWay}"
                 Click="OnOpenDetailsAsStandalone"
+                ToolTip.Placement="Top"
+                ToolTip.VerticalOffset="0"
                 HotKey="{OnPlatform Ctrl+N, macOS=⌘+N}">
           <ToolTip.Tip>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -448,6 +483,8 @@
                       Width="28" Height="28"
                       Padding="0"
                       HotKey="{OnPlatform Ctrl+J, macOS=⌘+J}"
+                      ToolTip.Placement="Top"
+                      ToolTip.VerticalOffset="0"
                       IsChecked="{Binding IsCollapseDetails, Mode=TwoWay}"
                       IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=UseTwoColumnsLayoutInHistories, Mode=OneWay, Converter={x:Static BoolConverters.Not}}">
           <ToolTip.Tip>
@@ -461,6 +498,28 @@
             </StackPanel>
           </ToolTip.Tip>
           <Path Width="14" Height="14" Data="{StaticResource Icons.CollapseToBottom}"/>
+        </ToggleButton>
+
+        <ToggleButton Classes="line_path"
+                      Width="28" Height="28"
+                      Padding="0"
+                      ToolTip.Placement="Top"
+                      ToolTip.VerticalOffset="0"
+                      IsChecked="{Binding IsMaximizeDetails, Mode=TwoWay}">
+          <ToggleButton.Styles>
+            <Style Selector="ToggleButton">
+              <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Histories.MaximizeDetails}"/>
+              <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Histories.MaximizeDetails}"/>
+            </Style>
+            <Style Selector="ToggleButton:checked">
+              <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.Histories.RestoreDetails}"/>
+              <Setter Property="AutomationProperties.Name" Value="{DynamicResource Text.Histories.RestoreDetails}"/>
+            </Style>
+          </ToggleButton.Styles>
+          <Grid>
+            <Path Width="14" Height="14" Data="{StaticResource Icons.Window.Maximize}" IsVisible="{Binding !IsMaximizeDetails}"/>
+            <Path Width="14" Height="14" Data="{StaticResource Icons.Window.Restore}" IsVisible="{Binding IsMaximizeDetails}"/>
+          </Grid>
         </ToggleButton>
       </StackPanel>
     </Grid>

@@ -420,6 +420,9 @@
   <x:String x:Key="Text.FileHistory" xml:space="preserve">היסטוריית קובץ</x:String>
   <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">שנה</x:String>
   <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">תוכן</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">פעילות Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">פקודה:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">מציג עד 4,096 תהליכי Git אחרונים ש-SourceGit הפעיל ישירות בהפעלה זו. קלט ופלט אינם נשמרים.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch לפיתוח:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -474,6 +477,8 @@
   <x:String x:Key="Text.GitLFS.Track" xml:space="preserve">מעקב אחר קבצים בשם '{0}'</x:String>
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">מעקב אחר כל הקבצים *{0}</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">בחר Commit</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">סינון</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">סינון ה-commits שנטענו, עד למגבלת ההיסטוריה בהעדפות.</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">AUTHOR</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">זמן AUTHOR</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">זמן COMMIT</x:String>
@@ -484,8 +489,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">ה־Branch הנוכחי בלבד</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">ה־Branch הנוכחי ו־Commits שנבחרו</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Commits שנבחרו בלבד</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">הסתרת רשימת ה-commits</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">הצגת רשימת ה-commits</x:String>
+  <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">הגדלת פרטים</x:String>
+  <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">שחזור פרטים</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">נבחרו {0} COMMITS</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">הצג עמודות</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">תיקיית עבודה:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">מסנני עמודות מוחלים לאחר השאילתה.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">שאילתת ההיסטוריה</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">החזק 'Ctrl' או 'Shift' לבחירת מספר commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">החזק ⌘ או ⇧ לבחירת מספר commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">טיפים:</x:String>
@@ -628,6 +640,7 @@
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">ערכת נושא</x:String>
   <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">דריסות ערכת נושא</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">שימוש בפסי גלילה המוסתרים אוטומטית</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ColorDiffLineNumbers" xml:space="preserve">צביעת מספרי שורות שנוספו או נמחקו</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">רוחב לשונית קבוע בשורת הכותרת</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">שימוש במסגרת חלון מקומית</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">כלי DIFF/MERGE</x:String>
@@ -649,6 +662,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">הצג זמן יחסי בגרף ה־commits</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">הצג tags בגרף ה־commits</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">אורך מנחה ל־Subject</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">הצג קו מנחה של 80 תווים בהודעות commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24 שעות</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">צור אווטאר ברירת מחדל בסגנון GitHub</x:String>
   <x:String x:Key="Text.Preferences.Git" xml:space="preserve">GIT</x:String>
@@ -743,9 +757,11 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">נקה (GC ו־Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">הרץ `git gc` עבור המאגר.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">נקה הכול</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">נקה</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">נקה את כל ה-stashes</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">הגדר מאגר זה</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">המשך</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">הענף הנוכחי וענף המעקב בלבד</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">הפעלה מנקה מסנני ענפים ותגיות. הוספת מסנן משביתה אפשרות זו.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">פעולות מותאמות אישית</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">אין פעולות מותאמות אישית</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">השלך כל השינויים</x:String>
@@ -755,6 +771,7 @@
   <x:String x:Key="Text.Repository.FilterCommits.Default" xml:space="preserve">לא מוגדר</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">הסתר בגרף ה־commits</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">סינון בגרף ה־commits</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">הסתרת קומיטים של מיזוג</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">פריסה</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">אופקי</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">אנכי</x:String>
@@ -859,6 +876,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">מחק Stash</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">מחק:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">STASHES</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">הצג stashes ושינויים</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">הסתר stashes ושינויים</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">שינויים</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">סטטיסטיקות</x:String>
@@ -930,6 +949,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">סרוק מחדש של מאגרים בתיקיית ה־Clone ברירת מחדל</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">חיפוש מאגרים...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">שינויים מקומיים</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">הצג שינויים שהוכנו ושלא הוכנו</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">הסתר שינויים שהוכנו ושלא הוכנו</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">התעלמות מכל הקבצים *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">התעלמות מקבצי *{0} באותה תיקייה</x:String>
@@ -954,12 +975,17 @@
   <x:String x:Key="Text.WorkingCopy.Conflicts.Resolved" xml:space="preserve">קונפליקטי הקובץ נפתרו</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseMine" xml:space="preserve">שימוש בשלי</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseTheirs" xml:space="preserve">שימוש בשלהם</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">החרג קבצים UNTRACKED</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">הסתר את חלונית ה-commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">הצג את חלונית ה-commit</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">כולל קבצים UNTRACKED</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">אין הודעות שהוזנו לאחרונה</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">אין תבניות commit</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">No-Verify</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (דילוג על ה-hooks של pre-commit ו-commit-msg)</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Reset ל־Author</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">SignOff</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (הוספת שורת Signed-off-by עם השם והדוא״ל של מבצע ה-commit)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">STAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">UNSTAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">UNSTAGE לכול</x:String>

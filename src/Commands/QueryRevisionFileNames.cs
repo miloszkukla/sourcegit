@@ -21,7 +21,7 @@ namespace SourceGit.Commands
             {
                 using var proc = new Process();
                 proc.StartInfo = CreateGitStartInfo(true);
-                proc.Start();
+                StartGitProcess(proc);
 
                 while (await proc.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { Length: > 0 } line)
                     outs.Add(line);

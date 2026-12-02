@@ -277,15 +277,6 @@
             <!-- Sidebar (Branches/Remotes/Tags/Submodules/Worktrees) -->
             <Grid Grid.Column="0" RowDefinitions="Auto,*" IsVisible="{Binding #ThisControl.IsNormalSidebarVisible, Mode=OneWay}">
               <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
-                <!-- Hide Sidebar -->
-                <ToggleButton Grid.Column="0"
-                              Classes="sidebar_expander"
-                              Width="32"
-                              Margin="0,6,0,0"
-                              VerticalAlignment="Center"
-                              IsVisible="{Binding IsWorkingCopyVisible, Mode=OneWay}"
-                              IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=TwoWay}"/>
-
                 <!-- Filter Branches/Tags/Submodules -->
                 <TextBox Grid.Column="1"
                          x:Name="FilterBox"
@@ -631,7 +622,7 @@
                                 IsVisible="{Binding #ThisControl.IsCommitSearchPanelVisible, Mode=OneWay}"/>
 
             <!-- Splitter -->
-            <GridSplitter Grid.Column="1"
+            <GridSplitter x:Name="RepositorySidebarSplitter" Grid.Column="1"
                           Width="3" MinWidth="3" MaxWidth="3"
                           HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           Background="Transparent"

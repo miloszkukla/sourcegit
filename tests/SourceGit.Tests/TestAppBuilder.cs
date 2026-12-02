@@ -25,6 +25,12 @@ namespace SourceGit.Tests
             Native.OS.BasicDirectories.CacheDir = Path.Combine(TemporaryDirectory, "cache");
             Directory.CreateDirectory(Native.OS.BasicDirectories.ConfigDir);
             Directory.CreateDirectory(Native.OS.BasicDirectories.CacheDir);
+            // The desktop lifetime normally initializes this path along with the
+            // avatar download worker, which headless tests must not start.
+            var avatarStore = Path.Combine(Native.OS.BasicDirectories.CacheDir, "avatars");
+            Directory.CreateDirectory(avatarStore);
+            typeof(Models.AvatarManager).GetField("_storePath", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .SetValue(Models.AvatarManager.Instance, avatarStore);
         }
 
         public static AppBuilder BuildAvaloniaApp()

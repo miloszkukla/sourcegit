@@ -471,6 +471,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">サブモジュール</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">シンボリックリンク</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">不明</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Git アクティビティ</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">コマンド:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">このセッションで SourceGit が直接起動した最新 4,096 件の Git プロセスを表示します。標準入力と出力は記録されません。</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git フロー</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">開発ブランチ:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">新機能の実装:</x:String>
@@ -532,6 +535,8 @@
   <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">{0} - {1} 行</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">コミットを選択</x:String>
   <x:String x:Key="Text.Histories.AdvancedOptions" xml:space="preserve">詳細オプション</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">フィルター</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">設定の履歴コミット数を上限として、読み込まれたコミットをフィルターします。</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">著者</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">著者の日時</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">コミット日時</x:String>
@@ -543,8 +548,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">現在のブランチ &amp; 選択したコミット</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">選択したコミットのみ</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">選択したコミットかつ最初の親コミットのみ</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">コミット一覧を非表示</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">コミット一覧を表示</x:String>
+  <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">詳細を最大化</x:String>
+  <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">詳細を元に戻す</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} コミットを選択しました</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">表示する列</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">作業ディレクトリ:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">列フィルターはこのクエリの後に適用されます。</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">履歴クエリ</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">'Ctrl' または 'Shift' キーを押しながらで、複数のコミットを選択できます。</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">⌘ または ⇧ キーを押しながらで、複数のコミットを選択できます。</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">ヒント:</x:String>
@@ -700,6 +712,7 @@
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">テーマ</x:String>
   <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">テーマの上書き</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">自動的にスクロールバーを隠す</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ColorDiffLineNumbers" xml:space="preserve">追加・削除された行の行番号を色付けする</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">タイトルバーに固定タブ幅を使用</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">ネイティブなウィンドウフレームを使用</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">差分/マージツール</x:String>
@@ -722,6 +735,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">コミットグラフを相対時間で表記</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">コミットグラフにタグを表示</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">適切とするコミットタイトルの長さ</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">コミットメッセージに80文字のガイドを表示</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24 時間</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">コミットグラフのブランチ名をまとめる</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">GitHub のような既定のアバターを生成</x:String>
@@ -824,9 +838,11 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">クリーンアップ (GC &amp; Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">このリポジトリに `git gc` コマンドを実行します。</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">すべて消去</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">消去</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">すべてのスタッシュを消去</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">このリポジトリの設定</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">続行</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">現在のブランチと上流ブランチのみ</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">有効にするとブランチとタグのフィルターが解除されます。フィルターを追加するとこのオプションは無効になります。</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">カスタムアクション</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">カスタムアクションがありません</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">すべての変更を破棄</x:String>
@@ -844,6 +860,7 @@
 このボタンをクリックすると、コミット履歴の絞り込み条件がすべて消去され、現在のブランチとその上流ブランチに属するコミットのみが `ダッシュボード` ページの一覧に表示されます。
 
 手動でブランチ/タグの絞り込み条件を追加すると、この機能は自動的に無効化されます。</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">マージコミットを非表示</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">レイアウト</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">水平</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">垂直</x:String>
@@ -972,6 +989,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">スタッシュを削除</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">削除:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">スタッシュ</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">スタッシュと変更を表示</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">スタッシュと変更を非表示</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">変更</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">スタッシュ</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">統計</x:String>
@@ -1060,6 +1079,8 @@
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">リポジトリを検索...</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">ようこそページを開いたときにリポジトリの状態を確認</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">ローカルの変更</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">ステージ済みと未ステージの変更を表示</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">ステージ済みと未ステージの変更を非表示</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">無視</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">*{0} ファイルをすべて無視</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">同じフォルダーの *{0} ファイルを無視</x:String>
@@ -1089,14 +1110,19 @@
   <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">すべて破棄</x:String>
   <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">サイドバーを表示</x:String>
   <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">変更を絞り込み...</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">未追跡のファイルを除外する</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">コミットパネルを非表示</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">コミットパネルを表示</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">未追跡のファイルを含める</x:String>
   <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">イシューへのリンク</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">最近の入力メッセージはありません</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">コミットテンプレートがありません</x:String>
   <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">コミットメッセージにイシューへのリンクは見つかりません</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">検証しない</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (pre-commit と commit-msg フックをスキップ)</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">著者をリセット</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">署名の行を追記</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (コミットする人の名前とメールアドレスを含む Signed-off-by 行を追加)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">ステージに上げたファイル</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">ステージから降ろす</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">すべてステージから降ろす</x:String>

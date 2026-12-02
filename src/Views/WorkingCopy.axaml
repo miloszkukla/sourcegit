@@ -8,15 +8,30 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="SourceGit.Views.WorkingCopy"
              x:DataType="vm:WorkingCopy">
+  <UserControl.Styles>
+    <Style Selector="ToggleButton.untracked_filter">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.IncludeUntracked}"/>
+    </Style>
+    <Style Selector="ToggleButton.untracked_filter:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.ExcludeUntracked}"/>
+    </Style>
+    <Style Selector="ToggleButton.commit_pane_toggle">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.HideCommitPane}"/>
+    </Style>
+    <Style Selector="ToggleButton.commit_pane_toggle:checked">
+      <Setter Property="ToolTip.Tip" Value="{DynamicResource Text.WorkingCopy.ShowCommitPane}"/>
+    </Style>
+  </UserControl.Styles>
   <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="300"/>
-      <ColumnDefinition Width="4"/>
+      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.VisibleWorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftMinWidth}"/>
+      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyDividerWidth}"/>
       <ColumnDefinition Width="*" MinWidth="470"/>
     </Grid.ColumnDefinitions>
 
     <!-- Left -->
-    <Grid Grid.Column="0" Background="{DynamicResource Brush.Window}">
+    <Grid Grid.Column="0" x:Name="ChangesPanelGrid" Background="{DynamicResource Brush.Window}"
+          IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyPaneCollapsed}">
       <Grid.RowDefinitions>
         <RowDefinition Height="36" MinHeight="36" MaxHeight="36"/>
         <RowDefinition Height="*" MinHeight="100"/>
@@ -27,13 +42,6 @@
       <!-- Search Filter -->
       <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
         <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-          <ToggleButton Grid.Column="0"
-                        Classes="sidebar_expander"
-                        Width="32"
-                        VerticalAlignment="Center"
-                        IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=OneWay}"
-                        IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=TwoWay}"/>
-          
           <TextBox Grid.Column="1"
                    x:Name="LocalChangesSearchBox"
                    Height="24"
@@ -87,11 +95,12 @@
         <!-- Unstaged Toolbar -->
         <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
           <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
-            <Path Grid.Column="0" Margin="8,0,0,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG2}" Data="{StaticResource Icons.Changes}"/>
-            <TextBlock Grid.Column="1" Foreground="{DynamicResource Brush.FG2}" FontWeight="Bold" Margin="4,0,0,0">
-              <Run Text="{DynamicResource Text.WorkingCopy.Unstaged}"/>
-              <Run Text="{Binding UnstagedCountInfo, Mode=OneWay}"/>
-            </TextBlock>
+            <ToggleButton Grid.Column="0" Grid.ColumnSpan="2" x:Name="UnstagedExpander" Classes="group_expander" IsChecked="True" Click="OnChangePanelToggled">
+              <TextBlock Foreground="{DynamicResource Brush.FG2}" FontWeight="Bold">
+                <Run Text="{DynamicResource Text.WorkingCopy.Unstaged}"/>
+                <Run Text="{Binding UnstagedCountInfo, Mode=OneWay}"/>
+              </TextBlock>
+            </ToggleButton>
             <v:LoadingIcon Grid.Column="2" Width="14" Height="14" Margin="8,0,0,0" IsVisible="{Binding IsStaging}"/>
 
             <Button Grid.Column="4"
@@ -103,9 +112,8 @@
               <Path Width="14" Height="14" Data="{StaticResource Icons.File.Ignore}"/>
             </Button>
             <ToggleButton Grid.Column="5"
-                          Classes="toggle_untracked"
+                          Classes="toggle_untracked untracked_filter"
                           Width="26" Height="14"
-                          ToolTip.Tip="{DynamicResource Text.WorkingCopy.IncludeUntracked}"
                           IsChecked="{Binding IncludeUntracked, Mode=TwoWay}"/>
             <Button Grid.Column="6"
                     Classes="icon_button"
@@ -157,6 +165,7 @@
         <!-- Unstaged Changes -->
         <v:ChangeCollectionView Grid.Row="1"
                                 x:Name="UnstagedChangesView"
+                                IsVisible="{Binding #UnstagedExpander.IsChecked}"
                                 IsUnstagedChange="True"
                                 Background="{DynamicResource Brush.Contents}"
                                 ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
@@ -170,6 +179,7 @@
 
       <!-- Splitter -->
       <GridSplitter Grid.Row="2"
+                    x:Name="ChangesPanelSplitter"
                     MinHeight="1"
                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                     Background="{DynamicResource Brush.Border0}"
@@ -180,11 +190,12 @@
         <!-- Staged Toolbar -->
         <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
           <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
-            <Path Grid.Column="0" Margin="8,0,0,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG2}" Data="{StaticResource Icons.Changes}"/>
-            <TextBlock Grid.Column="1" Foreground="{DynamicResource Brush.FG2}" FontWeight="Bold" Margin="4,0,0,0">
-              <Run Text="{DynamicResource Text.WorkingCopy.Staged}"/>
-              <Run Text="{Binding StagedCountInfo, Mode=OneWay}"/>
-            </TextBlock>
+            <ToggleButton Grid.Column="0" Grid.ColumnSpan="2" x:Name="StagedExpander" Classes="group_expander" IsChecked="True" Click="OnChangePanelToggled">
+              <TextBlock Foreground="{DynamicResource Brush.FG2}" FontWeight="Bold">
+                <Run Text="{DynamicResource Text.WorkingCopy.Staged}"/>
+                <Run Text="{Binding StagedCountInfo, Mode=OneWay}"/>
+              </TextBlock>
+            </ToggleButton>
             <v:LoadingIcon Grid.Column="2" Width="14" Height="14" Margin="8,0,0,0" IsVisible="{Binding IsUnstaging}"/>
             <Button Grid.Column="4" Classes="icon_button" Width="26" Height="14" Padding="0" Click="OnUnstageSelectedButtonClicked">
               <ToolTip.Tip>
@@ -218,6 +229,7 @@
         <!-- Staged Changes -->
         <v:ChangeCollectionView Grid.Row="1"
                                 x:Name="StagedChangesView"
+                                IsVisible="{Binding #StagedExpander.IsChecked}"
                                 IsUnstagedChange="False"
                                 Background="{DynamicResource Brush.Contents}"
                                 ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
@@ -236,20 +248,21 @@
                   Background="Transparent"
                   BorderThickness="1,0,0,0"
                   BorderBrush="{DynamicResource Brush.Border0}"
+                  IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyPaneCollapsed}"
                   Focusable="False"/>
 
     <!-- Right -->
     <Grid Grid.Column="2" Margin="4,4,6,0">
       <Grid.RowDefinitions>
         <RowDefinition Height="*" MinHeight="100"/>
-        <RowDefinition Height="4"/>
-        <RowDefinition Height="128" MinHeight="100"/>
-        <RowDefinition Height="40"/>
+        <RowDefinition Height="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyCommitSplitterHeight}"/>
+        <RowDefinition Height="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.VisibleWorkingCopyCommitHeight, Mode=TwoWay}" MinHeight="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyCommitMinHeight}"/>
+        <RowDefinition Height="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyCommitOptionsHeight}"/>
       </Grid.RowDefinitions>
 
       <!-- Select Change Detail -->
       <Grid Grid.Row="0">
-        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !IsLoading}">
           <Path Width="64" Height="64" Data="{StaticResource Icons.Diff}" Fill="{DynamicResource Brush.FG2}"/>
           <TextBlock Margin="0,16,0,0"
                      Text="{DynamicResource Text.Diff.Welcome}"
@@ -269,28 +282,32 @@
             </DataTemplate>
           </ContentControl.DataTemplates>
         </ContentControl>
+        <v:LoadingIcon Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}" IsHitTestVisible="False"/>
       </Grid>
 
       <!-- Splitter -->
       <GridSplitter Grid.Row="1" MinHeight="1"
                     HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                     Background="Transparent"
+                    IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}"
                     Focusable="False"/>
 
       <!-- Commit Message -->
       <v:CommitMessageToolBox Grid.Row="2"
                               ShowAdvancedOptions="True"
+                              IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}"
                               CommitMessage="{Binding CommitMessage, Mode=TwoWay}"/>
 
       <!-- Commit Options -->
-      <Grid Grid.Row="3" VerticalAlignment="Center" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+      <Grid Grid.Row="3" VerticalAlignment="Center" Margin="0,0,44,0" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto"
+            IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}">
         <CheckBox Grid.Column="0"
                   Height="24"
                   Margin="1,0,0,0"
                   HorizontalAlignment="Left"
                   IsChecked="{Binding EnableSignOff, Mode=TwoWay}"
                   Content="{DynamicResource Text.WorkingCopy.SignOff}"
-                  ToolTip.Tip="--signoff"
+                  ToolTip.Tip="{DynamicResource Text.WorkingCopy.SignOff.Tip}"
                   ToolTip.Placement="Top"
                   ToolTip.VerticalOffset="0"/>
 
@@ -300,7 +317,7 @@
                   HorizontalAlignment="Left"
                   IsChecked="{Binding NoVerifyOnCommit, Mode=TwoWay}"
                   Content="{DynamicResource Text.WorkingCopy.NoVerify}"
-                  ToolTip.Tip="--no-verify"
+                  ToolTip.Tip="{DynamicResource Text.WorkingCopy.NoVerify.Tip}"
                   ToolTip.Placement="Top"
                   ToolTip.VerticalOffset="0"/>
 
@@ -481,6 +498,17 @@
           </Button.IsVisible>
         </Button>
       </Grid>
+
+      <Border Grid.Row="3" Width="1" Margin="0,0,32,0"
+              HorizontalAlignment="Right" VerticalAlignment="Stretch" Background="{DynamicResource Brush.Border2}"
+              IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=!Layout.IsWorkingCopyCommitPaneCollapsed}"/>
+
+      <ToggleButton Grid.Row="3" Classes="line_path commit_pane_toggle"
+                    Width="28" Height="28" HorizontalAlignment="Right" VerticalAlignment="Bottom" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    ToolTip.Placement="Top" ToolTip.VerticalOffset="0"
+                    IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsWorkingCopyCommitPaneCollapsed, Mode=TwoWay}">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.CollapseToBottom}"/>
+      </ToggleButton>
     </Grid>
   </Grid>
 </UserControl>

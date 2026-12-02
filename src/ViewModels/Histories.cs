@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 
+using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Threading;
@@ -55,6 +56,12 @@ namespace SourceGit.ViewModels
             get => !_repo.UIStates.FocusOnCurrentBranch;
         }
 
+        public bool FocusOnCurrentBranch
+        {
+            get => _repo.FocusOnCurrentBranch;
+            set => _repo.FocusOnCurrentBranch = value;
+        }
+
         public bool IsAuthorColumnVisible
         {
             get => _repo.UIStates.IsAuthorColumnVisibleInHistory;
@@ -63,6 +70,8 @@ namespace SourceGit.ViewModels
                 if (_repo.UIStates.IsAuthorColumnVisibleInHistory != value)
                 {
                     _repo.UIStates.IsAuthorColumnVisibleInHistory = value;
+                    if (!value)
+                        AuthorFilter = string.Empty;
                     OnPropertyChanged();
                 }
             }
@@ -76,6 +85,8 @@ namespace SourceGit.ViewModels
                 if (_repo.UIStates.IsSHAColumnVisibleInHistory != value)
                 {
                     _repo.UIStates.IsSHAColumnVisibleInHistory = value;
+                    if (!value)
+                        SHAFilter = string.Empty;
                     OnPropertyChanged();
                 }
             }
@@ -89,6 +100,8 @@ namespace SourceGit.ViewModels
                 if (_repo.UIStates.IsAuthorTimeColumnVisibleInHistory != value)
                 {
                     _repo.UIStates.IsAuthorTimeColumnVisibleInHistory = value;
+                    if (!value)
+                        AuthorTimeFilter = string.Empty;
                     OnPropertyChanged();
                 }
             }
@@ -102,8 +115,90 @@ namespace SourceGit.ViewModels
                 if (_repo.UIStates.IsCommitTimeColumnVisibleInHistory != value)
                 {
                     _repo.UIStates.IsCommitTimeColumnVisibleInHistory = value;
+                    if (!value)
+                        CommitTimeFilter = string.Empty;
                     OnPropertyChanged();
                 }
+            }
+        }
+
+        public bool IsColumnFilterVisible
+        {
+            get => _isColumnFilterVisible;
+            set
+            {
+                if (!SetProperty(ref _isColumnFilterVisible, value))
+                    return;
+
+                OnPropertyChanged(nameof(CommitHeaderHeight));
+                OnPropertyChanged(nameof(CommitGraphMargin));
+                if (!value)
+                {
+                    _subjectFilter = string.Empty;
+                    _authorFilter = string.Empty;
+                    _shaFilter = string.Empty;
+                    _authorTimeFilter = string.Empty;
+                    _commitTimeFilter = string.Empty;
+                    OnPropertyChanged(nameof(SubjectFilter));
+                    OnPropertyChanged(nameof(AuthorFilter));
+                    OnPropertyChanged(nameof(SHAFilter));
+                    OnPropertyChanged(nameof(AuthorTimeFilter));
+                    OnPropertyChanged(nameof(CommitTimeFilter));
+                    ApplyColumnFilters();
+                }
+            }
+        }
+
+        public double CommitHeaderHeight => IsColumnFilterVisible ? 50 : 24;
+        public Thickness CommitGraphMargin => new(0, CommitHeaderHeight, 0, 0);
+
+        public string SubjectFilter
+        {
+            get => _subjectFilter;
+            set
+            {
+                if (SetProperty(ref _subjectFilter, value ?? string.Empty))
+                    ApplyColumnFilters();
+            }
+        }
+
+        public string AuthorFilter
+        {
+            get => _authorFilter;
+            set
+            {
+                if (SetProperty(ref _authorFilter, value ?? string.Empty))
+                    ApplyColumnFilters();
+            }
+        }
+
+        public string SHAFilter
+        {
+            get => _shaFilter;
+            set
+            {
+                if (SetProperty(ref _shaFilter, value ?? string.Empty))
+                    ApplyColumnFilters();
+            }
+        }
+
+        public string AuthorTimeFilter
+        {
+            get => _authorTimeFilter;
+            set
+            {
+                if (SetProperty(ref _authorTimeFilter, value ?? string.Empty))
+                    ApplyColumnFilters();
+            }
+        }
+
+        public string CommitTimeFilter
+        {
+            get => _commitTimeFilter;
+            set
+            {
+                if (SetProperty(ref _commitTimeFilter, value ?? string.Empty))
+                    ApplyColumnFilters();
             }
         }
 
@@ -112,10 +207,23 @@ namespace SourceGit.ViewModels
             get => _commits;
             set
             {
-                GenerateGraph(value);
-                if (SetProperty(ref _commits, value))
-                    PostCommitsChanged();
+                _allCommits = value;
+                ApplyColumnFilters();
             }
+        }
+
+        public Models.HistoryQuery LatestQuery
+        {
+            get => _latestQuery;
+            private set => SetProperty(ref _latestQuery, value);
+        }
+
+        public void SetCommits(List<Models.Commit> commits, Dictionary<string, List<string>> graphParents, bool graphUnavailable, Models.HistoryQuery query)
+        {
+            _graphParents = graphParents;
+            _graphUnavailable = graphUnavailable;
+            LatestQuery = query;
+            Commits = commits;
         }
 
         public Models.CommitGraph Graph
@@ -183,29 +291,64 @@ namespace SourceGit.ViewModels
 
         public GridLength LeftArea
         {
-            get => _leftArea;
-            set => SetProperty(ref _leftArea, value);
+            get => _isMaximizeDetails ? new GridLength(0) : _leftArea;
+            set
+            {
+                if (!_isMaximizeDetails)
+                    SetProperty(ref _leftArea, value);
+            }
         }
 
         public GridLength RightArea
         {
-            get => _rightArea;
-            set => SetProperty(ref _rightArea, value);
+            get => _isMaximizeDetails ? new GridLength(1, GridUnitType.Star) : _rightArea;
+            set
+            {
+                if (!_isMaximizeDetails)
+                    SetProperty(ref _rightArea, value);
+            }
         }
 
         public GridLength TopArea
         {
-            get => _topArea;
-            set => SetProperty(ref _topArea, value);
+            get => _isMaximizeDetails ? new GridLength(0) : _topArea;
+            set
+            {
+                if (!_isMaximizeDetails)
+                    SetProperty(ref _topArea, value);
+            }
         }
 
         public GridLength BottomArea
         {
-            get => _isCollapseDetails ? new GridLength(28, GridUnitType.Pixel) : _bottomArea;
+            get => _isMaximizeDetails ? new GridLength(1, GridUnitType.Star) : _isCollapseDetails ? new GridLength(28, GridUnitType.Pixel) : _bottomArea;
             set
             {
-                if (!Preferences.Instance.UseTwoColumnsLayoutInHistories && !_isCollapseDetails)
+                if (!Preferences.Instance.UseTwoColumnsLayoutInHistories && !_isCollapseDetails && !_isMaximizeDetails)
                     SetProperty(ref _bottomArea, value);
+            }
+        }
+
+        public double HistoryAreaMinSize => _isMaximizeDetails ? 0 : 100;
+        public GridLength HistorySplitterSize => new(_isMaximizeDetails ? 0 : 3);
+
+        public bool IsMaximizeDetails
+        {
+            get => _isMaximizeDetails;
+            set
+            {
+                if (value && _isCollapseDetails)
+                    IsCollapseDetails = false;
+
+                if (SetProperty(ref _isMaximizeDetails, value))
+                {
+                    OnPropertyChanged(nameof(HistoryAreaMinSize));
+                    OnPropertyChanged(nameof(HistorySplitterSize));
+                    OnPropertyChanged(nameof(LeftArea));
+                    OnPropertyChanged(nameof(RightArea));
+                    OnPropertyChanged(nameof(TopArea));
+                    OnPropertyChanged(nameof(BottomArea));
+                }
             }
         }
 
@@ -225,7 +368,10 @@ namespace SourceGit.ViewModels
             get => _isCollapseDetails;
             set
             {
-                if (!Preferences.Instance.UseTwoColumnsLayoutInHistories && SetProperty(ref _isCollapseDetails, value))
+                if (value && _isMaximizeDetails && !Preferences.Instance.UseTwoColumnsLayoutInHistories)
+                    IsMaximizeDetails = false;
+
+                if ((!Preferences.Instance.UseTwoColumnsLayoutInHistories || !value) && SetProperty(ref _isCollapseDetails, value))
                 {
                     OnPropertyChanged(nameof(TopArea));
                     OnPropertyChanged(nameof(BottomArea));
@@ -494,6 +640,51 @@ namespace SourceGit.ViewModels
             DetailContext = new RevisionCompare(_repo, commit, null);
         }
 
+        private void ApplyColumnFilters()
+        {
+            var subject = _subjectFilter.Trim();
+            var author = _authorFilter.Trim();
+            var sha = _shaFilter.Trim();
+            var authorTime = _authorTimeFilter.Trim();
+            var commitTime = _commitTimeFilter.Trim();
+            _hasColumnFilters = subject.Length > 0 || author.Length > 0 || sha.Length > 0 || authorTime.Length > 0 || commitTime.Length > 0;
+
+            var commits = _allCommits;
+            if (_hasColumnFilters)
+            {
+                commits = new List<Models.Commit>();
+                foreach (var commit in _allCommits)
+                {
+                    if (subject.Length > 0 && !commit.Subject.Contains(subject, StringComparison.OrdinalIgnoreCase) &&
+                        !commit.Decorators.Exists(d => d.Name.Contains(subject, StringComparison.OrdinalIgnoreCase)))
+                        continue;
+
+                    if (!commit.Author.Name.Contains(author, StringComparison.OrdinalIgnoreCase) ||
+                        !commit.SHA.Contains(sha, StringComparison.OrdinalIgnoreCase) ||
+                        (authorTime.Length > 0 && !MatchesTime(commit.AuthorTime, authorTime)) ||
+                        (commitTime.Length > 0 && !MatchesTime(commit.CommitterTime, commitTime)))
+                        continue;
+
+                    commits.Add(commit);
+                }
+            }
+
+            var firstParentOnly = _repo.UIStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.FirstParentOnly);
+            _displayGraphParents = _hasColumnFilters
+                ? Models.FilteredCommitGraph.GetParents(_allCommits, commits, _graphParents, firstParentOnly)
+                : _graphParents;
+            GenerateGraph(commits);
+            if (SetProperty(ref _commits, commits, nameof(Commits)))
+                PostCommitsChanged();
+        }
+
+        private static bool MatchesTime(ulong timestamp, string filter)
+        {
+            return Models.DateTimeFormat.Format(timestamp).Contains(filter, StringComparison.OrdinalIgnoreCase) ||
+                   (Preferences.Instance.DisplayTimeAsPeriodInHistories &&
+                    Models.DateTimeFormat.FormatRelative(timestamp).Contains(filter, StringComparison.OrdinalIgnoreCase));
+        }
+
         private void PostCommitsChanged()
         {
             if (_selectedCommits.Count == 0)
@@ -569,6 +760,17 @@ namespace SourceGit.ViewModels
 
         private void GenerateGraph(List<Models.Commit> commits)
         {
+            if (_graphUnavailable)
+            {
+                foreach (var commit in commits)
+                {
+                    commit.LeftMargin = 0;
+                    commit.IsHighlightedInGraph = true;
+                }
+                Graph = null;
+                return;
+            }
+
             var firstParentOnly = _repo.UIStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.FirstParentOnly);
             var highlighting = _repo.UIStates.GraphHighlighting;
             var extraHeads = new HashSet<string>();
@@ -579,7 +781,7 @@ namespace SourceGit.ViewModels
                     extraHeads.Add(c.SHA);
             }
 
-            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads);
+            Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads, _displayGraphParents);
         }
 
         private Repository _repo = null;
@@ -587,7 +789,19 @@ namespace SourceGit.ViewModels
         private bool _hasSingleRemote = false;
         private CommitDetailSharedData _commitDetailSharedData = null;
         private bool _isLoading = true;
+        private List<Models.Commit> _allCommits = [];
         private List<Models.Commit> _commits = [];
+        private Dictionary<string, List<string>> _graphParents = null;
+        private Dictionary<string, List<string>> _displayGraphParents = null;
+        private bool _graphUnavailable = false;
+        private Models.HistoryQuery _latestQuery = null;
+        private bool _isColumnFilterVisible = false;
+        private bool _hasColumnFilters = false;
+        private string _subjectFilter = string.Empty;
+        private string _authorFilter = string.Empty;
+        private string _shaFilter = string.Empty;
+        private string _authorTimeFilter = string.Empty;
+        private string _commitTimeFilter = string.Empty;
         private Models.CommitGraph _graph = null;
         private List<Models.Commit> _selectedCommits = [];
         private Models.Bisect _bisect = null;
@@ -602,5 +816,6 @@ namespace SourceGit.ViewModels
         private GridLength _topArea = new(1, GridUnitType.Star);
         private GridLength _bottomArea = new(1, GridUnitType.Star);
         private bool _isCollapseDetails = false;
+        private bool _isMaximizeDetails = false;
     }
 }

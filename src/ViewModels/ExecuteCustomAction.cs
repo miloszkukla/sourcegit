@@ -269,7 +269,10 @@ namespace SourceGit.ViewModels
 
             try
             {
-                Process.Start(start);
+                if (Models.GitProcessMonitor.IsGitExecutable(start.FileName))
+                    Models.GitProcessMonitor.Start(start, typeof(ExecuteCustomAction));
+                else
+                    Process.Start(start);
             }
             catch (Exception e)
             {
@@ -311,7 +314,10 @@ namespace SourceGit.ViewModels
 
             try
             {
-                proc.Start();
+                if (Models.GitProcessMonitor.IsGitExecutable(start.FileName))
+                    Models.GitProcessMonitor.Start(proc, typeof(ExecuteCustomAction));
+                else
+                    proc.Start();
                 proc.BeginOutputReadLine();
                 proc.BeginErrorReadLine();
                 await proc.WaitForExitAsync().ConfigureAwait(false);

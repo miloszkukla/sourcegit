@@ -21,7 +21,7 @@ namespace SourceGit.Commands
             {
                 using var proc = new Process();
                 proc.StartInfo = CreateGitStartInfo(true);
-                proc.Start();
+                StartGitProcess(proc);
 
                 var isBinary = false;
                 var tokenCount = 0;

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -72,10 +73,20 @@ namespace SourceGit.Views
                 if (SetAndRaise(SidebarWidthProperty, ref _sidebarWidth, value))
                 {
                     var layout = ViewModels.Preferences.Instance.Layout;
+                    if (_isUpdatingSidebarWidth)
+                        return;
+
                     if (_isCommitSearchPanelVisible)
                         layout.RepositorySearchCommitWidth = value.Value;
                     else if (_isNormalSidebarVisible)
-                        layout.RepositorySidebarWidth = value.Value;
+                    {
+                        if (DataContext is ViewModels.Repository { IsWorkingCopyVisible: true })
+                            layout.RepositoryWorkingCopySidebarWidth = value.Value;
+                        else if (DataContext is ViewModels.Repository { IsStashesVisible: true })
+                            layout.RepositoryStashesSidebarWidth = value.Value;
+                        else
+                            layout.RepositorySidebarWidth = value.Value;
+                    }
                 }
             }
         }
@@ -89,7 +100,50 @@ namespace SourceGit.Views
         protected override void OnLoaded(RoutedEventArgs e)
         {
             base.OnLoaded(e);
+            SubscribeToRepository();
+            CalculateSidebarWidth();
             UpdateLeftSidebarLayout();
+        }
+
+        protected override void OnUnloaded(RoutedEventArgs e)
+        {
+            UnsubscribeFromRepository();
+            base.OnUnloaded(e);
+        }
+
+        protected override void OnDataContextChanged(EventArgs e)
+        {
+            base.OnDataContextChanged(e);
+            UnsubscribeFromRepository();
+            if (IsLoaded)
+            {
+                SubscribeToRepository();
+                CalculateSidebarWidth();
+            }
+        }
+
+        private void SubscribeToRepository()
+        {
+            if (DataContext is ViewModels.Repository repo)
+            {
+                _subscribedRepository = repo;
+                repo.PropertyChanged += OnRepositoryPropertyChanged;
+            }
+        }
+
+        private void UnsubscribeFromRepository()
+        {
+            if (_subscribedRepository != null)
+            {
+                _subscribedRepository.PropertyChanged -= OnRepositoryPropertyChanged;
+                _subscribedRepository = null;
+            }
+        }
+
+        private void OnRepositoryPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ViewModels.Repository.SelectedViewIndex))
+                CalculateSidebarWidth();
         }
 
         private async void OnOpenConfigure(object sender, RoutedEventArgs e)
@@ -550,23 +604,39 @@ namespace SourceGit.Views
         private void CalculateSidebarWidth()
         {
             var layout = ViewModels.Preferences.Instance.Layout;
-            if (_isCommitSearchPanelVisible)
+            _isUpdatingSidebarWidth = true;
+            try
             {
-                SidebarMinWidth = 200;
-                SidebarWidth = new GridLength(layout.RepositorySearchCommitWidth, GridUnitType.Pixel);
+                if (_isCommitSearchPanelVisible)
+                {
+                    SidebarMinWidth = 200;
+                    SidebarWidth = new GridLength(layout.RepositorySearchCommitWidth, GridUnitType.Pixel);
+                }
+                else if (_isNormalSidebarVisible)
+                {
+                    var width = layout.RepositorySidebarWidth;
+                    if (DataContext is ViewModels.Repository { IsWorkingCopyVisible: true })
+                        width = layout.RepositoryWorkingCopySidebarWidth ?? width;
+                    else if (DataContext is ViewModels.Repository { IsStashesVisible: true })
+                        width = layout.RepositoryStashesSidebarWidth ?? width;
+
+                    SidebarMinWidth = 200;
+                    SidebarWidth = new GridLength(width, GridUnitType.Pixel);
+                }
+                else
+                {
+                    SidebarMinWidth = 0;
+                    SidebarWidth = new GridLength(0, GridUnitType.Pixel);
+                }
             }
-            else if (_isNormalSidebarVisible)
+            finally
             {
-                SidebarMinWidth = 200;
-                SidebarWidth = new GridLength(layout.RepositorySidebarWidth, GridUnitType.Pixel);
-            }
-            else
-            {
-                SidebarMinWidth = 0;
-                SidebarWidth = new GridLength(0, GridUnitType.Pixel);
+                _isUpdatingSidebarWidth = false;
             }
         }
 
+        private ViewModels.Repository _subscribedRepository = null;
+        private bool _isUpdatingSidebarWidth = false;
         private bool _isNormalSidebarVisible = true;
         private bool _isCommitSearchPanelVisible = false;
         private double _sidebarMinWidth = 200;

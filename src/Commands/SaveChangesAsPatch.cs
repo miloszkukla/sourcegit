@@ -63,7 +63,7 @@ namespace SourceGit.Commands
             try
             {
                 var startPosition = writer.Position;
-                using var proc = Process.Start(starter)!;
+                using var proc = Models.GitProcessMonitor.Start(starter, typeof(SaveChangesAsPatch));
                 await proc.StandardOutput.BaseStream.CopyToAsync(writer).ConfigureAwait(false);
                 await proc.WaitForExitAsync().ConfigureAwait(false);
                 // --no-index returns 1 for differences, but also for access errors with no patch.

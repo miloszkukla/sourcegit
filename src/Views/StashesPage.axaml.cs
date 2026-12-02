@@ -4,6 +4,7 @@ using System.Text;
 
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 
 namespace SourceGit.Views
@@ -15,12 +16,42 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        private void OnPanelToggled(object sender, RoutedEventArgs e)
+        {
+            var searchRow = StashesPanelGrid.RowDefinitions[1];
+            var stashesRow = StashesPanelGrid.RowDefinitions[2];
+            var changesRow = StashesPanelGrid.RowDefinitions[4];
+            var stashesExpanded = StashesExpander.IsChecked == true;
+            var changesExpanded = ChangesExpander.IsChecked == true;
+
+            if (_bothPanelsExpanded)
+            {
+                _stashesHeight = stashesRow.Height;
+                _changesHeight = changesRow.Height;
+            }
+
+            _bothPanelsExpanded = stashesExpanded && changesExpanded;
+            searchRow.Height = new GridLength(stashesExpanded ? 36 : 0);
+            stashesRow.MinHeight = stashesExpanded ? 40 : 0;
+            changesRow.MinHeight = changesExpanded ? 40 : 0;
+            stashesRow.Height = stashesExpanded ? (_bothPanelsExpanded ? _stashesHeight : GridLength.Star) : new GridLength(0);
+            changesRow.Height = changesExpanded ? (_bothPanelsExpanded ? _changesHeight : GridLength.Star) : new GridLength(0);
+            PanelSplitter.IsVisible = _bothPanelsExpanded;
+        }
+
+        private GridLength _stashesHeight = GridLength.Star;
+        private GridLength _changesHeight = GridLength.Star;
+        private bool _bothPanelsExpanded = true;
+
         private void OnMainLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (sender is not Grid grid)
                 return;
 
             var layout = ViewModels.Preferences.Instance.Layout;
+            if (layout.IsStashesPaneCollapsed)
+                return;
+
             var width = grid.Bounds.Width;
             var leftWidth = Math.Max(width - 304, 300);
 

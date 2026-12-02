@@ -65,7 +65,7 @@ namespace SourceGit.Commands
 
             try
             {
-                using var proc = Process.Start(starter)!;
+                using var proc = Models.GitProcessMonitor.Start(starter, typeof(UpdateIndexInfo));
                 await proc.StandardInput.WriteAsync(_patchBuilder.ToString());
                 proc.StandardInput.Close();
 

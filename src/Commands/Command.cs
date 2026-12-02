@@ -31,6 +31,7 @@ namespace SourceGit.Commands
         public EditorType Editor { get; set; } = EditorType.CoreEditor;
         public string SSHKey { get; set; } = string.Empty;
         public string Args { get; set; } = string.Empty;
+        public Models.GitCommandPurpose Purpose { get; set; } = Models.GitCommandPurpose.General;
 
         // Only used in `ExecAsync` mode.
         public CancellationToken CancellationToken { get; set; } = CancellationToken.None;
@@ -52,7 +53,7 @@ namespace SourceGit.Commands
             var capturedLock = new object();
             try
             {
-                proc.Start();
+                StartGitProcess(proc);
 
                 // Not safe, please only use `CancellationToken` in readonly commands.
                 if (CancellationToken.CanBeCanceled)
@@ -117,7 +118,7 @@ namespace SourceGit.Commands
 
             try
             {
-                proc.Start();
+                StartGitProcess(proc);
             }
             catch (Exception e)
             {
@@ -140,7 +141,7 @@ namespace SourceGit.Commands
 
             try
             {
-                proc.Start();
+                StartGitProcess(proc);
             }
             catch (Exception e)
             {
@@ -159,6 +160,11 @@ namespace SourceGit.Commands
                 StdOut = await stdOutTask.ConfigureAwait(false),
                 StdErr = await stdErrTask.ConfigureAwait(false)
             };
+        }
+
+        protected void StartGitProcess(Process process)
+        {
+            Models.GitProcessMonitor.Start(process, GetType(), Purpose);
         }
 
         protected ProcessStartInfo CreateGitStartInfo(bool redirect)

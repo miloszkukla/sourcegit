@@ -1,6 +1,7 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace SourceGit.Views
 {
@@ -10,6 +11,12 @@ namespace SourceGit.Views
         {
             CloseOnESC = true;
             InitializeComponent();
+        }
+
+        private void OnGitActivity(object sender, RoutedEventArgs e)
+        {
+            this.ShowWindow(new GitActivity());
+            e.Handled = true;
         }
 
         protected override void OnOpened(EventArgs e)

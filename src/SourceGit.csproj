@@ -33,6 +33,10 @@
     <DefineConstants>$(DefineConstants);DISABLE_UPDATE_DETECTION</DefineConstants>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' and '$(EnableXamlMcp)' == 'true'">
+    <DefineConstants>$(DefineConstants);XAML_MCP_DIAGNOSTICS</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('o'))" />
   </ItemGroup>
@@ -53,6 +57,7 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="$(SourceGitAvaloniaVersion)" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="$(SourceGitAvaloniaVersion)" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" Condition="'$(Configuration)' == 'Debug'" />
+    <PackageReference Include="XamlMcp.Avalonia" Version="1.0.0-preview.3" Condition="'$(Configuration)' == 'Debug' and '$(EnableXamlMcp)' == 'true'" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <PackageReference Include="Azure.AI.OpenAI" Version="2.9.0-beta.1" />
     <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />

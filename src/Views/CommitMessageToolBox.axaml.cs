@@ -115,6 +115,15 @@ namespace SourceGit.Views
             set => SetAndRaise(SuggestionPopupYProperty, ref _suggestionPopupY, value);
         }
 
+        public static readonly StyledProperty<bool> ShowBodyGuideProperty =
+            AvaloniaProperty.Register<CommitMessageTextBox, bool>(nameof(ShowBodyGuide), true);
+
+        public bool ShowBodyGuide
+        {
+            get => GetValue(ShowBodyGuideProperty);
+            set => SetValue(ShowBodyGuideProperty, value);
+        }
+
         public static readonly StyledProperty<IBrush> GuideLineBrushProperty =
             AvaloniaProperty.Register<CommitMessageTextBox, IBrush>(nameof(GuideLineBrush), Brushes.Gray);
 
@@ -163,7 +172,7 @@ namespace SourceGit.Views
                 context.DrawText(subjectEndTip, new Point(w - subjectEndTip.WidthIncludingTrailingWhitespace - 8, y + 1));
             }
 
-            if (y == 0 && _subjectLen == 0)
+            if (!ShowBodyGuide || (y == 0 && _subjectLen == 0))
                 return;
 
             var columnTest = new FormattedText(
@@ -259,7 +268,7 @@ namespace SourceGit.Views
             {
                 WarnSubjectLength = _subjectLen > _subjectGuideLen;
             }
-            else if (change.Property == SubjectEndYProperty)
+            else if (change.Property == SubjectEndYProperty || change.Property == ShowBodyGuideProperty)
             {
                 InvalidateVisual();
             }

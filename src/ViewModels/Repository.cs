@@ -564,6 +564,7 @@ namespace SourceGit.ViewModels
 
         public void Close()
         {
+            _isClosed = true;
             var commitMessage = _workingCopy.CommitMessage;
             if (!string.IsNullOrEmpty(commitMessage) && _workingCopy.InProgressContext != null)
             {
@@ -1370,9 +1371,29 @@ namespace SourceGit.ViewModels
                     builder.Append(_uiStates.BuildHistoryParams_NormalMode(GitDir));
                 }
 
-                var commits = await new Commands.QueryCommits(FullPath, builder.ToString())
-                    .GetResultAsync()
-                    .ConfigureAwait(false);
+                var command = new Commands.QueryCommits(FullPath, builder.ToString()) { Purpose = Models.GitCommandPurpose.History };
+                var commits = await command.GetResultAsync().ConfigureAwait(false);
+                var historyQuery = new Models.HistoryQuery(command.WorkingDirectory, command.Args);
+
+                Dictionary<string, List<string>> graphParents = null;
+                var graphUnavailable = false;
+                if (_uiStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.HideMergeCommits))
+                {
+                    try
+                    {
+                        var firstParentOnly = _uiStates.HistoryShowFlags.HasFlag(Models.HistoryShowFlags.FirstParentOnly);
+                        graphParents = await new Commands.QueryGraphParents(FullPath).GetResultAsync(commits, firstParentOnly, token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        graphUnavailable = true;
+                        SendNotification($"Failed to prepare the commit graph: {ex.Message}", true);
+                    }
+                }
 
                 var merged = new HashSet<string>();
                 foreach (var c in commits)
@@ -1382,7 +1403,8 @@ namespace SourceGit.ViewModels
 
                     if (c.IsMerged)
                     {
-                        foreach (var p in c.Parents)
+                        var parents = graphParents != null && graphParents.TryGetValue(c.SHA, out var simplifiedParents) ? simplifiedParents : c.Parents;
+                        foreach (var p in parents)
                             merged.Add(p);
                     }
                 }
@@ -1395,7 +1417,7 @@ namespace SourceGit.ViewModels
                     if (_histories != null)
                     {
                         _histories.IsLoading = false;
-                        _histories.Commits = commits;
+                        _histories.SetCommits(commits, graphParents, graphUnavailable, historyQuery);
                         BisectState = _histories.UpdateBisectInfo();
 
                         if (!string.IsNullOrEmpty(_navigateToCommitDelayed))
@@ -1465,7 +1487,13 @@ namespace SourceGit.ViewModels
 
         public void RefreshWorkingCopyChanges()
         {
-            if (IsBare)
+            if (!Dispatcher.UIThread.CheckAccess())
+            {
+                Dispatcher.UIThread.Post(RefreshWorkingCopyChanges);
+                return;
+            }
+
+            if (IsBare || _isClosed)
                 return;
 
             if (_cancellationRefreshWorkingCopyChanges is { IsCancellationRequested: false })
@@ -1474,26 +1502,38 @@ namespace SourceGit.ViewModels
             _cancellationRefreshWorkingCopyChanges = new CancellationTokenSource();
             var token = _cancellationRefreshWorkingCopyChanges.Token;
             var noOptionalLocks = Interlocked.Add(ref _queryLocalChangesTimes, 1) > 1;
+            _workingCopy.IsLoading = true;
 
             Task.Run(async () =>
             {
-                var changes = await new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
-                    .WithCancellation(token)
-                    .GetResultAsync()
-                    .ConfigureAwait(false);
-
-                changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
-
-                Dispatcher.UIThread.Post(() =>
+                try
                 {
-                    if (token.IsCancellationRequested)
-                        return;
+                    var changes = await new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
+                        .WithCancellation(token)
+                        .GetResultAsync()
+                        .ConfigureAwait(false);
 
-                    _workingCopy.SetData(changes);
-                    LocalChangesCount = changes.Count;
-                    OnPropertyChanged(nameof(InProgressContext));
-                    GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
-                });
+                    changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
+
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (token.IsCancellationRequested)
+                            return;
+
+                        _workingCopy.SetData(changes);
+                        LocalChangesCount = changes.Count;
+                        OnPropertyChanged(nameof(InProgressContext));
+                        GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
+                    });
+                }
+                finally
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!token.IsCancellationRequested)
+                            _workingCopy.IsLoading = false;
+                    });
+                }
             }, token);
         }
 
@@ -2123,6 +2163,7 @@ namespace SourceGit.ViewModels
         private Models.BisectState _bisectState = Models.BisectState.None;
         private bool _isBisectCommandRunning = false;
 
+        private bool _isClosed = false;
         private CancellationTokenSource _cancellationRefreshBranches = null;
         private CancellationTokenSource _cancellationRefreshTags = null;
         private CancellationTokenSource _cancellationRefreshWorkingCopyChanges = null;

@@ -141,6 +141,12 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _subjectGuideLength, value);
         }
 
+        public bool ShowCommitMessageBodyGuide
+        {
+            get => _showCommitMessageBodyGuide;
+            set => SetProperty(ref _showCommitMessageBodyGuide, value);
+        }
+
         public int DateTimeFormat
         {
             get => Models.DateTimeFormat.ActiveIndex;
@@ -239,6 +245,12 @@ namespace SourceGit.ViewModels
         {
             get => _useSyntaxHighlighting;
             set => SetProperty(ref _useSyntaxHighlighting, value);
+        }
+
+        public bool ColorDiffLineNumbers
+        {
+            get => _colorDiffLineNumbers;
+            set => SetProperty(ref _colorDiffLineNumbers, value);
         }
 
         public bool IgnoreCRAtEOLInDiff
@@ -808,6 +820,7 @@ namespace SourceGit.ViewModels
 
         private int _maxHistoryCommits = 20000;
         private int _subjectGuideLength = 50;
+        private bool _showCommitMessageBodyGuide = true;
         private bool _useFixedTabWidth = true;
         private bool _useAutoHideScrollBars = true;
         private bool _useGitHubStyleAvatar = true;
@@ -825,6 +838,7 @@ namespace SourceGit.ViewModels
         private bool _ignoreWhitespaceChangesInDiff = false;
         private bool _ignoreCRAtEOLInDiff = true;
         private bool _useSyntaxHighlighting = false;
+        private bool _colorDiffLineNumbers = false;
         private bool _enableDiffViewWordWrap = false;
         private bool _showHiddenSymbolsInDiffView = false;
         private bool _useFullTextDiff = false;

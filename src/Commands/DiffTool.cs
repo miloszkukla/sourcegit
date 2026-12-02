@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics;
 
 namespace SourceGit.Commands
 {
@@ -36,7 +35,7 @@ namespace SourceGit.Commands
 
             try
             {
-                Process.Start(CreateGitStartInfo(false));
+                Models.GitProcessMonitor.Start(CreateGitStartInfo(false), GetType(), Purpose);
             }
             catch (Exception ex)
             {

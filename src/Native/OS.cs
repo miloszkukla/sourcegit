@@ -375,7 +375,7 @@ namespace SourceGit.Native
 
             try
             {
-                using var proc = Process.Start(start)!;
+                using var proc = Models.GitProcessMonitor.Start(start, typeof(OS));
                 var rs = proc.StandardOutput.ReadToEnd();
                 proc.WaitForExit();
                 if (proc.ExitCode == 0 && !string.IsNullOrWhiteSpace(rs))
@@ -418,7 +418,7 @@ namespace SourceGit.Native
 
             try
             {
-                using var proc = Process.Start(start)!;
+                using var proc = Models.GitProcessMonitor.Start(start, typeof(OS));
                 var rs = proc.StandardOutput.ReadToEnd();
                 proc.WaitForExit();
                 if (proc.ExitCode == 0 && !string.IsNullOrWhiteSpace(rs))

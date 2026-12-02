@@ -443,6 +443,9 @@
   <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Υπομονάδα</x:String>
   <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Συμβολικός σύνδεσμος</x:String>
   <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Άγνωστο</x:String>
+  <x:String x:Key="Text.GitActivity" xml:space="preserve">Δραστηριότητα Git</x:String>
+  <x:String x:Key="Text.GitActivity.Command" xml:space="preserve">Εντολή:</x:String>
+  <x:String x:Key="Text.GitActivity.Description" xml:space="preserve">Εμφανίζει τις 4.096 πιο πρόσφατες διεργασίες Git που ξεκίνησε άμεσα το SourceGit σε αυτή τη συνεδρία. Η είσοδος και η έξοδος δεν καταγράφονται.</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Κλάδος ανάπτυξης:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
@@ -501,6 +504,8 @@
   <x:String x:Key="Text.GitLFS.Track" xml:space="preserve">Παρακολούθηση αρχείων με όνομα '{0}'</x:String>
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">Παρακολούθηση όλων των αρχείων *{0}</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">Επιλογή commit</x:String>
+  <x:String x:Key="Text.Histories.Filter" xml:space="preserve">Φίλτρο</x:String>
+  <x:String x:Key="Text.Histories.Filter.Tip" xml:space="preserve">Φιλτράρισμα των φορτωμένων commits, έως το όριο της ρύθμισης ιστορικού.</x:String>
   <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">ΣΥΓΓΡΑΦΕΑΣ</x:String>
   <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">ΩΡΑ ΣΥΓΓΡΑΦΕΑ</x:String>
   <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">ΩΡΑ COMMIT</x:String>
@@ -511,8 +516,15 @@
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">Μόνο ο τρέχων κλάδος</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Τρέχων κλάδος &amp; επιλεγμένα commits</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Μόνο τα επιλεγμένα commits</x:String>
+  <x:String x:Key="Text.Histories.HideCommitList" xml:space="preserve">Απόκρυψη λίστας commit</x:String>
+  <x:String x:Key="Text.Histories.ShowCommitList" xml:space="preserve">Εμφάνιση λίστας commit</x:String>
+  <x:String x:Key="Text.Histories.MaximizeDetails" xml:space="preserve">Μεγιστοποίηση λεπτομερειών</x:String>
+  <x:String x:Key="Text.Histories.RestoreDetails" xml:space="preserve">Επαναφορά λεπτομερειών</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">ΕΠΙΛΕΓΜΕΝΑ {0} COMMITS</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">ΕΜΦΑΝΙΣΗ ΣΤΗΛΩΝ</x:String>
+  <x:String x:Key="Text.Histories.QueryDirectory" xml:space="preserve">Κατάλογος εργασίας:</x:String>
+  <x:String x:Key="Text.Histories.QueryFilterNote" xml:space="preserve">Τα φίλτρα στηλών εφαρμόζονται μετά από αυτό το ερώτημα.</x:String>
+  <x:String x:Key="Text.Histories.ShowQuery" xml:space="preserve">Ερώτημα ιστορικού</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Κρατήστε 'Ctrl' ή 'Shift' για να επιλέξετε πολλαπλά commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Κρατήστε ⌘ ή ⇧ για να επιλέξετε πολλαπλά commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">ΣΥΜΒΟΥΛΕΣ:</x:String>
@@ -659,6 +671,7 @@
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">Θέμα</x:String>
   <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">Παρακάμψεις θέματος</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">Χρήση μπαρών κύλισης αυτόματης απόκρυψης</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ColorDiffLineNumbers" xml:space="preserve">Χρωματισμός αριθμών γραμμής για προσθήκες και διαγραφές</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">Χρήση σταθερού πλάτους καρτελών στη γραμμή τίτλου</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">Χρήση εγγενούς πλαισίου παραθύρου</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">ΕΡΓΑΛΕΙΟ DIFF/MERGE</x:String>
@@ -680,6 +693,7 @@
   <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">Εμφάνιση σχετικού χρόνου στο γράφημα commit</x:String>
   <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">Εμφάνιση ετικετών στο γράφημα commit</x:String>
   <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Μήκος οδηγού θέματος</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowCommitMessageBodyGuide" xml:space="preserve">Εμφάνιση οδηγού 80 χαρακτήρων στα μηνύματα commit</x:String>
   <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24ωρη μορφή</x:String>
   <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">Χρήση συμπαγών ονομάτων κλάδων στο γράφημα commit</x:String>
   <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">Δημιουργία προεπιλεγμένου avatar τύπου Github</x:String>
@@ -779,9 +793,11 @@
   <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Εκκαθάριση (GC &amp; Prune)</x:String>
   <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Εκτέλεση της εντολής `git gc` για αυτό το αποθετήριο.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">Εκκαθάριση όλων</x:String>
-  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Εκκαθάριση</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Εκκαθάριση όλων των stashes</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Ρύθμιση αυτού του αποθετηρίου</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">ΣΥΝΕΧΕΙΑ</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnly" xml:space="preserve">Μόνο ο τρέχων κλάδος και ο κλάδος παρακολούθησης</x:String>
+  <x:String x:Key="Text.Repository.CurrentBranchAndUpstreamOnlyTip" xml:space="preserve">Η ενεργοποίηση καταργεί τα φίλτρα κλάδων και ετικετών. Η προσθήκη φίλτρου απενεργοποιεί την επιλογή.</x:String>
   <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Προσαρμοσμένες ενέργειες</x:String>
   <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">Καμία προσαρμοσμένη ενέργεια</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">Απόρριψη όλων των αλλαγών</x:String>
@@ -791,6 +807,7 @@
   <x:String x:Key="Text.Repository.FilterCommits.Default" xml:space="preserve">Μη ορισμένο</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">Απόκρυψη στο γράφημα commit</x:String>
   <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">Φιλτράρισμα στο γράφημα commit</x:String>
+  <x:String x:Key="Text.Repository.HideMergeCommits" xml:space="preserve">Απόκρυψη commit συγχώνευσης</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">ΔΙΑΤΑΞΗ</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">Οριζόντια</x:String>
   <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">Κάθετη</x:String>
@@ -895,6 +912,8 @@
   <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Απόρριψη Stash</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Απόρριψη:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">STASHES</x:String>
+  <x:String x:Key="Text.Stashes.ShowPane" xml:space="preserve">Εμφάνιση stashes και αλλαγών</x:String>
+  <x:String x:Key="Text.Stashes.HidePane" xml:space="preserve">Απόκρυψη stashes και αλλαγών</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">ΑΛΛΑΓΕΣ</x:String>
   <x:String x:Key="Text.Stashes.Stashes" xml:space="preserve">STASHES</x:String>
   <x:String x:Key="Text.Statistics" xml:space="preserve">Στατιστικά</x:String>
@@ -969,6 +988,8 @@
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Επανασάρωση αποθετηρίων στον προεπιλεγμένο φάκελο κλωνοποίησης</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Αναζήτηση αποθετηρίων...</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">ΤΟΠΙΚΕΣ ΑΛΛΑΓΕΣ</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowChangesPane" xml:space="preserve">Εμφάνιση αλλαγών εντός και εκτός ευρετηρίου</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideChangesPane" xml:space="preserve">Απόκρυψη αλλαγών εντός και εκτός ευρετηρίου</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Αγνόηση όλων των αρχείων *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Αγνόηση αρχείων *{0} στον ίδιο φάκελο</x:String>
@@ -994,12 +1015,17 @@
   <x:String x:Key="Text.WorkingCopy.Conflicts.Resolved" xml:space="preserve">ΟΙ ΣΥΓΚΡΟΥΣΕΙΣ ΑΡΧΕΙΩΝ ΕΠΙΛΥΘΗΚΑΝ</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseMine" xml:space="preserve">ΧΡΗΣΗ ΔΙΚΟΥ ΜΟΥ</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.UseTheirs" xml:space="preserve">ΧΡΗΣΗ ΔΙΚΟΥ ΤΟΥΣ</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExcludeUntracked" xml:space="preserve">ΕΞΑΙΡΕΣΗ ΜΗ ΠΑΡΑΚΟΛΟΥΘΟΥΜΕΝΩΝ ΑΡΧΕΙΩΝ</x:String>
+  <x:String x:Key="Text.WorkingCopy.HideCommitPane" xml:space="preserve">Απόκρυψη πίνακα commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.ShowCommitPane" xml:space="preserve">Εμφάνιση πίνακα commit</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">ΣΥΜΠΕΡΙΛΗΨΗ ΜΗ ΠΑΡΑΚΟΛΟΥΘΟΥΜΕΝΩΝ ΑΡΧΕΙΩΝ</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">ΔΕΝ ΥΠΑΡΧΟΥΝ ΠΡΟΣΦΑΤΑ ΜΗΝΥΜΑΤΑ ΕΙΣΟΔΟΥ</x:String>
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">ΔΕΝ ΥΠΑΡΧΟΥΝ ΠΡΟΤΥΠΑ COMMIT</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">Χωρίς έλεγχο</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify.Tip" xml:space="preserve">--no-verify (Παρακάμπτει τα hooks pre-commit και commit-msg)</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Επαναφορά συγγραφέα</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">Προσυπογραφή</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff.Tip" xml:space="preserve">--signoff (Προσθέτει μια γραμμή Signed-off-by με το όνομα και το email του δημιουργού της υποβολής)</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">ΣΤΟ ΕΥΡΕΤΗΡΙΟ</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">ΑΦΑΙΡΕΣΗ</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">ΑΦΑΙΡΕΣΗ ΟΛΩΝ</x:String>
