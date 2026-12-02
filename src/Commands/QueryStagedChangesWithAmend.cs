@@ -30,7 +30,7 @@ namespace SourceGit.Commands
                 return [];
 
             var parent = shas.Length > 1 ? shas[1] : Models.EmptyTreeHash.Guess(shas[0]);
-            Args = $"diff-index --cached -M -z {parent}";
+            Args = $"diff-index --cached --no-abbrev -M -z {parent}";
             rs = ReadToEnd();
             if (!rs.IsSuccess)
                 return [];

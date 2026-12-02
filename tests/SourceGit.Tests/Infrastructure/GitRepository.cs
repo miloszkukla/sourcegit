@@ -13,13 +13,13 @@ namespace SourceGit.Tests
         public string RootPath => System.IO.Path.GetDirectoryName(Path)!;
         public ulong LastCommitTimestamp { get; private set; }
 
-        public GitRepository(bool bare = false)
+        public GitRepository(bool bare = false, string objectFormat = "sha1")
         {
             Path = System.IO.Path.Combine(_directory.Path, "repo");
             Directory.CreateDirectory(Path);
             try
             {
-                var arguments = new List<string> { "init", "--quiet", "--initial-branch=main", "--object-format=sha1" };
+                var arguments = new List<string> { "init", "--quiet", "--initial-branch=main", "--object-format=" + objectFormat };
                 if (bare)
                     arguments.Add("--bare");
                 GitAsync(arguments.ToArray()).GetAwaiter().GetResult();

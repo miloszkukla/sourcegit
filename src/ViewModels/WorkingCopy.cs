@@ -425,7 +425,7 @@ namespace SourceGit.ViewModels
                 var succ = false;
                 if (_useAmend)
                 {
-                    log.AppendLine("$ git update-index --index-info ");
+                    log.AppendLine("$ git update-index -z --index-info ");
                     succ = await new Commands.UpdateIndexInfo(_repo.FullPath, changes).ExecAsync();
                 }
                 else
