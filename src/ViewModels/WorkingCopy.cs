@@ -630,10 +630,11 @@ namespace SourceGit.ViewModels
                 IsCommitting = true;
 
                 var log = _repo.CreateLog($"Abort {_inProgressContext.Name}");
-                await _inProgressContext.AbortAsync(log);
+                var succeeded = await _inProgressContext.AbortAsync(log);
                 log.Complete();
 
-                CommitMessage = string.Empty;
+                if (succeeded)
+                    CommitMessage = string.Empty;
                 IsCommitting = false;
             }
             else
@@ -818,7 +819,8 @@ namespace SourceGit.ViewModels
 
             if (File.Exists(Path.Combine(_repo.GitDir, "CHERRY_PICK_HEAD")))
                 InProgressContext = new CherryPickInProgress(_repo);
-            else if (Directory.Exists(Path.Combine(_repo.GitDir, "rebase-merge")))
+            else if (Directory.Exists(Path.Combine(_repo.GitDir, "rebase-merge")) ||
+                File.Exists(Path.Combine(_repo.GitDir, "rebase-apply", "rebasing")))
                 InProgressContext = new RebaseInProgress(_repo);
             else if (Directory.Exists(Path.Combine(_repo.GitDir, "rebase-apply")) && File.Exists(Path.Combine(_repo.GitDir, "rebase-apply", "applying")))
                 InProgressContext = new AmInProgress(_repo);
@@ -831,9 +833,6 @@ namespace SourceGit.ViewModels
 
             if (_inProgressContext == null)
             {
-                if (Directory.Exists(Path.Combine(_repo.GitDir, "rebase-apply")))
-                    Directory.Delete(Path.Combine(_repo.GitDir, "rebase-apply"), true);
-
                 if (oldType != null && IsAutoLoadedCommitMessage())
                     CommitMessage = string.Empty;
                 else if (string.IsNullOrEmpty(_commitMessage))

@@ -23,12 +23,13 @@ namespace SourceGit.ViewModels
                 await _skipCmd.Use(log).ExecAsync();
         }
 
-        public async Task AbortAsync(CommandLog log)
+        public async Task<bool> AbortAsync(CommandLog log)
         {
-            if (_abortCmd != null)
-                await _abortCmd.Use(log).ExecAsync();
+            if (_abortCmd == null || !await _abortCmd.Use(log).ExecAsync())
+                return false;
 
             OnAborted();
+            return true;
         }
 
         protected virtual void OnAborted()
@@ -131,16 +132,17 @@ namespace SourceGit.ViewModels
                 WorkingDirectory = repo.FullPath,
                 Context = repo.FullPath,
                 Args = "rebase --abort",
-                RaiseError = false,
             };
 
-            HeadName = File.ReadAllText(Path.Combine(repo.GitDir, "rebase-merge", "head-name")).Trim();
+            var mergeDir = Path.Combine(repo.GitDir, "rebase-merge");
+            var stateDir = Directory.Exists(mergeDir) ? mergeDir : Path.Combine(repo.GitDir, "rebase-apply");
+            HeadName = File.ReadAllText(Path.Combine(stateDir, "head-name")).Trim();
             if (HeadName.StartsWith("refs/heads/"))
                 HeadName = HeadName.Substring(11);
             else if (HeadName.StartsWith("refs/tags/"))
                 HeadName = HeadName.Substring(10);
 
-            var stoppedSHAPath = Path.Combine(repo.GitDir, "rebase-merge", "stopped-sha");
+            var stoppedSHAPath = Path.Combine(stateDir, stateDir == mergeDir ? "stopped-sha" : "original-commit");
             var stoppedSHA = File.Exists(stoppedSHAPath)
                 ? File.ReadAllText(stoppedSHAPath).Trim()
                 : new Commands.QueryRevisionByRefName(repo.FullPath, "HEAD").GetResult();
@@ -148,21 +150,13 @@ namespace SourceGit.ViewModels
             if (!string.IsNullOrEmpty(stoppedSHA))
                 StoppedAt = new Commands.QuerySingleCommit(repo.FullPath, stoppedSHA).GetResult() ?? new Models.Commit() { SHA = stoppedSHA };
 
-            var ontoSHA = File.ReadAllText(Path.Combine(repo.GitDir, "rebase-merge", "onto")).Trim();
+            var ontoSHA = File.ReadAllText(Path.Combine(stateDir, "onto")).Trim();
             Onto = new Commands.QuerySingleCommit(repo.FullPath, ontoSHA).GetResult() ?? new Models.Commit() { SHA = ontoSHA };
             BaseName = Onto.GetFriendlyName();
         }
 
         protected override void OnAborted()
         {
-            var rebaseMergeDir = Path.Combine(_gitDir, "rebase-merge");
-            if (Directory.Exists(rebaseMergeDir))
-                Directory.Delete(rebaseMergeDir, true);
-
-            var rebaseApplyDir = Path.Combine(_gitDir, "rebase-apply");
-            if (Directory.Exists(rebaseApplyDir))
-                Directory.Delete(rebaseApplyDir, true);
-
             var jobFile = Path.Combine(_gitDir, "sourcegit.interactive_rebase");
             if (File.Exists(jobFile))
                 File.Delete(jobFile);
@@ -218,10 +212,6 @@ namespace SourceGit.ViewModels
 
         protected override void OnAborted()
         {
-            var rebaseApplyDir = Path.Combine(_repo.GitDir, "rebase-apply");
-            if (Directory.Exists(rebaseApplyDir))
-                Directory.Delete(rebaseApplyDir, true);
-
             // Force update local changes.
             _repo.MarkWorkingCopyDirtyManually();
         }
