@@ -22,7 +22,7 @@ namespace SourceGit.ViewModels
             set
             {
                 if (SetProperty(ref _ignoreWhitespace, value))
-                    SetBlameData(_navigationHistory[0]);
+                    SetBlameData(_navigationHistory[_navigationActiveIndex]);
             }
         }
 
