@@ -47,7 +47,7 @@ namespace SourceGit.Views
                         var idx = content.IndexOf(err, StringComparison.Ordinal);
                         if (idx >= 0)
                         {
-                            ChangeLinePart(line.Offset + idx, line.Offset + err.Length + 1, v =>
+                            ChangeLinePart(line.Offset + idx, line.Offset + idx + err.Length, v =>
                             {
                                 var old = v.TextRunProperties.Typeface;
                                 v.TextRunProperties.SetForegroundBrush(Brushes.Red);
