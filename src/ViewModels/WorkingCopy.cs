@@ -198,6 +198,7 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _selectedUnstaged, value))
                 {
+                    _pendingUnstagedSelection = null;
                     if (value is { Count: > 0 })
                     {
                         _isLoadingData = true;
@@ -219,6 +220,7 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _selectedStaged, value))
                 {
+                    _pendingStagedSelection = null;
                     if (value is { Count: > 0 })
                     {
                         _isLoadingData = true;
@@ -252,7 +254,7 @@ namespace SourceGit.ViewModels
 
         public void SetData(List<Models.Change> changes)
         {
-            if (!IsChanged(_cached, changes))
+            if (_pendingUnstagedSelection == null && _pendingStagedSelection == null && !IsChanged(_cached, changes))
             {
                 if (_useAmend)
                 {
@@ -344,6 +346,9 @@ namespace SourceGit.ViewModels
                 }
             }
 
+            RestorePendingSelection(selectedUnstaged, visibleUnstaged, ref _pendingUnstagedSelection);
+            RestorePendingSelection(selectedStaged, visibleStaged, ref _pendingStagedSelection);
+
             if (selectedUnstaged.Count == 0 && selectedStaged.Count == 0 && conflicts.Count > 0)
             {
                 var firstConflict = FindFirstConflict(conflicts);
@@ -394,6 +399,7 @@ namespace SourceGit.ViewModels
                 if (succ)
                 {
                     _selectedUnstaged = new(next != null ? new List<Models.Change> { next } : null);
+                    _pendingUnstagedSelection = GetSelectionCandidates(_visibleUnstaged, next);
                     _repo.MarkWorkingCopyDirtyManually();
                 }
             }
@@ -443,6 +449,7 @@ namespace SourceGit.ViewModels
                 if (succ)
                 {
                     _selectedStaged = new(next != null ? new List<Models.Change> { next } : null);
+                    _pendingStagedSelection = GetSelectionCandidates(_visibleStaged, next);
                     _repo.MarkWorkingCopyDirtyManually();
                 }
             }
@@ -803,6 +810,44 @@ namespace SourceGit.ViewModels
             return rs;
         }
 
+        private static List<string> GetSelectionCandidates(List<Models.Change> visible, Models.Change next)
+        {
+            if (next == null)
+                return null;
+
+            // A Git path may stage more than one visible row (for example a file
+            // replaced by a directory). Keep fallbacks until the real result arrives.
+            var candidates = new List<string> { next.Path };
+            var index = visible.FindIndex(change => change.Path.Equals(next.Path, StringComparison.Ordinal));
+            for (var i = index + 1; i < visible.Count; i++)
+                candidates.Add(visible[i].Path);
+            for (var i = index - 1; i >= 0; i--)
+                candidates.Add(visible[i].Path);
+            return candidates;
+        }
+
+        private static void RestorePendingSelection(List<Models.Change> selected, List<Models.Change> visible, ref List<string> pending)
+        {
+            if (pending == null)
+                return;
+
+            if (selected.Count == 0)
+            {
+                var remaining = new Dictionary<string, Models.Change>(StringComparer.Ordinal);
+                foreach (var change in visible)
+                    remaining[change.Path] = change;
+                foreach (var path in pending)
+                {
+                    if (remaining.TryGetValue(path, out var change))
+                    {
+                        selected.Add(change);
+                        break;
+                    }
+                }
+            }
+            pending = null;
+        }
+
         private void UpdateDetail()
         {
             if (_selectedUnstaged is { Count: 1, HasFolder: false })
@@ -990,6 +1035,8 @@ namespace SourceGit.ViewModels
         private List<Models.Change> _visibleStaged = [];
         private ChangeSelection _selectedUnstaged = new(null);
         private ChangeSelection _selectedStaged = new(null);
+        private List<string> _pendingUnstagedSelection = null;
+        private List<string> _pendingStagedSelection = null;
         private object _detailContext = null;
         private string _filter = string.Empty;
         private string _commitMessage = string.Empty;
