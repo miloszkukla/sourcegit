@@ -428,7 +428,7 @@ namespace SourceGit.Views
             if (CommitListContainer.SelectedItems is not { Count: 1 } selected)
                 return;
 
-            if (selected[0] is not Models.Commit { Parents.Count: > 0 } commit)
+            if (selected[0] is not Models.Commit commit)
                 return;
 
             var children = new List<Models.Commit>();
