@@ -264,12 +264,15 @@ namespace SourceGit.ViewModels
                         i++;
                     }
 
-                    // Skip diff3 base section if present
+                    // Keep display rows aligned with the original offsets while hiding diff3 base content.
                     if (i < lines.Length && lines[i].StartsWith("|||||||", StringComparison.Ordinal))
                     {
-                        i++;
-                        while (i < lines.Length && !lines[i].StartsWith("=======", StringComparison.Ordinal))
+                        do
+                        {
+                            oursLines.Add(new());
+                            theirsLines.Add(new());
                             i++;
+                        } while (i < lines.Length && !lines[i].StartsWith("=======", StringComparison.Ordinal));
                     }
 
                     // Capture separator marker
@@ -425,6 +428,13 @@ namespace SourceGit.ViewModels
                         foreach (var line in currentRegion.OursContent)
                         {
                             resultLines.Add(new(Models.ConflictLineType.Ours, line, resultLineNumber++));
+                            _lineStates.Add(Models.ConflictLineState.ConflictBlock);
+                        }
+
+                        var baseLines = regionLines - currentRegion.OursContent.Count - currentRegion.TheirsContent.Count - 3;
+                        for (var i = 0; i < baseLines; i++)
+                        {
+                            resultLines.Add(new());
                             _lineStates.Add(Models.ConflictLineState.ConflictBlock);
                         }
 
