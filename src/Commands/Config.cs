@@ -25,7 +25,7 @@ namespace SourceGit.Commands
             Args = "config -l";
 
             var output = ReadToEnd();
-            var rs = new Dictionary<string, string>();
+            var rs = new Dictionary<string, string>(_keyComparer);
             if (output.IsSuccess)
             {
                 var lines = output.StdOut.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
@@ -45,7 +45,7 @@ namespace SourceGit.Commands
             Args = "config -l";
 
             var output = await ReadToEndAsync().ConfigureAwait(false);
-            var rs = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var rs = new Dictionary<string, string>(_keyComparer);
             if (output.IsSuccess)
             {
                 var lines = output.StdOut.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
@@ -90,6 +90,43 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
+        // Git folds section and variable names, but subsection names are case-sensitive.
+        private sealed class KeyComparer : IEqualityComparer<string>
+        {
+            public bool Equals(string x, string y)
+            {
+                if (ReferenceEquals(x, y))
+                    return true;
+                if (x == null || y == null)
+                    return false;
+
+                var xFirst = x.IndexOf('.');
+                var yFirst = y.IndexOf('.');
+                if (xFirst < 0 || yFirst < 0)
+                    return StringComparer.OrdinalIgnoreCase.Equals(x, y);
+
+                var xLast = x.LastIndexOf('.');
+                var yLast = y.LastIndexOf('.');
+                return x.AsSpan(0, xFirst).Equals(y.AsSpan(0, yFirst), StringComparison.OrdinalIgnoreCase) &&
+                    x.AsSpan(xFirst, xLast - xFirst).Equals(y.AsSpan(yFirst, yLast - yFirst), StringComparison.Ordinal) &&
+                    x.AsSpan(xLast + 1).Equals(y.AsSpan(yLast + 1), StringComparison.OrdinalIgnoreCase);
+            }
+
+            public int GetHashCode(string key)
+            {
+                var first = key.IndexOf('.');
+                if (first < 0)
+                    return StringComparer.OrdinalIgnoreCase.GetHashCode(key);
+
+                var last = key.LastIndexOf('.');
+                return HashCode.Combine(
+                    string.GetHashCode(key.AsSpan(0, first), StringComparison.OrdinalIgnoreCase),
+                    string.GetHashCode(key.AsSpan(first, last - first), StringComparison.Ordinal),
+                    string.GetHashCode(key.AsSpan(last + 1), StringComparison.OrdinalIgnoreCase));
+            }
+        }
+
+        private static readonly KeyComparer _keyComparer = new();
         private bool _isLocal = false;
     }
 }
