@@ -8,6 +8,14 @@ namespace SourceGit.Commands
 {
     public static class SaveChangesAsPatch
     {
+        public static async Task<bool> ProcessFileVersionsAsync(string repo, Models.FileVersion start, Models.FileVersion end, string saveTo)
+        {
+            await using var writer = File.Create(saveTo);
+            // Comparing blobs alone loses path-only changes such as a pure rename.
+            var change = new Models.Change { Path = end.Path, OriginalPath = start.Path };
+            return await ProcessSingleChangeAsync(repo, new Models.DiffOption(start.SHA, end.SHA, change), writer).ConfigureAwait(false);
+        }
+
         public static async Task<bool> ProcessLocalChangesAsync(string repo, List<Models.Change> changes, bool isUnstaged, string saveTo)
         {
             await using (var sw = File.Create(saveTo))
@@ -54,7 +62,7 @@ namespace SourceGit.Commands
             var starter = new ProcessStartInfo();
             starter.WorkingDirectory = repo;
             starter.FileName = Native.OS.GitExecutable;
-            starter.Arguments = $"diff --binary --no-color --no-ext-diff --ignore-cr-at-eol --unified=4 {opt}";
+            starter.Arguments = $"--literal-pathspecs diff --binary --no-color --no-ext-diff --ignore-cr-at-eol --unified=4 {opt}";
             starter.UseShellExecute = false;
             starter.CreateNoWindow = true;
             starter.WindowStyle = ProcessWindowStyle.Hidden;

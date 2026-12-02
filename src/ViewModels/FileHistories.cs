@@ -205,14 +205,13 @@ namespace SourceGit.ViewModels
         public async Task<bool> SaveAsPatch(string saveTo)
         {
             return await Commands.SaveChangesAsPatch
-                .ProcessRevisionCompareChangesAsync(_repo, _changes, _startPoint.SHA, _endPoint.SHA, saveTo)
+                .ProcessFileVersionsAsync(_repo, _startPoint, _endPoint, saveTo)
                 .ConfigureAwait(false);
         }
 
         private string _repo = null;
         private Models.FileVersion _startPoint = null;
         private Models.FileVersion _endPoint = null;
-        private List<Models.Change> _changes = [];
         private DiffContext _viewContent = null;
     }
 
