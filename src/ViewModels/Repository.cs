@@ -29,6 +29,11 @@ namespace SourceGit.ViewModels
             get;
         }
 
+        public string GitCommonDir
+        {
+            get => _gitCommonDir;
+        }
+
         public Models.RepositorySettings Settings
         {
             get => _settings;
@@ -545,7 +550,7 @@ namespace SourceGit.ViewModels
         {
             try
             {
-                _watcher = new Models.Watcher(this, FullPath, _gitCommonDir);
+                _watcher = new Models.Watcher(this, FullPath, _gitCommonDir, GitDir);
             }
             catch (Exception ex)
             {

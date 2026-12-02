@@ -35,7 +35,7 @@ namespace SourceGit.ViewModels
             _repo = repo;
             _pattern = pattern;
 
-            StorageFiles = Models.GitIgnoreFile.GetSupported(repo.FullPath, repo.GitDir, pattern);
+            StorageFiles = Models.GitIgnoreFile.GetSupported(repo.FullPath, repo.GitCommonDir, pattern);
             SelectedStorageFile = StorageFiles[0];
         }
 
@@ -47,6 +47,7 @@ namespace SourceGit.ViewModels
             var file = _selectedStorageFile.FullPath;
             if (!File.Exists(file))
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 await File.WriteAllLinesAsync(file!, [_pattern]);
             }
             else

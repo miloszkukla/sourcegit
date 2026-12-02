@@ -24,10 +24,12 @@ namespace SourceGit.Models
             private Watcher _target;
         }
 
-        public Watcher(IRepository repo, string fullpath, string gitDir)
+        public Watcher(IRepository repo, string fullpath, string gitDir, string worktreeGitDir = null)
         {
             _repo = repo;
             _root = new DirectoryInfo(fullpath).FullName;
+            var worktreeDir = Path.GetRelativePath(gitDir, worktreeGitDir ?? gitDir).Replace('\\', '/');
+            _worktreeGitDirPrefix = worktreeDir.Equals(".", StringComparison.Ordinal) ? string.Empty : $"{worktreeDir}/";
             _watchers = new List<FileSystemWatcher>();
 
             var testGitDir = new DirectoryInfo(Path.Combine(fullpath, ".git")).FullName;
@@ -288,6 +290,10 @@ namespace SourceGit.Models
                 name.StartsWith("lfs/", StringComparison.Ordinal))
                 return;
 
+            var worktreeFile = name.StartsWith(_worktreeGitDirPrefix, StringComparison.Ordinal)
+                ? name.Substring(_worktreeGitDirPrefix.Length)
+                : null;
+
             if (name.StartsWith("modules", StringComparison.Ordinal))
             {
                 if (name.EndsWith("/HEAD", StringComparison.Ordinal) ||
@@ -298,8 +304,7 @@ namespace SourceGit.Models
                     Interlocked.Exchange(ref _updateWC, desired);
                 }
             }
-            else if (name.Equals("MERGE_HEAD", StringComparison.Ordinal) ||
-                name.Equals("AUTO_MERGE", StringComparison.Ordinal))
+            else if (worktreeFile is "MERGE_HEAD" or "AUTO_MERGE")
             {
                 if (_repo.MayHaveSubmodules())
                     Interlocked.Exchange(ref _updateSubmodules, DateTime.Now.AddSeconds(1).ToFileTime());
@@ -313,7 +318,7 @@ namespace SourceGit.Models
                 Interlocked.Exchange(ref _updateStashes, DateTime.Now.AddSeconds(.5).ToFileTime());
             }
             else if (name.Equals("HEAD", StringComparison.Ordinal) ||
-                name.Equals("BISECT_START", StringComparison.Ordinal) ||
+                worktreeFile == "BISECT_START" ||
                 name.StartsWith("refs/heads/", StringComparison.Ordinal) ||
                 name.StartsWith("refs/remotes/", StringComparison.Ordinal) ||
                 (name.StartsWith("worktrees/", StringComparison.Ordinal) && name.EndsWith("/HEAD", StringComparison.Ordinal)))
@@ -333,7 +338,7 @@ namespace SourceGit.Models
                 Interlocked.Exchange(ref _updateTags, desired);
                 Interlocked.Exchange(ref _updateStashes, desired);
             }
-            else if (name.StartsWith("objects/", StringComparison.Ordinal) || name.Equals("index", StringComparison.Ordinal))
+            else if (name.StartsWith("objects/", StringComparison.Ordinal) || worktreeFile == "index")
             {
                 Interlocked.Exchange(ref _updateWC, DateTime.Now.AddSeconds(1).ToFileTime());
             }
@@ -375,6 +380,7 @@ namespace SourceGit.Models
 
         private readonly IRepository _repo;
         private readonly string _root;
+        private readonly string _worktreeGitDirPrefix;
         private List<FileSystemWatcher> _watchers;
         private Timer _timer;
 
