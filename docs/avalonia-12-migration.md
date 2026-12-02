@@ -1,7 +1,7 @@
 # Avalonia 12 migration
 
-This document records the migration, its initial validation, and subsequent
-Native AOT publish and packaging results from CI. The application suite uses xUnit v3 /
+This document records the migration and its CI validation, including Native AOT
+publishing and packaging. The application suite uses xUnit v3 /
 Microsoft.Testing.Platform. See [the current test instructions](../tests/README.md)
 and [whole-suite coverage metrics](../tests/coverage.md) for test execution and
 the measured Linux, Windows, and macOS coverage.
@@ -12,7 +12,8 @@ This migration starts from SourceGit `197646fd4e4cdd344bc9baa21aaedfbb4de53865` 
 
 | Component | Migrated version |
 | --- | --- |
-| Avalonia, Desktop, Fonts.Inter, Themes.Fluent, Headless.NUnit (initial test adapter) | 12.2.0 |
+| Avalonia, Desktop, Fonts.Inter, Themes.Fluent | 12.2.0 |
+| Avalonia.Headless.XUnit (application tests) | 12.2.0 |
 | Avalonia.Controls.DataGrid | 12.1.2 |
 | AvaloniaUI.DiagnosticsSupport (Debug only) | 2.2.3 |
 | SourceGit AvaloniaEdit fork | `358f2c9e4ac57667c0183bf68f8869b110a69b1e` on `patch-on-12.x` |
@@ -40,7 +41,7 @@ The plugin's generated migration catalog is based on 12.0.0-rc1. Implementation 
 
 - Replace removed window-chrome hints with `WindowDecorations`: Windows uses `BorderOnly`, macOS retains `Full`, and Linux keeps its native/custom frame preference. Remove the obsolete Windows maximized-padding and manual DWM workarounds while retaining the application's border state.
 - Name `PART_VisualLayerManager` in both custom window templates so Avalonia 12 enables overlay popups and text-selection layers.
-- Preserve Enter/Space command handling by overriding the new selection hook in `ListBoxEx`. Item containers now process selection before keyboard events bubble to the list.
+- Preserve Enter/Space command handling by overriding the new selection hook in `ListBoxEx`. Item containers now process selection before keyboard events bubble to the list. Regression probes for both keys failed against the original implementation on Avalonia 12 and passed with this change.
 - Resolve branch-description popup ownership through the logical popup and its placement target, rather than assuming a `PopupRoot` visual root. This supports native and overlay popup hosts.
 - Replace removed binding constructors with typed compiled bindings while retaining each binding's original direction and source. Update focus-event signatures and split text rendering options from geometric render options.
 - Rename TextBox `Watermark` usages to `PlaceholderText`, update the clipboard extension namespace, and preserve PNG avatar output through the new encoder-options API.
@@ -61,7 +62,7 @@ dotnet test --project tests/SourceGit.Tests/SourceGit.Tests.csproj -c Release -p
 dotnet publish src/SourceGit.csproj -c Release -r linux-x64 -p:TrimmerSingleWarn=false
 ```
 
-The test project intentionally remains outside the packaging solution. It loads the real application resources with the headless backend, Skia rendering, and HarfBuzz text shaping, while using isolated temporary preferences and cache directories. The suite targets migration-sensitive integration behavior rather than duplicating AvaloniaEdit's text-document unit tests.
+The test project intentionally remains outside the packaging solution. It loads the real application resources with the headless backend, Skia rendering, and HarfBuzz text shaping, while using isolated temporary preferences and cache directories. The suite covers application logic, Git workflows, configuration, and UI interactions, including the behavior affected by the migration. AvaloniaEdit's internal tests remain in its own project.
 
 The CI test workflow runs the same suite on Linux, Windows, and macOS.
 
@@ -96,29 +97,17 @@ Each of the six successful publishes above emitted **three `IL3050` warnings**: 
 | `TypeHelper.GetPropertyOrIndexer` constructs `IList<T>` with `MakeGenericType` in [ReflectionHelper.cs](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/blob/1e12211eb0c52a09e314ca57a344147c37d0a26c/src/Avalonia.Controls.DataGrid/Utils/ReflectionHelper.cs) | A bracketed indexer falls back to a generic collection interface after no default indexer is found and an element type is available. |
 | The same helper constructs `IReadOnlyList<T>` with `MakeGenericType` | The same bracketed-indexer fallback. |
 
+### Warning history
+
+DataGrid AOT warnings predate this migration: successful upstream publishes at [`197646fd`](https://github.com/sourcegit-org/sourcegit/actions/runs/46335122721/job/141573583376) and [`db7c5583`](https://github.com/sourcegit-org/sourcegit/actions/runs/46643880140/job/142642827823) already reported aggregate `IL3053` warnings for `Avalonia.Controls.DataGrid`. Those logs group dependency warnings; [`TrimmerSingleWarn=false`](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/warnings/il3053) exposes individual diagnostics. The historical logs do not establish which exact warnings, or how many, were present.
+
+- The two `MakeGenericType` call sites are unchanged: `ReflectionHelper.cs` is identical between DataGrid [11.3.13](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/blob/f5a676546cbe80f7ecbf0908336d3f29bd494c75/src/Avalonia.Controls.DataGrid/Utils/ReflectionHelper.cs) and [12.1.2](https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/blob/1e12211eb0c52a09e314ca57a344147c37d0a26c/src/Avalonia.Controls.DataGrid/Utils/ReflectionHelper.cs).
+- `GenerateColumn` already created a `Binding` before migration. Avalonia 12 changed `Binding` into a `ReflectionBinding` compatibility wrapper and added `RequiresDynamicCode` (compare [11.3.22](https://github.com/AvaloniaUI/Avalonia/blob/627ae9ef921621e27e7aa58df2796fbadb50af88/src/Markup/Avalonia.Markup/Data/Binding.cs) with [12.2.0](https://github.com/AvaloniaUI/Avalonia/blob/5d9e6d1b0e87337f74f233bead580db186412357/src/Markup/Avalonia.Markup/Data/Binding.cs)), exposing the current `GenerateColumn → Binding(String)` `IL3050` diagnostic.
+
+### Application usage
+
 [HistoriesCommitList](../src/Views/Histories.axaml.cs) disables automatic column generation, user sorting, editing, and DataGrid clipboard copying. Its [five template columns](../src/Views/Histories.axaml) use model-typed compiled templates without sort/indexer paths, and the application configures no DataGrid sort/group descriptors. Ordinary property segments and empty paths return before the helper's dynamic generic construction. Selection batching uses constant-name reflection on `NoSelectionChangeCount`; that operation is separate from the indexer and generic-construction paths above.
 
 This configuration appears to avoid the three runtime paths, based on **source-level inference**. Native compilation and publishing succeed with these warnings present; their runtime reachability is not established by the publish step. Reassess this reasoning if auto-generated or bound columns, editing, grouping, or sort/indexer paths are introduced.
 
 The [application project](../src/SourceGit.csproj) retains `SuppressTrimAnalysisWarnings=true`. The warning count above describes the observed AOT diagnostics under the production configuration; it is not an unsuppressed trimming audit.
-
-## Initial migration validation results
-
-Validation was performed on Debian 13, Linux x64, with .NET SDK 10.0.404 / runtime 10.0.15.
-
-| Check | Result |
-| --- | --- |
-| Original Avalonia 11 baseline Debug build | Passed, zero warnings and errors |
-| Migrated solution Debug build | Passed, zero warnings and errors |
-| Migrated solution Release build, with the normal AOT settings enabled | Passed, zero warnings and errors |
-| Headless integration suite, Debug | 12 passed, 0 failed, 0 skipped |
-| Headless integration suite, Release | 12 passed, 0 failed, 0 skipped |
-| Enter/Space regression probe against the original ListBoxEx on Avalonia 12 | Both cases failed before the fix and passed afterward |
-| Skia-rendered window, popup, revision-editor, and diff-editor frames | Captured and visually inspected |
-| Linux x64 self-contained managed publish (`DisableAOT=true`) | Passed |
-| Changed C# files: `dotnet format whitespace --folder --verify-no-changes` | Passed |
-| `git diff --check` and submodule cleanliness | Passed |
-
-### Telemetry settings
-
-Local build and test commands used the documented `AVALONIA_TELEMETRY_OPTOUT=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` environment settings to opt out of optional build and SDK telemetry. These settings are also present in the test workflow; package auditing remains enabled.
