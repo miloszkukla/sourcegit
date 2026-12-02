@@ -129,7 +129,7 @@ namespace SourceGit.Tests
         [InlineData(Models.ChangeViewMode.Tree)]
         [InlineData(Models.ChangeViewMode.Grid)]
         [InlineData(Models.ChangeViewMode.List)]
-        public void ChangeView_NextChangeSkipsRemovedSelectionAndWrapsAtEnd(Models.ChangeViewMode mode)
+        public void ChangeView_NextChangeSkipsRemovedSelectionAndSelectsPreviousAtEnd(Models.ChangeViewMode mode)
         {
             var changes = Changes("a", "b", "c", "d");
             var view = new Views.ChangeCollectionView { ViewMode = mode, Changes = changes };
@@ -137,12 +137,28 @@ namespace SourceGit.Tests
             view.Selection = new ViewModels.ChangeSelection(new[] { changes[1], changes[2] });
             Assert.Same(changes[3], view.GetNextChangeWithoutSelection());
             view.Selection = new ViewModels.ChangeSelection(new[] { changes[3] });
-            Assert.Same(changes[0], view.GetNextChangeWithoutSelection());
+            Assert.Same(changes[2], view.GetNextChangeWithoutSelection());
+            view.Selection = new ViewModels.ChangeSelection(new[] { changes[2], changes[3] });
+            Assert.Same(changes[1], view.GetNextChangeWithoutSelection());
             view.Selection = new ViewModels.ChangeSelection(changes);
             Assert.Null(view.GetNextChangeWithoutSelection());
             view.Changes = [];
             view.Selection = new ViewModels.ChangeSelection(null);
             Assert.Null(view.GetNextChangeWithoutSelection());
+        }
+
+        [AvaloniaFact]
+        public void ChangeTree_NextChangeAtEndSkipsFoldersAndSelectsPreviousFile()
+        {
+            var changes = Changes("a/first.cs", "b/second.cs", "c/last.cs");
+            var view = new Views.ChangeCollectionView
+            {
+                ViewMode = Models.ChangeViewMode.Tree,
+                Changes = changes,
+                Selection = new ViewModels.ChangeSelection(new[] { changes[2] }),
+            };
+
+            Assert.Same(changes[1], view.GetNextChangeWithoutSelection());
         }
 
         [AvaloniaFact]
